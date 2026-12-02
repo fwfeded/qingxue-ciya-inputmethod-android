@@ -1,6 +1,12 @@
 //! 整句候选：把词图里重排过的前几条路径变成候选，以及整句转换本身。
 
-use super::*;
+use super::{EnglishTail, leading_english};
+use crate::engine::{ALTERNATE_MIN_SYLLABLES, Engine, Learner, RESCORE_PATHS, SENTENCE_CANDIDATES};
+use crate::{
+    Candidate, CandidateKind,
+    parser::{self, Segmentation},
+    sentence::{self, Conversion},
+};
 
 impl Engine {
     /// 整句候选。没有英文尾段时是整段拼音的转换（[`Self::plain_sentence`]），排在开头的英文候选之后。
@@ -16,7 +22,7 @@ impl Engine {
         english_tail: Option<&EnglishTail>,
         head_wins: bool,
     ) {
-        let Some(best) = segmentations.first() else {
+        let Some(mut best) = segmentations.first() else {
             return;
         };
         let keys = self.composition.scope();
@@ -36,6 +42,7 @@ impl Engine {
                 }
             }
             _ => {
+                best = self.scored_segmentation(segmentations, best);
                 // 整段本身就是英文词（`database`）：备选整句会把那条英文候选再往后挤，只给一条
                 let alternates = !self.scope_is_english_word();
                 let sentences = self.plain_sentence(items, best, typos, alternates);
@@ -65,6 +72,37 @@ impl Engine {
                 }
             }
         }
+    }
+
+    /// 全拼的多种完整音节边界由词图评分决定，避免只因贪长切分把 san ge 固定成 sang e。
+    /// 简拼的 zh / z h 等边界也交给词图；不把原本完整的全拼拆成简拼，不枚举新的拼音变体。
+    fn scored_segmentation<'a>(
+        &self,
+        alternatives: &'a [Segmentation],
+        original: &'a Segmentation,
+    ) -> &'a Segmentation {
+        if self.shuangpin.is_some() || self.zhuyin {
+            return original;
+        }
+        let mut best = original;
+        let mut score = self
+            .convert_sentence(&original.patterns(), false)
+            .filter(|path| !path.has_placeholder())
+            .map_or(f64::NEG_INFINITY, |path| path.score);
+        for alternative in alternatives
+            .iter()
+            .skip(1)
+            .filter(|s| original.incomplete_count() != 0 || s.incomplete_count() == 0)
+        {
+            if let Some(path) = self.convert_sentence(&alternative.patterns(), false)
+                && !path.has_placeholder()
+                && path.score > score + 1.0
+            {
+                score = path.score;
+                best = alternative;
+            }
+        }
+        best
     }
 
     /// 整段拼音的整句候选：最优切分至少两个音节、且最优路径不止一个词时才有（空格上屏的就是它）。
@@ -202,13 +240,14 @@ impl Engine {
         } else {
             want
         };
-        let mut paths = sentence::convert_paths(
+        let mut paths = sentence::convert_paths_in_context(
             &dictionaries,
             &expanded.positions(),
             whole,
             k,
             &*self.language_model,
             self.personal(),
+            self.chain.context(),
             |text| self.learner.weight(text),
             |index, syllable| expanded.cost(index, syllable),
             &mut self.span_cache.borrow_mut(),

@@ -38,6 +38,9 @@ class ReleaseBoundaryTests(unittest.TestCase):
                 self.assertFalse(export.selected(path, {path}))
 
     def test_untracked_experiment_not_public(self):
+        self.assertTrue(export.selected("assets/mobile/mobile-common.tsv", set()))
+        self.assertTrue(export.selected("assets/mobile/README.md", set()))
+        self.assertFalse(export.selected("assets/mobile/personal.tsv", set()))
         self.assertFalse(export.selected("tools/text-model-lab/customer.wav", set()))
         self.assertFalse(export.selected("apps/android/text-lab/src/Main.kt", set()))
         self.assertTrue(export.selected("apps/android/app/src/main/java/ime/Settings.kt", set()))

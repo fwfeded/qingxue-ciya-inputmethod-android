@@ -8,6 +8,7 @@ mod correction;
 mod custom;
 mod emoji;
 mod english;
+mod experience;
 mod learning;
 mod long_phrase;
 mod lookup;

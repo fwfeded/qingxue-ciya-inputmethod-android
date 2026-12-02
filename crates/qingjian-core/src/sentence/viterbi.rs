@@ -6,9 +6,9 @@
 use qingjian_dictionary::{Dictionary, Match, SyllablePattern};
 
 use super::{
-    ABBREVIATED_SPAN_CANDIDATES, BEAM_WIDTH, Context, Conversion, LanguageModel,
-    MAX_WORD_SYLLABLES, MIN_PARTIAL_LETTERS, Personal, SPAN_CANDIDATES, SentenceWord, SpanCache,
-    SpanWord, fallback_log_prob, transition_log_prob,
+    ABBREVIATED_SPAN_CANDIDATES, ABBREVIATED_WORD_SPAN_CANDIDATES, BEAM_WIDTH, Context, Conversion,
+    FULL_WORD_SPAN_CANDIDATES, LanguageModel, MAX_WORD_SYLLABLES, MIN_PARTIAL_LETTERS, Personal,
+    SPAN_CANDIDATES, SentenceWord, SpanCache, SpanWord, fallback_log_prob, transition_log_prob,
 };
 use crate::ranking::weight_bonus;
 
@@ -133,6 +133,34 @@ pub fn convert_paths(
     cost: impl Fn(usize, &str) -> f64,
     cache: &mut SpanCache,
 ) -> Vec<Conversion> {
+    convert_paths_in_context(
+        dictionaries,
+        positions,
+        keep_partial,
+        k,
+        model,
+        personal,
+        Context::START,
+        weight,
+        cost,
+        cache,
+    )
+}
+
+/// 分段选词后的词图继续使用已确认的前二词；普通离线评测仍从句首开始。
+#[allow(clippy::too_many_arguments)]
+pub fn convert_paths_in_context(
+    dictionaries: &[&Dictionary],
+    positions: &[Vec<SyllablePattern<'_>>],
+    keep_partial: bool,
+    k: usize,
+    model: &dyn LanguageModel,
+    personal: Personal<'_>,
+    initial: Context<'_>,
+    weight: impl Fn(&str) -> u32,
+    cost: impl Fn(usize, &str) -> f64,
+    cache: &mut SpanCache,
+) -> Vec<Conversion> {
     let Some((last, head)) = positions.split_last() else {
         return Vec::new();
     };
@@ -190,24 +218,40 @@ pub fn convert_paths(
             for hit in hits.iter() {
                 let bonus = weight_bonus(weight(&hit.text));
                 let fallback = fallback_log_prob(hit.frequency, log_total);
-                let (score, back) =
-                    best_predecessor(&nodes, start, &hit.text, model, personal, fallback);
-                let previous = &nodes[start][back];
-                let penalty = previous.penalty + hit.penalty;
-                let static_step = model
-                    .log_prob((start > 0).then_some(previous.text.as_str()), &hit.text)
-                    .unwrap_or(fallback);
-                let static_score = previous.static_score + static_step;
-                nodes[end].push(Node {
+                for (score, back) in predecessors(
+                    &nodes,
                     start,
-                    text: hit.text.clone(),
-                    syllables: hit.syllables.clone(),
-                    score: score + bonus - hit.penalty,
-                    static_score,
-                    back,
-                    placeholder: false,
-                    penalty,
-                });
+                    &hit.text,
+                    model,
+                    personal,
+                    fallback,
+                    k.min(3),
+                    initial,
+                ) {
+                    let previous = &nodes[start][back];
+                    let penalty = previous.penalty + hit.penalty;
+                    let static_step = model
+                        .log_prob(
+                            if start > 0 {
+                                Some(previous.text.as_str())
+                            } else {
+                                initial.previous
+                            },
+                            &hit.text,
+                        )
+                        .unwrap_or(fallback);
+                    let static_score = previous.static_score + static_step;
+                    nodes[end].push(Node {
+                        start,
+                        text: hit.text.clone(),
+                        syllables: hit.syllables.clone(),
+                        score: score + bonus - hit.penalty,
+                        static_score,
+                        back,
+                        placeholder: false,
+                        penalty,
+                    });
+                }
             }
         }
         // 这个音节连单字都查不到：用音节本身占位，别让整句断掉
@@ -220,6 +264,7 @@ pub fn convert_paths(
                 &NoModel,
                 Personal::NONE,
                 UNKNOWN_LOG_PROB,
+                initial,
             );
             let penalty = nodes[start][back].penalty;
             let static_score = nodes[start][back].static_score + UNKNOWN_LOG_PROB;
@@ -331,8 +376,12 @@ fn span_candidates(
     scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
     scored.dedup_by(|a, b| a.2.text == b.2.text);
     let abbreviated = span.iter().any(|p| p.iter().any(|t| !t.complete));
-    scored.truncate(if abbreviated {
+    scored.truncate(if abbreviated && span.len() >= 2 {
+        ABBREVIATED_WORD_SPAN_CANDIDATES
+    } else if abbreviated {
         ABBREVIATED_SPAN_CANDIDATES
+    } else if span.len() >= 2 {
+        FULL_WORD_SPAN_CANDIDATES
     } else {
         SPAN_CANDIDATES
     });
@@ -356,24 +405,44 @@ fn best_predecessor(
     model: &dyn LanguageModel,
     personal: Personal<'_>,
     fallback: f64,
+    initial: Context<'_>,
 ) -> (f64, usize) {
-    let mut best = (f64::NEG_INFINITY, 0);
+    predecessors(nodes, start, word, model, personal, fallback, 1, initial)[0]
+}
+
+/// 多候选不能在同一个尾词处合并所有前文，否则句中的同音字永远没有备选。
+/// 每条边至多保留三条前驱，仍受全局束宽约束；单候选评分不扩大搜索。
+#[allow(clippy::too_many_arguments)]
+fn predecessors(
+    nodes: &[Vec<Node>],
+    start: usize,
+    word: &str,
+    model: &dyn LanguageModel,
+    personal: Personal<'_>,
+    fallback: f64,
+    limit: usize,
+    initial: Context<'_>,
+) -> Vec<(f64, usize)> {
+    let mut found = Vec::with_capacity(nodes[start].len());
     for (index, previous) in nodes[start].iter().enumerate() {
         let context = if start == 0 {
-            Context::START
+            initial
         } else {
             Context {
                 previous: Some(previous.text.as_str()),
-                earlier: (previous.start > 0)
-                    .then(|| nodes[previous.start][previous.back].text.as_str()),
+                earlier: if previous.start > 0 {
+                    Some(nodes[previous.start][previous.back].text.as_str())
+                } else {
+                    initial.previous
+                },
             }
         };
         let score = previous.score + transition_log_prob(model, personal, context, word, fallback);
-        if score > best.0 {
-            best = (score, index);
-        }
+        found.push((score, index));
     }
-    best
+    found.sort_by(|a, b| b.0.total_cmp(&a.0));
+    found.truncate(limit);
+    found
 }
 
 /// 按得分降序只留束宽条。
@@ -387,342 +456,5 @@ fn prune(nodes: &mut Vec<Node>) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::sentence::{NoLanguageModel, UserNgram};
-
-    const SAMPLE: &str = "我\two\t900000\n想\txiang\t500000\n去\tqu\t400000\n吃\tchi\t300000\n饭\tfan\t200000\n\
-        吃饭\tchi fan\t100000\n我想\two xiang\t600000\n翔\txiang\t3000\n区\tqu\t100000\n卧\two\t2000\n\
-        开发\tkai fa\t9000\n开\tkai\t20000\n发\tfa\t30000\n开放\tkai fang\t20000\n";
-
-    fn complete<'a>(syllables: &[&'a str]) -> Vec<Vec<SyllablePattern<'a>>> {
-        syllables
-            .iter()
-            .map(|s| vec![SyllablePattern::complete(s)])
-            .collect()
-    }
-
-    fn unigram(
-        dictionary: &Dictionary,
-        patterns: &[Vec<SyllablePattern<'_>>],
-    ) -> Option<Conversion> {
-        convert(
-            &[dictionary],
-            patterns,
-            &NoLanguageModel,
-            Personal::NONE,
-            |_| 0,
-            |_, _| 0.0,
-            &mut SpanCache::default(),
-        )
-    }
-
-    #[test]
-    fn picks_common_words_over_characters() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        let patterns = complete(&["wo", "xiang", "qu", "chi", "fan"]);
-        let conversion = unigram(&dictionary, &patterns).unwrap();
-        assert_eq!(conversion.text, "我想去吃饭");
-        assert_eq!(conversion.word_count(), 3); // 我想 / 去 / 吃饭
-        assert_eq!(conversion.words[0].text, "我想");
-        assert_eq!(conversion.words[0].syllables, ["wo", "xiang"]);
-        assert_eq!(conversion.syllables.len(), 5);
-    }
-
-    #[test]
-    fn user_weight_lifts_near_ties_but_is_capped() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        // wo qu 没有整词：卧 / 我 词频差 450 倍（log 差 6.1），加分封顶后选多少次都翻不过来
-        let patterns = complete(&["wo", "qu"]);
-        let lifted = |count: u32| {
-            convert(
-                &[&dictionary],
-                &patterns,
-                &NoLanguageModel,
-                Personal::NONE,
-                |t| if t == "卧" { count } else { 0 },
-                |_, _| 0.0,
-                &mut SpanCache::default(),
-            )
-            .unwrap()
-            .text
-        };
-        assert_eq!(lifted(20), "我去");
-        assert_eq!(lifted(500), "我去");
-        // 去 / 区 差 4 倍（log 差 1.4）：选过十几次就翻过来
-        let patterns = complete(&["wo", "qu"]);
-        let lifted = |count: u32| {
-            convert(
-                &[&dictionary],
-                &patterns,
-                &NoLanguageModel,
-                Personal::NONE,
-                |t| if t == "区" { count } else { 0 },
-                |_, _| 0.0,
-                &mut SpanCache::default(),
-            )
-            .unwrap()
-            .text
-        };
-        assert_eq!(lifted(2), "我去");
-        assert_eq!(lifted(20), "我区");
-    }
-
-    #[test]
-    fn partial_last_syllable_of_a_full_pinyin_sentence() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        let mut patterns = complete(&["wo", "xiang"]);
-        patterns.push(vec![SyllablePattern::prefix("ka")]);
-        assert_eq!(unigram(&dictionary, &patterns).unwrap().text, "我想开");
-        // 全拼句子末尾的单字母多半是没打完的音节，不参与
-        let mut patterns = complete(&["wo", "xiang"]);
-        patterns.push(vec![SyllablePattern::prefix("k")]);
-        assert_eq!(unigram(&dictionary, &patterns).unwrap().text, "我想");
-    }
-
-    fn abbreviated<'a>(letters: &[&'a str]) -> Vec<Vec<SyllablePattern<'a>>> {
-        letters
-            .iter()
-            .map(|s| vec![SyllablePattern::prefix(s)])
-            .collect()
-    }
-
-    #[test]
-    fn abbreviated_sentences_convert_by_prefix() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        // 全简拼：每个格子按前缀取词，末尾单字母也是一个音节
-        let conversion = unigram(&dictionary, &abbreviated(&["w", "x", "q"])).unwrap();
-        assert_eq!(conversion.text, "我想去");
-        assert_eq!(conversion.syllables, ["wo", "xiang", "qu"]);
-        assert_eq!(conversion.words[0].text, "我想");
-        // 简拼与全拼混用
-        let patterns = [
-            vec![SyllablePattern::prefix("w")],
-            vec![SyllablePattern::complete("xiang")],
-            vec![SyllablePattern::prefix("q")],
-            vec![SyllablePattern::prefix("c")],
-            vec![SyllablePattern::prefix("f")],
-        ];
-        assert_eq!(unigram(&dictionary, &patterns).unwrap().text, "我想去吃饭");
-        // 简拼位置按前缀取词：`f` 既是 fa 也是 fang，词频高的 开放 胜出
-        let conversion = unigram(&dictionary, &abbreviated(&["k", "f"])).unwrap();
-        assert_eq!(conversion.text, "开放");
-        assert!(!conversion.has_placeholder());
-    }
-
-    /// 只认 `我 → 翔` 的假模型下，简拼 `w x` 也该听语言模型的。
-    #[test]
-    fn language_model_decides_abbreviated_homophones() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        let patterns = abbreviated(&["w", "x"]);
-        let conversion = convert(
-            &[&dictionary],
-            &patterns,
-            &XiangModel,
-            Personal::NONE,
-            |_| 0,
-            |_, _| 0.0,
-            &mut SpanCache::default(),
-        )
-        .unwrap();
-        assert_eq!(conversion.text, "我翔");
-    }
-
-    #[test]
-    fn unknown_syllables_are_kept_as_pinyin() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        let patterns = complete(&["wo", "zhuang", "qu"]);
-        let conversion = unigram(&dictionary, &patterns).unwrap();
-        assert_eq!(conversion.text, "我zhuang去");
-        assert!(conversion.has_placeholder());
-        assert!(conversion.words.iter().filter(|w| w.placeholder).count() == 1);
-    }
-
-    /// 只认 `我 → 翔` 的假模型：bigram 应该压过一元词频。
-    struct XiangModel;
-
-    impl LanguageModel for XiangModel {
-        fn log_prob(&self, previous: Option<&str>, word: &str) -> Option<f64> {
-            match (previous, word) {
-                (Some("我"), "翔") => Some(-2.0),
-                (Some("我"), "想") => Some(-8.0),
-                (None, "我") => Some(-1.0),
-                _ => None,
-            }
-        }
-    }
-
-    #[test]
-    fn zero_frequency_words_stay_out_until_chosen() {
-        let dictionary = Dictionary::parse("肯\tken\t100\n鞥\teng\t0\n").unwrap();
-        let patterns = complete(&["ken", "eng"]);
-        assert!(unigram(&dictionary, &patterns).unwrap().has_placeholder());
-        let chosen = convert(
-            &[&dictionary],
-            &patterns,
-            &NoLanguageModel,
-            Personal::NONE,
-            |text| u32::from(text == "鞥"),
-            |_, _| 0.0,
-            &mut SpanCache::default(),
-        )
-        .unwrap();
-        assert_eq!(chosen.text, "肯鞥");
-    }
-
-    #[test]
-    fn language_model_decides_between_homophones() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        let patterns = complete(&["wo", "xiang"]);
-        let conversion = convert(
-            &[&dictionary],
-            &patterns,
-            &XiangModel,
-            Personal::NONE,
-            |_| 0,
-            |_, _| 0.0,
-            &mut SpanCache::default(),
-        )
-        .unwrap();
-        assert_eq!(conversion.text, "我翔");
-        assert_eq!(conversion.word_count(), 2);
-    }
-
-    #[test]
-    fn personal_ngram_overrides_static_model_after_two_selections() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        let patterns = complete(&["wo", "xiang"]);
-        let mut personal = UserNgram::default();
-        let text = |personal: &UserNgram| {
-            convert(
-                &[&dictionary],
-                &patterns,
-                &XiangModel,
-                Personal::new(Some(personal)),
-                |_| 0,
-                |_, _| 0.0,
-                &mut SpanCache::default(),
-            )
-            .unwrap()
-            .text
-        };
-        assert_eq!(text(&personal), "我翔");
-        // 静态模型给 翔 的是很强的 bigram（P ≈ 0.14）：用户选过一次 我 → 想 翻不过（防误选），两次就翻。
-        // 静态证据越弱（P 越小），个人偏好翻过来得越早。
-        personal.record(Context::START, "我");
-        personal.record(Context::after("我"), "想");
-        assert_eq!(text(&personal), "我翔");
-        personal.record(Context::START, "我");
-        personal.record(Context::after("我"), "想");
-        assert_eq!(text(&personal), "我想");
-    }
-
-    /// 三元上下文来自前驱的回指：「我想」后面的 去 / 区 由用户在「我想」后选过什么决定，
-    /// 而「卧想」后面（回指不同）拿不到这条三元。
-    #[test]
-    fn trigram_context_comes_from_the_predecessor_chain() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        let patterns = complete(&["wo", "xiang", "qu"]);
-        let convert_with = |personal: &UserNgram| {
-            convert(
-                &[&dictionary],
-                &patterns,
-                &NoLanguageModel,
-                Personal::new(Some(personal)),
-                |_| 0,
-                |_, _| 0.0,
-                &mut SpanCache::default(),
-            )
-            .unwrap()
-        };
-        let mut personal = UserNgram::default();
-        // 一元下 我想去（我想 是一个词）
-        assert_eq!(convert_with(&personal).text, "我想去");
-        // 用户在 我 → 想 之后选过 区：三元 (我, 想) → 区 把 区 抬过 去，路径改走 我 / 想 / 区
-        for _ in 0..4 {
-            personal.record(Context::START, "我");
-            personal.record(Context::after("我"), "想");
-            personal.record(Context::after_two("我", "想"), "区");
-        }
-        let conversion = convert_with(&personal);
-        assert_eq!(conversion.text, "我想区");
-        assert_eq!(conversion.word_count(), 3);
-    }
-
-    #[test]
-    fn cached_spans_give_the_same_sentence_and_only_new_spans_are_computed() {
-        let dictionary = Dictionary::parse(SAMPLE).unwrap();
-        let mut cache = SpanCache::default();
-        let run = |cache: &mut SpanCache, syllables: &[&str]| {
-            let patterns = complete(syllables);
-            convert(
-                &[&dictionary],
-                &patterns,
-                &NoLanguageModel,
-                Personal::NONE,
-                |_| 0,
-                |_, _| 0.0,
-                cache,
-            )
-            .unwrap()
-            .text
-        };
-        let fresh = run(&mut cache, &["wo", "xiang", "qu", "chi"]);
-        let before = cache.len();
-        // 多敲一个音节：只新增以它结尾的格子
-        let extended = run(&mut cache, &["wo", "xiang", "qu", "chi", "fan"]);
-        assert_eq!(extended, "我想去吃饭");
-        assert!(cache.len() > before);
-        assert!(cache.len() - before <= MAX_WORD_SYLLABLES);
-        // 再算一遍全部命中缓存，结果一致
-        let again = cache.len();
-        assert_eq!(run(&mut cache, &["wo", "xiang", "qu", "chi"]), fresh);
-        assert_eq!(cache.len(), again);
-    }
-
-    /// 敲错变体是带代价的边：`gan xi` 在 `gan` 位多一种写法 `guan`（代价 4.5），原样凑不出像样的句子时 关系 胜出，
-    /// 原样本身说得通（`gan xie` 感谢）时代价让它输。
-    #[test]
-    fn typo_alternatives_are_penalized_edges() {
-        let dictionary = Dictionary::parse(
-            "关系\tguan xi\t500000\n干\tgan\t20000\n洗\txi\t10000\n感谢\tgan xie\t300000\n关\tguan\t30000\n谢\txie\t5000\n",
-        )
-        .unwrap();
-        let cost = |index: usize, syllable: &str| {
-            if index == 0 && syllable == "guan" {
-                4.5
-            } else {
-                0.0
-            }
-        };
-        let run = |positions: Vec<Vec<SyllablePattern<'_>>>| {
-            convert(
-                &[&dictionary],
-                &positions,
-                &NoLanguageModel,
-                Personal::NONE,
-                |_| 0,
-                cost,
-                &mut SpanCache::default(),
-            )
-            .unwrap()
-        };
-        let with_typo = |second: &'static str| {
-            vec![
-                vec![
-                    SyllablePattern::complete("gan"),
-                    SyllablePattern::complete("guan"),
-                ],
-                vec![SyllablePattern::complete(second)],
-            ]
-        };
-        let conversion = run(with_typo("xi"));
-        assert_eq!(conversion.text, "关系");
-        assert_eq!(conversion.words[0].syllables, ["guan", "xi"]);
-        // 原样 干洗 两个单字的得分远低于 关系 − 4.5：噪声信道选纠正，路径带着代价
-        assert_eq!(conversion.penalty, 4.5);
-        let conversion = run(with_typo("xie"));
-        assert_eq!(conversion.text, "感谢");
-        assert_eq!(conversion.penalty, 0.0);
-    }
-}
+#[path = "tests/viterbi.rs"]
+mod tests;

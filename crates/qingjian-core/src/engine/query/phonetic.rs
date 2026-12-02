@@ -67,7 +67,7 @@ impl Engine {
         // 拼音「不像话」时试拼写纠错；纠正生效则按纠正后的切分查词，原串只用来记学习与显示
         let unlikely = correction::unlikely_pinyin(segmentations.first(), tail)
             || correction::trailing_single_letter(segmentations.first());
-        let correction = if unlikely {
+        let correction = if unlikely || correction::duplicate_tail(scope).is_some() {
             self.active_correction(scope)
         } else {
             None

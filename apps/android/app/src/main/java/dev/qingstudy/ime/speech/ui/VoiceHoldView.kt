@@ -30,7 +30,11 @@ internal class VoiceHoldView(context: Context, private val action: (String, Stri
     private val wave = VoiceWaveformView(context, palette.muted)
     private val status = TextView(context)
     private val left = accessible("cancel", "撤回输入")
-    private val right = accessible("send", "发送")
+    private val right = accessible("newline", "换行")
+    private val tidy = accessible("organize", "整理，先核对再采用").apply {
+        text = "整理\n上滑选择"; textSize = 15f; gravity = Gravity.CENTER
+        setTextColor(palette.ink); background = palette.surface(palette.key)
+    }
     private val centre = accessible("finish", "松手结束")
     private var label = "换行"
     private var target = "finish"
@@ -46,7 +50,7 @@ internal class VoiceHoldView(context: Context, private val action: (String, Stri
         addView(wave)
         status.apply { contentDescription = "语音状态"; gravity = Gravity.CENTER; textSize = 11f; setTextColor(palette.muted) }
         addView(status)
-        addView(left); addView(right); addView(centre)
+        addView(left); addView(right); addView(centre); addView(tidy)
     }
     private fun accessible(command: String, name: String) = TextView(context).apply {
         contentDescription = "语音 $command"; isFocusable = true
@@ -54,7 +58,7 @@ internal class VoiceHoldView(context: Context, private val action: (String, Stri
         // 标签由画布沿曲线绘制；独立节点保留 TalkBack 和键盘可访问操作。
         tooltipText = name
     }
-    fun mode(actionName: String) { label = actionName; right.tooltipText = actionName; target = "finish"; centreOffset = 0f; progress = 1f; invalidate() }
+    fun mode(actionName: String) { label = "换行"; right.tooltipText = "换行，不发送"; target = "finish"; centreOffset = 0f; progress = 1f; invalidate() }
     fun level(value: Float) { wave.level(value) }
     fun update(message: String, running: Boolean, processing: Boolean) {
         wave.active(running && !processing)
@@ -72,6 +76,7 @@ internal class VoiceHoldView(context: Context, private val action: (String, Stri
         fun size(view: android.view.View, width: Float, height: Float) { view.measure(MeasureSpec.makeMeasureSpec(width.toInt(),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height.toInt(),MeasureSpec.EXACTLY)) }
         size(wave,120*s,40*s); size(status,measuredWidth.toFloat(),28*s)
         size(left,measuredWidth*.46f,60*s);size(right,measuredWidth*.46f,60*s);size(centre,measuredWidth*.54f,70*s)
+        size(tidy,measuredWidth*.28f,measuredHeight*.23f)
     }
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val s=scale
@@ -80,6 +85,7 @@ internal class VoiceHoldView(context: Context, private val action: (String, Stri
         at(status,0f,10*s)
         at(left,0f,height-160*s);at(right,width-right.measuredWidth.toFloat(),height-160*s)
         at(centre,(width-centre.measuredWidth)/2f,height-70*s)
+        at(tidy,(width-tidy.measuredWidth)/2f,height*.38f)
     }
     fun hover(x: Float, y: Float): String {
         val s=scale
@@ -88,9 +94,20 @@ internal class VoiceHoldView(context: Context, private val action: (String, Stri
         val cy=top+(centreOffset*s+260*s)/2
         val rx=493*s/2;val ry=(260-centreOffset)*s/2
         val dx=(x-width/2f)/rx;val dy=(y-cy)/ry
-        val next=when { dx*dx+dy*dy<=1 -> "finish"; x>=0&&x<width/2f -> "cancel"; x>width/2f&&x<=width -> "send"; else -> "finish" }
+        val inTidy = if (target == "organize") x > width*.31f && x < width*.69f && y > height*.30f && y < height*.70f
+            else x > width*.36f && x < width*.64f && y > height*.34f && y < height*.65f
+        val next=when {
+            y > height*.72f || dx*dx+dy*dy<=1 -> "finish"
+            inTidy -> "organize"
+            x>=0&&x<width/2f -> "cancel"
+            x>width/2f&&x<=width -> "newline"
+            else -> "finish"
+        }
         if(next!=target) {
             target=next;animator?.cancel()
+            tidy.text = if (next == "organize") "松手整理\n先核对" else "整理\n上滑选择"
+            tidy.setTextColor(if (next == "organize") palette.onAccent else palette.ink)
+            tidy.background = palette.surface(if (next == "organize") palette.accent else palette.key)
             val from=centreOffset;val to=if(next=="finish")0f else 5f
             progress=0f
             animator=ValueAnimator.ofFloat(0f,1f).apply {
@@ -109,7 +126,7 @@ internal class VoiceHoldView(context: Context, private val action: (String, Stri
         val s=scale
         if(s<=0f)return
         for(isLeft in listOf(true,false)) {
-            val selected=target==if(isLeft)"cancel" else "send"
+            val selected=target==if(isLeft)"cancel" else "newline"
             arc(isLeft,if(selected)progress else 0f,50f)
             paint.style=Paint.Style.STROKE;paint.strokeCap=Paint.Cap.ROUND;paint.strokeWidth=(57+if(selected)progress*8 else 0f)*s
             paint.color=if(selected)palette.key else (palette.ink and 0xFFFFFF) or 0x0F000000

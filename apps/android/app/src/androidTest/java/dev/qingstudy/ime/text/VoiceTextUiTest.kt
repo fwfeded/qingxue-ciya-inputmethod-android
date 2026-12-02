@@ -46,17 +46,15 @@ class VoiceTextUiTest {
             val source = "明天下午三点在东门开会不要迟到"
             key("语音编辑文字").text = source
             key("语音 organize").click()
-            assertTrue(device.wait(Until.hasObject(By.desc("整理原文")), 5000))
-            reveal("开始整理").click()
-            reveal("整理结果")
-            assertTrue(device.wait(Until.hasObject(By.desc("采用结果").enabled(true)), 120000))
-            reveal("采用结果").click()
-            reveal("撤回采用").click()
-            assertEquals(source, reveal("整理原文").text)
-            device.findObject(By.text("返回语音编辑")).click()
-            assertTrue(device.wait(Until.gone(By.desc("整理原文")), 5000))
+            assertTrue(device.wait(Until.hasObject(By.desc("选区整理原文")), 5000))
+            assertEquals(source, key("选区整理原文").text)
+            assertTrue(device.wait(Until.hasObject(By.text("采用结果").enabled(true)), 120000))
+            device.findObject(By.text("采用结果").enabled(true)).click()
+            key("撤回本次整理").click()
+            assertTrue(device.wait(Until.gone(By.desc("选区整理原文")), 5000))
             assertEquals(source, device.wait(Until.findObject(host), 5000)!!.text)
-            key("语音 finish").click()
+            // 撤回保留原文选区；恢复光标后继续常规拼音输入。
+            device.executeShellCommand("input keyevent 22")
             "nihao".forEach { key("按键 $it").click() }
             assertTrue(device.wait(Until.hasObject(By.desc(java.util.regex.Pattern.compile("候选 你好，.*hello.*"))), 15000))
             key("按键 空格").click()

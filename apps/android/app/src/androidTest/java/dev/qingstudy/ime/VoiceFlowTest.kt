@@ -87,7 +87,7 @@ class VoiceFlowTest {
         shot("gloss")
     }
     @Test fun rightReleasePerformsNewlineOnlyOnce() {
-        start("原文"); hold("send", "原文")
+        start("原文"); hold("newline", "原文")
         val text = device.findObject(host).text
         assertTrue("右松手应执行换行：$text", text.endsWith("\n"))
         assertEquals(1, text.count { it == '\n' })
@@ -182,7 +182,7 @@ class VoiceFlowTest {
         device.findObjects(By.desc("语音 keyboard")).last().click()
         assertTrue(device.wait(Until.gone(By.desc("语音状态")), 10000))
     }
-    @Test fun editorSendUsesHostActionInsteadOfInsertingNewline() {
+    @Test fun editorConfirmationKeepsTextWithoutSending() {
         val fixture = Intent().setClassName(inst.context.packageName, "dev.qingstudy.ime.PhoneFixtureActivity")
             .putExtra("mode", "send").putExtra("hideHint", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         inst.context.startActivity(fixture)
@@ -193,9 +193,9 @@ class VoiceFlowTest {
         key("工具 voice").click()
         assertNotNull(key("语音 pause"))
         assertTrue(device.wait(Until.hasObject(By.desc("语音 pause").text("继续").enabled(true)), 35000))
-        assertEquals("发送", key("语音 send").text)
-        key("语音 send").click()
-        assertTrue(device.wait(Until.hasObject(By.text("已触发动作 4")), 5000))
+        assertEquals("确认上屏", key("语音 finish").text)
+        key("语音 finish").click()
+        SystemClock.sleep(700); assertFalse(device.hasObject(By.text("已触发动作 4")))
         val finalText = device.findObject(By.desc("手机测试输入框")).text
         assertTrue(finalText.contains("天气")); assertFalse(finalText.contains("\n"))
     }
@@ -208,7 +208,7 @@ class VoiceFlowTest {
         val keyBottom = key("按键 空格").visibleBounds.bottom
         key("工具 voice").click(); waitText()
         assertEquals("语音层不能抬高宿主输入框", before, windowBounds())
-        val buttons = listOf("undo", "pause", "delete", "send").map { key("语音 $it").visibleBounds }
+        val buttons = listOf("undo", "pause", "delete", "organize", "finish").map { key("语音 $it").visibleBounds }
         for (bounds in buttons) {
             assertTrue("语音按钮不能进入底部导航区", bounds.bottom <= keyBottom + 8 * context.resources.displayMetrics.density)
             assertTrue(before.contains(bounds)); assertTrue(bounds.width() > 0 && bounds.height() > 0)

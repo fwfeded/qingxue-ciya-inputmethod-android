@@ -16,8 +16,8 @@ android {
         applicationId = "dev.qingstudy.ime"
         minSdk = 26
         targetSdk = 35
-        versionCode = 36
-        versionName = "0.25.0-beta"
+        versionCode = 46
+        versionName = "0.31.0-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
@@ -48,6 +48,8 @@ val prepareAssets by tasks.registering(Sync::class) {
     doFirst { check(upstream.resolve("data/generated/lm.qj").isFile) { "Run python apps/android/release/prepare.py first" } }
     into(layout.buildDirectory.dir("generated/qingjian-assets"))
     from(upstream.resolve("assets/lexicon/dict.tsv")) { into("engine") }
+    from(upstream.resolve("assets/mobile/mobile-common.tsv")) { into("engine") }
+    from(upstream.resolve("assets/mobile/README.md")) { into("licenses/mobile") }
     from(upstream.resolve("assets/lexicon/dicts")) { include("*.tsv"); into("engine/domains") }
     from(upstream.resolve("data/generated/lm.qj")) { into("engine") }
     from(upstream.resolve("assets/glossary/glossary-en.tsv")) { into("engine") }

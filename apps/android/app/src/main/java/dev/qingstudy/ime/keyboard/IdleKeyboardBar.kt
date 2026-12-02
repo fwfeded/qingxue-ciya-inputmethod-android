@@ -9,6 +9,13 @@ import android.widget.TextView
 
 class IdleKeyboardBar(context: Context, palette: KeyboardPalette, height: Int, action: (String, String) -> Unit) : LinearLayout(context) {
     private var voiceLabel: TextView? = null
+    private val punctuation = LinearLayout(context)
+    private val incoming = Button(context)
+    fun received(text: String) {
+        incoming.text = "电脑：${text.replace('\n', ' ').take(40)} · 点击粘贴"
+        incoming.visibility = if (text.isEmpty()) GONE else VISIBLE
+        punctuation.visibility = if (text.isEmpty()) VISIBLE else GONE
+    }
     fun voiceProvider(provider: String) {
         val label = when (provider) { "online" -> "电脑语音"; "offline" -> "离线语音"; else -> "手机语音" }
         voiceLabel?.let { if (it.text.toString() != label) {
@@ -48,7 +55,14 @@ class IdleKeyboardBar(context: Context, palette: KeyboardPalette, height: Int, a
         }
         addView(tools)
         voiceProvider(VoiceSettings.read(context).optString("provider", "system"))
-        val punctuation = LinearLayout(context)
+        incoming.apply {
+            textSize = 13f; isAllCaps = false; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            contentDescription = "来自电脑，点击粘贴"; setPadding(dp(8), 0, dp(8), 0)
+            minHeight = 0; minimumHeight = 0; stateListAnimator = null
+            setTextColor(palette.highlight); background = palette.surface(palette.key)
+            visibility = GONE; setOnClickListener { action("transfer-paste", "") }
+        }
+        addView(incoming, LayoutParams(-1, dp(32)))
         listOf("，" to ",", "。" to ".", "？" to "?", "！" to "!", "、" to "\\", "…" to "…", "：" to ":", "；" to ";").forEach { (label, value) ->
             punctuation.addView(Button(context).apply {
                 text = label; textSize = 19f; typeface = android.graphics.Typeface.DEFAULT; contentDescription = "标点 $label"

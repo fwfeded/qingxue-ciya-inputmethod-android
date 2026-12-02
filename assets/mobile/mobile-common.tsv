@@ -1,0 +1,136 @@
+# 青学手机常用补充；词、全拼、回退权重、英文释义。原创编写，不是语料统计频次。
+源代码	yuan dai ma	800	source code
+开源项目	kai yuan xiang mu	800	open-source project
+离线语音	li xian yu yin	800	offline speech recognition
+离线模型	li xian mo xing	800	offline model
+语音输入	yu yin shu ru	800	voice input
+语音识别	yu yin shi bie	800	speech recognition
+语音转文字	yu yin zhuan wen zi	800	speech to text
+智能整理	zhi neng zheng li	800	smart text cleanup
+按需下载	an xu xia zai	800	download on demand
+安装包	an zhuang bao	800	installation package
+应用商店	ying yong shang dian	800	app store
+系统更新	xi tong geng xin	800	system update
+版本号	ban ben hao	800	version number
+开发者	kai fa zhe	800	developer
+调试模式	tiao shi mo shi	800	debug mode
+后台运行	hou tai yun xing	800	run in the background
+前台服务	qian tai fu wu	800	foreground service
+通知栏	tong zhi lan	800	notification bar
+状态栏	zhuang tai lan	800	status bar
+剪贴板	jian tie ban	800	clipboard
+复制粘贴	fu zhi zhan tie	800	copy and paste
+输入框	shu ru kuang	800	text field
+候选词	hou xuan ci	800	candidate word
+候选栏	hou xuan lan	800	candidate bar
+自定义短语	zi ding yi duan yu	800	custom phrase
+模糊音	mo hu yin	800	fuzzy pinyin matching
+全拼	quan pin	800	full pinyin
+双拼	shuang pin	800	double pinyin
+长按	chang an	800	long press
+双击	shuang ji	800	double tap
+撤回	che hui	800	undo; withdraw
+手势导航	shou shi dao hang	800	gesture navigation
+分屏	fen ping	800	split screen
+深色模式	shen se mo shi	800	dark mode
+亮度调节	liang du tiao jie	800	brightness adjustment
+字体大小	zi ti da xiao	800	font size
+屏幕录制	ping mu lu zhi	800	screen recording
+截图	jie tu	800	screenshot
+权限管理	quan xian guan li	800	permission management
+隐私保护	yin si bao hu	800	privacy protection
+本地存储	ben di cun chu	800	local storage
+内存占用	nei cun zhan yong	800	memory usage
+存储空间	cun chu kong jian	800	storage space
+备份恢复	bei fen hui fu	800	backup and restore
+数据同步	shu ju tong bu	800	data synchronization
+断点续传	duan dian xu chuan	800	resumable transfer
+连接超时	lian jie chao shi	800	connection timeout
+重新连接	chong xin lian jie	800	reconnect
+局域网	ju yu wang	800	local area network
+热点	re dian	800	hotspot
+蓝牙耳机	lan ya er ji	800	Bluetooth earphones
+充电宝	chong dian bao	800	power bank
+充电线	chong dian xian	800	charging cable
+数据线	shu ju xian	800	data cable
+快充	kuai chong	800	fast charging
+省电模式	sheng dian mo shi	800	power saving mode
+免打扰	mian da rao	800	do not disturb
+人脸识别	ren lian shi bie	800	face recognition
+指纹解锁	zhi wen jie suo	800	fingerprint unlock
+验证码	yan zheng ma	800	verification code
+二维码	er wei ma	800	QR code
+付款码	fu kuan ma	800	payment code
+收款码	shou kuan ma	800	collection QR code
+扫码	sao ma	800	scan a code
+收货地址	shou huo di zhi	800	shipping address
+收货	shou huo	800	receive a delivery
+快递柜	kuai di gui	800	parcel locker
+取件码	qu jian ma	800	pickup code
+取件	qu jian	800	collect a parcel
+寄件	ji jian	800	send a parcel
+运单号	yun dan hao	800	tracking number
+退货退款	tui huo tui kuan	800	return and refund
+售后服务	shou hou fu wu	800	after-sales service
+订单号	ding dan hao	800	order number
+到货	dao huo	800	arrival of goods
+配送	pei song	800	delivery
+外卖	wai mai	800	takeout food
+无接触配送	wu jie chu pei song	800	contactless delivery
+电子发票	dian zi fa piao	800	electronic invoice
+报销凭证	bao xiao ping zheng	800	reimbursement receipt
+预约挂号	yu yue gua hao	800	book a medical appointment
+核酸	he suan	800	nucleic acid
+体检报告	ti jian bao gao	800	health examination report
+医保卡	yi bao ka	800	health insurance card
+社保卡	she bao ka	800	social security card
+健康码	jian kang ma	800	health code
+挂号费	gua hao fei	800	registration fee
+复诊	fu zhen	800	follow-up visit
+共享单车	gong xiang dan che	800	shared bicycle
+网约车	wang yue che	800	ride-hailing car
+乘车码	cheng che ma	800	transit QR code
+进站口	jin zhan kou	800	station entrance
+检票口	jian piao kou	800	ticket gate
+候车室	hou che shi	800	waiting room
+导航定位	dao hang ding wei	800	navigation and positioning
+停车场	ting che chang	800	parking lot
+停车费	ting che fei	800	parking fee
+新能源	xin neng yuan	800	new energy
+充电桩	chong dian zhuang	800	charging station
+线上会议	xian shang hui yi	800	online meeting
+视频会议	shi pin hui yi	800	video conference
+共享屏幕	gong xiang ping mu	800	share a screen
+会议纪要	hui yi ji yao	800	meeting minutes
+待办事项	dai ban shi xiang	800	to-do items
+日程安排	ri cheng an pai	800	schedule
+截止日期	jie zhi ri qi	800	deadline
+文件夹	wen jian jia	800	folder
+压缩包	ya suo bao	800	compressed archive
+解压缩	jie ya suo	800	decompress
+云盘	yun pan	800	cloud drive
+文档链接	wen dang lian jie	800	document link
+协同编辑	xie tong bian ji	800	collaborative editing
+只读	zhi du	800	read-only
+只读模式	zhi du mo shi	800	read-only mode
+自动保存	zi dong bao cun	800	autosave
+拼写检查	pin xie jian cha	800	spell check
+语法检查	yu fa jian cha	800	grammar check
+标点符号	biao dian fu hao	800	punctuation
+中英文	zhong ying wen	800	Chinese and English
+生词本	sheng ci ben	800	vocabulary notebook
+收藏夹	shou cang jia	800	favorites
+浏览记录	liu lan ji lu	800	browsing history
+登录设备	deng lu she bei	800	logged-in device
+双重验证	shuang chong yan zheng	800	two-factor authentication
+账号安全	zhang hao an quan	800	account security
+密码管理	mi ma guan li	800	password management
+自动续费	zi dong xu fei	800	automatic renewal
+会员到期	hui yuan dao qi	800	membership expiration
+音量调节	yin liang tiao jie	800	volume adjustment
+震动反馈	zhen dong fan kui	800	haptic feedback
+横屏	heng ping	800	landscape orientation
+竖屏	shu ping	800	portrait orientation
+什么	shen mo	800	what
+离线识别	li xian shi bie	800	offline recognition
+断网识别	duan wang shi bie	800	offline recognition

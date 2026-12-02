@@ -9,6 +9,7 @@ mod mobile_panel;
 mod personalization;
 mod private_meter;
 mod settings;
+mod vocabulary;
 
 pub struct Session {
     engine: Engine,
@@ -27,10 +28,11 @@ pub struct Session {
 
 impl Session {
     pub fn open(directory: &Path) -> Result<Self, String> {
-        let dictionary =
-            Dictionary::from_path(directory.join("dict.tsv")).map_err(|e| e.to_string())?;
-        let glossary = Glossary::from_path(Language::English, directory.join("glossary-en.tsv"))
-            .map_err(|e| e.to_string())?;
+        let (words, glosses) = vocabulary::sources(directory)?;
+        let dictionary = Dictionary::parse(&words).map_err(|e| e.to_string())?;
+        let glossary = Glossary::parse(Language::English, &glosses).map_err(|e| e.to_string())?;
+        drop(words);
+        drop(glosses);
         let mut engine = Engine::new(dictionary).with_translator(Box::new(glossary));
         let sentence_model = directory.join("lm.qj").exists();
         if sentence_model {
@@ -241,6 +243,11 @@ impl Session {
             "configure" => self.configure(argument)?,
             "reset" => {
                 self.engine.clear();
+                if argument == "chinese" {
+                    self.engine.set_english_mode(false);
+                    self.engine
+                        .set_full_width_punctuation(self.full_punctuation);
+                }
                 self.engine.break_chain();
                 self.persist();
             }

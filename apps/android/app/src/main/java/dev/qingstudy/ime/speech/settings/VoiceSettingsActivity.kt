@@ -18,19 +18,26 @@ class VoiceSettingsActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private var modelPage: VoiceModelPage? = null
     private var onlinePage: OnlineVoicePage? = null
+    private var directEntry = false
+    private var rootScroll = 0
     private var status = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        show()
+        directEntry = savedInstanceState?.getBoolean("direct_entry")
+            ?: (intent.getBooleanExtra("open_voice_models", false) || intent.getBooleanExtra("open_voice_server", false))
+        rootScroll = savedInstanceState?.getInt("root_scroll") ?: 0
         if (savedInstanceState?.getBoolean("models_open") ?: intent.getBooleanExtra("open_voice_models", false)) {
-            modelPage = VoiceModelPage(this, ::show).also { it.show() }
+            openModels()
         } else if (savedInstanceState?.getBoolean("server_open") ?: intent.getBooleanExtra("open_voice_server", false)) {
             openServer()
-        }
+        } else show()
     }
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("models_open", modelPage != null)
         outState.putBoolean("server_open", onlinePage != null)
+        rememberRootScroll()
+        outState.putBoolean("direct_entry", directEntry)
+        outState.putInt("root_scroll", rootScroll)
         super.onSaveInstanceState(outState)
     }
     private fun save(key: String, value: Any) { VoiceSettings.save(this, key, value) }
@@ -43,6 +50,7 @@ class VoiceSettingsActivity : Activity() {
         }
     }
     private fun show() {
+        rememberRootScroll()
         modelPage?.close(); modelPage = null
         onlinePage?.close(); onlinePage = null
         ui = SettingsUi(this)
@@ -68,7 +76,7 @@ class VoiceSettingsActivity : Activity() {
             "offline" -> "录音仅在本机识别。首次需要下载语音包，完成后可断网使用。"
             else -> if (available) "由手机服务识别，可能联网；可用性与效果由该服务决定。" else "手机未提供可用的服务，请选择电脑在线语音或本机离线语音。"
         }, 12f)
-        ui.row("离线语音包", if (VoiceModels.isReady(this)) "SenseVoice · 已就绪 · 无需重复下载 · 点击管理" else "未下载 · 点击下载 ${VoiceModels.totalBytes / 1024 / 1024} MiB · 支持暂停续传", compact = true) { modelPage = VoiceModelPage(this, ::show).also { it.show() } }
+        ui.row("离线语音包", if (VoiceModels.isReady(this)) "SenseVoice · 已就绪 · 无需重复下载 · 点击管理" else "未下载 · 点击下载 ${VoiceModels.totalBytes / 1024 / 1024} MiB · 支持暂停续传", compact = true) { openModels() }
         ui.row("电脑语音服务", if (s.optString("server_url").isEmpty()) "设置地址、密钥并检测连接" else s.optString("server_url"), compact = true) { openServer() }
         if (system || !available) ui.label(SystemSpeechDiagnostics.summary(this), 12f).apply {
             contentDescription = "手机语音服务诊断"
@@ -103,8 +111,25 @@ class VoiceSettingsActivity : Activity() {
         ui.button("立即释放语音内存") { VoiceClient(this, EmptyVoiceListener()).apply { release(); main.postDelayed({ close() }, 1500) }; status = "已请求释放语音进程"; show() }
         if (status.isNotEmpty()) ui.label(status)
         ui.show("语音输入", ::finish)
+        val viewport = ui.scroll
+        val position = rootScroll
+        viewport.post { viewport.scrollTo(0, position) }
     }
-    private fun openServer() { onlinePage = OnlineVoicePage(this, ::show).also { it.show() } }
+    private fun rememberRootScroll() {
+        if (::ui.isInitialized && modelPage == null && onlinePage == null) rootScroll = ui.scroll.scrollY
+    }
+    private fun openModels() {
+        rememberRootScroll()
+        modelPage = VoiceModelPage(this, ::back).also { it.show() }
+    }
+    private fun openServer() {
+        rememberRootScroll()
+        onlinePage = OnlineVoicePage(this, ::back).also { it.show() }
+    }
+    private fun back() {
+        // 搜索和键盘的直达入口没有访问过语音首页，不人为插入一个返回层级。
+        if (!directEntry && (modelPage != null || onlinePage != null)) show() else finish()
+    }
     private fun punctuation(system: Boolean) {
         val labels = arrayOf("保留所有标点", "句末不加标点", "智能添加标点（模型）", "空格替代标点")
         val values = arrayOf("all", "end", "model", "space")
@@ -130,7 +155,7 @@ class VoiceSettingsActivity : Activity() {
         if (requestCode == 2) { save("bluetooth", results.firstOrNull() == PackageManager.PERMISSION_GRANTED); show() }
     }
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { if (modelPage != null || onlinePage != null) show() else super.onBackPressed() }
+    override fun onBackPressed() { back() }
     override fun onStop() { modelPage?.pause(); super.onStop() }
     override fun onDestroy() { onlinePage?.close(); modelPage?.close(); super.onDestroy() }
 }

@@ -1,4 +1,4 @@
-// 设置分类、搜索与页面状态；现有数据页面仍使用原来的实际业务入口。
+//! 设置分类、搜索与真实访问历史；独立 Activity 由系统返回栈管理。
 package dev.qingstudy.ime
 
 import android.app.Activity
@@ -20,17 +20,34 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
     private var page = saved?.getString("page") ?: activity.intent.getStringExtra("page") ?: "home"
     private var query = saved?.getString("query") ?: ""
     private var scroll = saved?.getInt("scroll") ?: 0
+    private val history = saved?.getParcelableArrayList<Bundle>("settings_history") ?: arrayListOf()
     private lateinit var ui: SettingsUi
     private val titles = mapOf("home" to "设置", "input" to "输入与候选", "dictionary" to "词库与短语", "learning" to "学习与隐私", "blocked" to "不再推荐的词", "fuzzy" to "模糊音", "about" to "关于青学")
-    fun resume() { show(); ui.scroll.post { ui.scroll.scrollTo(0, scroll) } }
+    fun resume() { showRestored() }
     fun pause() { scroll = ui.scroll.scrollY }
-    fun save(out: Bundle) { out.putString("page", page); out.putString("query", query); out.putInt("scroll", ui.scroll.scrollY) }
-    fun back() { if (page == "home") activity.finish() else navigate(when(page) { "fuzzy" -> "input"; "blocked" -> "learning"; else -> "home" }) }
+    private fun snapshot() = Bundle().apply {
+        putString("page", page); putString("query", query); putInt("scroll", ui.scroll.scrollY)
+    }
+    fun save(out: Bundle) { out.putAll(snapshot()); out.putParcelableArrayList("settings_history", ArrayList(history)) }
+    fun back() {
+        if (history.isEmpty()) { activity.finish(); return }
+        val previous = history.removeAt(history.lastIndex)
+        page = previous.getString("page", "home")
+        query = previous.getString("query", "")
+        scroll = previous.getInt("scroll")
+        showRestored()
+    }
+    private fun showRestored() {
+        show()
+        val viewport = ui.scroll
+        val position = scroll
+        viewport.post { viewport.scrollTo(0, position) }
+    }
     private fun store(key: String, value: Any) { Preferences.save(activity, Preferences.read(activity).put(key, value)) }
     private fun navigate(next: String) {
         activity.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(activity.currentFocus?.windowToken, 0)
-        query = ""; scroll = 0
         val target = when (next) {
+            "devices" -> TransferActivity::class.java
             "updates" -> UpdateActivity::class.java
             "text" -> TextToolsActivity::class.java
             "textModels" -> TextModelActivity::class.java
@@ -46,7 +63,11 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
             if (next == "voiceModels") putExtra("open_voice_models", true)
             if (next == "feedback") putExtra("appearance_tab", "feedback")
             if (next == "appearanceSize") putExtra("appearance_tab", "size")
-        }) else { page = next; show() }
+        }) else {
+            history.add(snapshot())
+            page = next; query = ""; scroll = 0
+            showRestored()
+        }
     }
     private fun choice(title: String, key: String, names: Array<String>, values: Array<String>) {
         ui.label(title, 16f, false)
@@ -98,6 +119,7 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
         ui.box.isFocusableInTouchMode = true; ui.box.requestFocus()
         val start = ui.box.childCount
         val categories = listOf(
+            arrayOf("devices", "手机电脑互传", "关联设备、文字收发与暂停", "⇄"),
             arrayOf("text", "智能文字整理", "离线文字工具 · 核对后采用，支持撤回", "文"),
             arrayOf("textModels", "离线文字包", "Qwen 模型按需下载、续传与删除", "↓"),
             arrayOf("voice", "语音输入", "识别来源、标点、发送口令与模型管理", "♩"),
@@ -128,6 +150,7 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
     }
     private fun input() {
         ui.label("把方案、候选规则和标点集中在这里。")
+        choice("进入新输入框", "editorMode", arrayOf("记住上次模式", "优先中文"), arrayOf("remember", "chinese"))
         choice("输入方案", "scheme", arrayOf("全拼", "大千注音", "小鹤双拼", "自然码", "微软双拼", "搜狗双拼", "智能ABC", "小浪双拼", "首道双拼", "拼音加加"), arrayOf("pinyin", "zhuyin", "xiaohe", "ziranma", "microsoft", "sogou", "abc", "xiaolang", "shoudao", "jiajia"))
         choice("简繁输出", "traditional", arrayOf("简体", "繁体（台湾）", "繁体（香港）", "繁体（通用）"), arrayOf("off", "taiwan", "hongkong", "standard"))
         ui.row("模糊音", "9 组发音，按需开启") { navigate("fuzzy") }

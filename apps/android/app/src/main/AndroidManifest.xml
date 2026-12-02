@@ -17,6 +17,9 @@
             </intent-filter>
         </activity>
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".TransferActivity" android:exported="false" />
+        <activity android:name=".TransferFilesActivity" android:exported="false" />
+        <provider android:name=".TransferFileProvider" android:authorities="${applicationId}.transfer" android:exported="false" android:grantUriPermissions="true" />
         <activity android:name=".UpdateActivity" android:exported="false" />
         <provider android:name=".UpdateApkProvider" android:authorities="${applicationId}.updates" android:exported="false" android:grantUriPermissions="true" />
         <activity android:name=".TryInputActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

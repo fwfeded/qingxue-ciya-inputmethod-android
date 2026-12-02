@@ -79,7 +79,7 @@ open class VoiceGestureV4Test {
         hold();assertTrue(device.wait(Until.hasObject(host.textContains("你好")),15000))
         screenshot("entered");side("cancel");SystemClock.sleep(220);screenshot("left")
         move(sx,sy);SystemClock.sleep(220);screenshot("return")
-        side("send");SystemClock.sleep(220);screenshot("right")
+        side("newline");SystemClock.sleep(220);screenshot("right")
         move(sx,sy);event(MotionEvent.ACTION_UP)
         assertNotNull(key("按键 空格"));SystemClock.sleep(700)
         val text=device.findObject(host).text
@@ -146,6 +146,46 @@ open class VoiceGestureV4Test {
         try { assertNotNull("尾音完成不能吞掉下一次仍按住的手势",device.wait(Until.findObject(By.desc("语音 cancel")),6000)) }
         finally { event(MotionEvent.ACTION_CANCEL) }
         assertNotNull(key("按键 空格"))
+    }
+    @Test fun centreUpReleaseReviewsOnlyVoiceAndCancelPreservesPrefix() {
+        inst.runOnMainSync { editor.setText("已有文字："); editor.setSelection(editor.length()) }
+        hold(); assertTrue(device.wait(Until.hasObject(host.textContains("你好")), 20000))
+        side("organize"); screenshot("centre-organize"); event(MotionEvent.ACTION_UP)
+        val original = key("选区整理原文").text
+        assertFalse(original.contains("已有文字")); assertTrue(original.contains("你好"))
+        assertEquals("已有文字：$original", device.findObject(host).text)
+        device.pressBack()
+        assertTrue(device.wait(Until.gone(By.desc("选区整理状态")), 5000))
+        SystemClock.sleep(700); assertEquals("已有文字：$original", device.findObject(host).text)
+    }
+    @Test fun centreThenMoveBackNeverOrganizes() {
+        hold(); assertTrue(device.wait(Until.hasObject(host.textContains("你好")), 20000))
+        side("organize"); move(sx, sy); event(MotionEvent.ACTION_UP)
+        key("按键 空格"); SystemClock.sleep(1000)
+        assertFalse(device.hasObject(By.desc("选区整理状态")))
+        assertTrue(device.findObject(host).text.contains("你好"))
+    }
+    @Test fun rightGestureInSendEditorInsertsNewlineWithoutSending() {
+        newlineInSendEditor(false)
+    }
+    @Test fun rightGestureInMultilineSendEditorInsertsNewlineWithoutSending() {
+        newlineInSendEditor(true)
+    }
+    private fun newlineInSendEditor(multiline: Boolean) {
+        inst.context.startActivity(Intent().setClassName(inst.context.packageName,"dev.qingstudy.ime.PhoneFixtureActivity")
+            .putExtra("mode", "send").putExtra("hideHint", true).putExtra("multiline", multiline).putExtra("reportNewlines", true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        val field = By.desc("手机测试输入框")
+        device.wait(Until.findObject(field),10000)!!.click(); key("按键 空格")
+        device.waitForKeyboardGeometry()
+        hold(); assertTrue(device.wait(Until.hasObject(field.textContains("你好")),20000))
+        side("newline"); event(MotionEvent.ACTION_UP)
+        val hasNewline = device.wait(Until.hasObject(By.desc("原始换行数").text("1")),15000)
+        if (!hasNewline) screenshot("send-host-newline-failed")
+        assertTrue("换行后的可访问文字=${device.findObject(By.desc("手机测试输入框"))?.text?.map { it.code }}", hasNewline)
+        SystemClock.sleep(700); assertFalse(device.hasObject(By.text("已触发动作 4")))
+        assertEquals("1", device.findObject(By.desc("原始换行数")).text)
+        if (multiline) assertTrue(device.findObject(By.desc("手机测试输入框")).text.endsWith("\n"))
     }
     @Test fun hidingKeyboardKeepsKeysTypedWhileFinalWasPending() {
         hold();SystemClock.sleep(200);event(MotionEvent.ACTION_UP)

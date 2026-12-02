@@ -409,6 +409,46 @@ fn erasing_a_committed_sentence_retracts_its_transitions() {
 }
 
 #[test]
+fn erasing_an_alternate_sentence_retracts_the_selected_middle_word() {
+    let shared = Arc::new(Mutex::new((Vec::new(), sentence::UserNgram::default())));
+    let learner = WordLearner {
+        shared: Arc::clone(&shared),
+        ..WordLearner::default()
+    };
+    let dictionary =
+        Dictionary::parse("我\two\t100\n想\txiang\t100\n翔\txiang\t90\n去\tqu\t100\n了\tle\t100\n")
+            .unwrap();
+    let mut engine = Engine::new(dictionary).with_learner(Box::new(learner));
+    engine.set_input("woxiangqule");
+    let alternate = engine
+        .query()
+        .unwrap()
+        .candidates
+        .items
+        .into_iter()
+        .find(|c| c.text == "我翔去了")
+        .unwrap();
+    engine.commit(&alternate);
+    assert_eq!(shared.lock().unwrap().1.pair(Some("我"), "翔"), 1);
+    for _ in 0..4 {
+        engine.note_backspace();
+    }
+    engine.set_input("woxiangqule");
+    let replacement = engine
+        .query()
+        .unwrap()
+        .candidates
+        .items
+        .into_iter()
+        .find(|c| c.text == "我想去了")
+        .unwrap();
+    engine.commit(&replacement);
+    let ngram = &shared.lock().unwrap().1;
+    assert_eq!(ngram.pair(Some("我"), "翔"), 0);
+    assert!(ngram.pair(Some("我"), "想") > 0);
+}
+
+#[test]
 fn commits_feed_the_personal_bigram_and_form_words() {
     let shared = Arc::new(Mutex::new((Vec::new(), sentence::UserNgram::default())));
     let learner = WordLearner {

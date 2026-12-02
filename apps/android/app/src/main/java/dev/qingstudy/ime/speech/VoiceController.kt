@@ -13,6 +13,7 @@ class VoiceController(
     private val keyboard: () -> KeyboardView?,
     private val alternatives: (String, (List<Pair<String, String>>) -> Unit) -> Unit,
     private val enter: () -> Unit,
+    private val organize: (Int, String) -> Unit = { _, _ -> },
     private val learnCorrection: (String, String, String) -> Unit = { _, _, _ -> }
 ) : VoiceClient.Listener {
     private var offline: VoiceClient? = null
@@ -42,7 +43,6 @@ class VoiceController(
     private var correctionSource: String? = null
     private var correctionId = ""
     private var correctionConfirmed = false
-    private var textReview: TextVoiceReview? = null
     private var selectionGeneration = 0
     private var cursorStart = -1
     private var cursorEnd = -1
@@ -121,7 +121,7 @@ class VoiceController(
         online?.close(); online = null
         base = text; running = true; state = "loading"
         message = if (provider == "offline") "正在准备离线语音…" else if (provider == "online") "正在连接我的电脑…" else "正在连接手机语音服务…"
-        keyboard()?.showVoice(held, EditorAction.label(info))
+        keyboard()?.showVoice(held, EditorAction.label(info), sourceTitle())
         keyboard()?.voiceLevel(0f)
         render()
         val listener = sessionListener(recognitionGeneration)
@@ -143,22 +143,16 @@ class VoiceController(
         if (!sessionActive) return
         when (action) {
             "organize" -> {
-                if (running || text.isBlank()) return
-                // 已结束识别，不让语音和文字权重同时常驻；继续说话时按原路径重新准备。
-                offline?.release()
-                textReview?.close()
-                textReview = TextVoiceReview(ime, text, models = {
-                    val source = text
-                    cancel(false)
-                    ime.startActivity(Intent(ime, TextToolsActivity::class.java).putExtra("source", source).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }) { adopted ->
-                    if (sessionActive) {
-                        remember(); text = adopted; base = text
-                        correctionSource = null; correctionConfirmed = false
-                        write(); render()
-                    }
-                }
+                if (finishAction != null) return
+                correctionConfirmed = false; finishAction = "organize"; held = false
+                // 先收完尾音；只将这一会话的范围交给已有选区保护，不整理整个聊天框。
+                keyboard()?.showVoice(false, "换行", sourceTitle())
+                if (running) {
+                    state = "processing"; message = "识别结束后核对整理结果…"
+                    main.postDelayed(finalTimeout, 8000); stopRecognition(); render()
+                } else finish()
             }
+            "settings" -> { cancel(false); KeyboardSettingsLauncher.open(ime, Intent(ime, VoiceSettingsActivity::class.java)) }
             "selection" -> {
                 val range = argument.split(':').mapNotNull { it.toIntOrNull() }
                 val generation = ++selectionGeneration
@@ -168,15 +162,15 @@ class VoiceController(
                 val word = text.substring(minOf(range[0], range[1]), maxOf(range[0], range[1]))
                 alternatives(word) { items -> if (sessionActive && generation == selectionGeneration) keyboard()?.voiceCandidates(items) }
             }
-            "server-settings" -> { cancel(false); ime.startActivity(Intent(ime, VoiceSettingsActivity::class.java).putExtra("open_voice_server", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            "server-settings" -> { cancel(false); KeyboardSettingsLauncher.open(ime, Intent(ime, VoiceSettingsActivity::class.java).putExtra("open_voice_server", true)) }
             "use-offline" -> {
                 cancel(false)
                 if (VoiceModels.isReady(ime)) { VoiceSettings.save(ime, "provider", "offline"); start(false) }
-                else ime.startActivity(Intent(ime, VoiceSettingsActivity::class.java).putExtra("open_voice_models", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                else KeyboardSettingsLauncher.open(ime, Intent(ime, VoiceSettingsActivity::class.java).putExtra("open_voice_models", true))
             }
             "cancel" -> cancel(true)
             "interrupt" -> cancel(false)
-            "finish", "send", "keyboard" -> {
+            "finish", "send", "newline", "keyboard" -> {
                 if(finishAction!=null)return
                 correctionConfirmed = action in listOf("finish", "send") && correctionSource != null
                 finishAction = action; editorSelection = argument
@@ -212,7 +206,7 @@ class VoiceController(
             }
             running = false; finishAction = null; held = false
             keyboard()?.voiceLevel(0f)
-            keyboard()?.showVoice(false, EditorAction.label(ime.currentInputEditorInfo))
+            keyboard()?.showVoice(false, EditorAction.label(ime.currentInputEditorInfo), sourceTitle())
         }
         render()
         if (state == "error" && provider == "online") keyboard()?.voiceRecovery()
@@ -222,9 +216,10 @@ class VoiceController(
         if (!sessionActive) return
         running = false; accept(text, true); state = "idle"
         keyboard()?.voiceLevel(0f)
-        message = if (text.isBlank()) "没听清，可继续说话" else if (provider == "offline") "已在本机识别 · ${decodeMs}ms" else if (provider == "online") "已由电脑校正 · ${decodeMs}ms" else "已由手机语音服务识别"
-        if (commandSend && finishAction != "cancel") finishAction = "send"
-        if (finishAction != null) finish() else { if (!held) keyboard()?.showVoice(false, EditorAction.label(ime.currentInputEditorInfo)); render() }
+        message = if (text.isBlank()) "没听清，可继续说话" else "识别已结束 · 文字未发送"
+        // 明确选择的换行/整理优先；不能被末尾发送口令改变含义。
+        if (commandSend && finishAction == null) finishAction = "send"
+        if (finishAction != null) finish() else { if (!held) keyboard()?.showVoice(false, EditorAction.label(ime.currentInputEditorInfo), sourceTitle()); render() }
     }
     override fun onMetrics(loadMs: Long, reused: Boolean) {
         android.util.Log.i("QingVoiceUI", "loadMs=$loadMs reused=$reused")
@@ -263,6 +258,10 @@ class VoiceController(
             actionDone = true; ownComposition = false
             enter()
         }
+        if (action == "newline" && !actionDone && text.isNotBlank() && connection === ime.currentInputConnection) {
+            actionDone = true
+            connection?.commitText("\n", 1)
+        }
         if (action == "keyboard" && startOffset >= 0 && editorSelection.contains(':')) {
             val parts = editorSelection.split(':').mapNotNull { it.toIntOrNull() }
             if (parts.size == 2 && parts.all { it in 0..text.length }) connection?.setSelection(startOffset + parts[0], startOffset + parts[1])
@@ -270,10 +269,13 @@ class VoiceController(
         ownComposition = false; running = false; sessionActive = false; panel = false
         keyboard()?.voiceLevel(0f)
         keyboard()?.hideVoice(nextHold)
+        if (action == "organize" && committed && text.isNotBlank() && connection === ime.currentInputConnection) {
+            offline?.release()
+            organize(startOffset, text)
+        }
         inputs.forEach { if(generation==recognitionGeneration)it() }
     }
     fun cancel(restore: Boolean) {
-        textReview?.close(); textReview = null
         correctionSource = null; correctionConfirmed = false
         main.removeCallbacks(prepareOffline);main.removeCallbacks(finalTimeout);deferredInput.clear()
         selectionGeneration++
@@ -283,6 +285,7 @@ class VoiceController(
         ownComposition = false; sessionActive = false; panel = false; text = ""; base = ""; connection = null
         keyboard()?.hideVoice()
     }
+    fun releaseForText() { cancel(false); offline?.release() }
     fun selectionChanged(newStart: Int, newEnd: Int, composingEnd: Int) {
         cursorStart=newStart;cursorEnd=newEnd
         if (writing || !sessionActive) return
@@ -294,6 +297,7 @@ class VoiceController(
     fun close() { cancel(false); offline?.close(); offline = null; system?.close(); system = null; online?.close(); online = null }
     private fun remember() { if (history.peekLast() != text) history.addLast(text); while (history.size > 40) history.removeFirst() }
     private fun render() { if (panel) keyboard()?.updateVoice(text, message, running, running && state == "processing") }
+    private fun sourceTitle() = when (provider) { "offline" -> "离线语音"; "online" -> "电脑语音"; else -> "手机语音" }
     private fun stopRecognition() {
         keyboard()?.voiceLevel(0f)
         when (provider) { "offline" -> offline?.stop(); "online" -> online?.stop(); else -> system?.stop() }

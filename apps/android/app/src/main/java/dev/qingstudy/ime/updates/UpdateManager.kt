@@ -48,7 +48,7 @@ object UpdateManager {
                 val releases = UpdateIndex.verified(transport.index(token), key)
                 val release = UpdateIndex.choose(releases, channel, UpdateApkVerifier.code(UpdateApkVerifier.installed(app)), Build.SUPPORTED_ABIS.toList(), Build.VERSION.SDK_INT)
                 later(token, if (release == null) UpdateState("current", if (releases.isEmpty()) "发布源已连接，尚无可供下载的正式版本" else "当前渠道暂无适合此设备的新版本")
-                    else if (setOf(release.certificate) != UpdateApkVerifier.certificates(UpdateApkVerifier.installed(app)))
+                    else if (!UpdateSigningPolicy.mayDownload(UpdateApkVerifier.certificates(UpdateApkVerifier.installed(app)), release.certificateFor(Build.VERSION.SDK_INT), Build.VERSION.SDK_INT))
                         UpdateState("incompatible", "新版使用不同的安装证书，不能直接覆盖。已保留当前版本和数据，请等待迁移说明。")
                     else UpdateState("new", "发现 ${release.name}", release))
                 if (!token.get()) prefs.edit().putLong("lastSuccess", System.currentTimeMillis()).apply()

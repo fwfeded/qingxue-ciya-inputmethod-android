@@ -39,9 +39,9 @@ impl Session {
         let translations = settings["learningLanguage"].as_str() != Some("off");
         if translations != (self.engine.learning_language() == Language::English) {
             if translations {
+                let (_, source) = super::vocabulary::sources(&self.directory)?;
                 let glossary =
-                    Glossary::from_path(Language::English, self.directory.join("glossary-en.tsv"))
-                        .map_err(|e| e.to_string())?;
+                    Glossary::parse(Language::English, &source).map_err(|e| e.to_string())?;
                 self.engine.set_translator(Box::new(glossary));
             } else {
                 self.engine.set_translator(Box::new(NoTranslator));

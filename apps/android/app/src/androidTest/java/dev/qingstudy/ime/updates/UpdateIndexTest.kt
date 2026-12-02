@@ -58,4 +58,15 @@ class UpdateIndexTest {
             rejected { UpdateIndex.verified(signed(payload().put("releases", JSONArray().put(bad))), key, 2000) }
         }
     }
+    @Test fun authenticatesLegacyCertificateMapping() {
+        val entry = JSONObject().put("versionCode", 38).put("versionName", "test").put("channel", "beta").put("abi", "x86_64")
+            .put("minSdk", 26).put("url", "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v1/app.apk")
+            .put("bytes", 123).put("sha256", "a".repeat(64)).put("certificateSha256", UpdateSigningPolicy.RELEASE)
+            .put("legacyCertificateSha256", UpdateSigningPolicy.LEGACY)
+        val release = UpdateIndex.verified(signed(payload().put("releases", JSONArray().put(entry))), key, 2000).single()
+        assertEquals(UpdateSigningPolicy.LEGACY, release.certificateFor(32))
+        assertEquals(UpdateSigningPolicy.RELEASE, release.certificateFor(33))
+        entry.put("legacyCertificateSha256", "a".repeat(64))
+        rejected { UpdateIndex.verified(signed(payload().put("releases", JSONArray().put(entry))), key, 2000) }
+    }
 }

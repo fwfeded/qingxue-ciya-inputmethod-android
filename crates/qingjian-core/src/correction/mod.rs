@@ -86,6 +86,32 @@ pub fn transposition_candidates(input: &str) -> Vec<Correction> {
     candidates_from(input, transpositions)
 }
 
+/// 句末连击只检查一个删除变体，不扩大长句的全编辑枚举。
+/// 显式分隔音节、英文和重复单音节交给原输入；最终仍需词图比分胜出才纠正。
+pub fn duplicate_tail(input: &str) -> Option<Correction> {
+    let bytes = input.as_bytes();
+    if !(4..=128).contains(&bytes.len())
+        || !bytes.iter().all(u8::is_ascii_lowercase)
+        || bytes[bytes.len() - 1] != bytes[bytes.len() - 2]
+    {
+        return None;
+    }
+    let corrected = &input[..input.len() - 1];
+    let segmentation = complete_segmentation(corrected)?;
+    if segmentation.syllables.len() < 2 {
+        return None;
+    }
+    Some(Correction {
+        original: input.to_owned(),
+        corrected: corrected.to_owned(),
+        edit: Edit::Delete {
+            index: corrected.len(),
+            removed: bytes[bytes.len() - 1] as char,
+        },
+        segmentation,
+    })
+}
+
 fn candidates_from(input: &str, variants: Vec<(Edit, String)>) -> Vec<Correction> {
     if !eligible(input) {
         return Vec::new();

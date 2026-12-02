@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.MotionEvent
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -27,6 +28,50 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         else rowHeight * 4 + if (appearance.numberRow && !compact) 30 else 0
     private var safeInsets = Rect()
     private var voicePanel: VoicePanelView? = null
+    private var textReview: View? = null
+    private var transferPanel: View? = null
+    private var receivedText = ""
+    internal fun transferNotice(text: String) { receivedText = text; idleBar?.received(text) }
+    internal fun showTransfer(view: View) {
+        closeOverlays(); hideTransfer(); transferPanel = view
+        addView(view, LayoutParams(-1, dp(32 + appearance.candidateHeight(context) + keyAreaHeight)))
+        keys.visibility = GONE; updateTop()
+    }
+    internal fun hideTransfer() {
+        if (transferPanel == null) return
+        transferPanel?.let { removeView(it) }; transferPanel = null
+        keys.visibility = VISIBLE; updateTop()
+    }
+    private var selectionBar: LinearLayout? = null
+    private var selectionState = false to false
+    internal fun showTextReview(view: View) {
+        closeOverlays(); hideTextReview(); textReview = view
+        addView(view, LayoutParams(-1, dp(32 + appearance.candidateHeight(context) + keyAreaHeight)))
+        keys.visibility = GONE; updateTop()
+    }
+    internal fun hideTextReview() {
+        if (textReview == null) return
+        textReview?.let { removeView(it) }; textReview = null
+        keys.visibility = VISIBLE; updateTop()
+    }
+    internal fun selectionActions(selected: Boolean, undo: Boolean) {
+        if (selectionState == (selected to undo) && selectionBar != null) { updateTop(); return }
+        selectionState = selected to undo
+        selectionBar?.let { removeView(it) }
+        selectionBar = LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(toolButton("⌄", "hide") { action("hide", "") }, LayoutParams(dp(40), -1))
+            addView(toolButton(if (undo) "撤回本次整理" else "整理选中内容", "selected-text") {
+                action(if (undo) "text-undo" else "text-organize", "")
+            }.apply {
+                contentDescription = if (undo) "撤回本次整理" else "整理选中内容"; textSize = 16f
+            }, LayoutParams(0, -1, 1f))
+            addView(toolButton("⚙", "settings") { action("settings", "") }, LayoutParams(dp(40), -1))
+            addView(toolButton("⇄", "transfer") { action("transfer", "") }, LayoutParams(dp(40), -1))
+        }
+        addView(selectionBar, indexOfChild(keys).coerceAtLeast(0), LayoutParams(-1, dp(32 + appearance.candidateHeight(context))))
+        updateTop()
+    }
     private var holdingVoice = false
     val voiceHoldActive: Boolean get() = holdingVoice
     private var voiceHover = "finish"
@@ -37,7 +82,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         if (label != enterLabel) { enterLabel = label; buildKeys() }
     }
 
-    fun showVoice(held: Boolean, label: String) {
+    fun showVoice(held: Boolean, label: String, source: String = "语音输入") {
         feedback.recording = true
         if (voicePanel == null) {
             voicePanel = VoicePanelView(context) { key, argument -> action("voice-$key", argument) }
@@ -48,8 +93,8 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         }
         holdingVoice = held
         if(held)voiceBackground(true)
-        voicePanel?.mode(held, label)
-        keys.visibility = GONE; toolbar.visibility = GONE; candidateStrip.visibility = GONE; idleBar?.visibility = GONE
+        voicePanel?.mode(held, label, source)
+        keys.visibility = GONE; toolbarSlot.visibility = GONE; candidateStrip.visibility = GONE; idleBar?.visibility = GONE
     }
     fun updateVoice(text: String, message: String, running: Boolean, processing: Boolean) { voicePanel?.update(text, message, running, processing) }
     fun voiceRecovery() { voicePanel?.recovery() }
@@ -90,6 +135,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private val expand = Button(context)
     private val candidateStrip = LinearLayout(context)
     private val status = TextView(context)
+    private val modeLabel = Button(context)
     private val candidates = LinearLayout(context)
     private val scroll = HorizontalScrollView(context)
     private val keys = LinearLayout(context)
@@ -104,6 +150,14 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private var page = 0
     private var panelMode = false
     private val toolbar = LinearLayout(context).apply { isBaselineAligned = false }
+    private val toolbarSlot = FrameLayout(context)
+    private val swipeHint = TextView(context).apply {
+        gravity = Gravity.CENTER
+        textSize = 15f
+        isSingleLine = true
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        visibility = GONE
+    }
     private var visibleIndexes = emptyList<Int>()
     private val reportVisible = Runnable {
         val rect = Rect()
@@ -140,7 +194,16 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         status.gravity = Gravity.CENTER_VERTICAL
         status.setPadding(dp(10), 0, dp(10), 0)
         toolbar.addView(toolButton("☰", "menu") { toolsOpen = !toolsOpen; detailIndex = null; expanded = false; buildKeys(); updateExpand() }, LayoutParams(dp(36), -1))
-        toolbar.addView(status, LayoutParams(0, -1, 1f))
+        val composition = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        modeLabel.apply {
+            textSize = 11f; isAllCaps = false; minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
+            setPadding(0, 0, 0, 0); stateListAnimator = null; includeFontPadding = false
+            setTextColor(palette.ink); background = palette.surface(palette.function)
+            setOnClickListener { if (available && !pending && !direct) action("english", "") }
+        }
+        composition.addView(modeLabel, LayoutParams(dp(62), dp(28)))
+        composition.addView(status, LayoutParams(0, -1, 1f))
+        toolbar.addView(composition, LayoutParams(0, -1, 1f))
         toolbar.addView(toolButton("", "details") { if (!pending) action("details", (page * 9).toString()) }.apply {
             setCompoundDrawablesWithIntrinsicBounds(null, BookIcon(palette.muted, dp(20)), null, null)
         }, LayoutParams(dp(36), -1))
@@ -152,7 +215,9 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         toolbar.addView(toolButton("⌄", "hide") { action("hide", "") }.apply {
             contentDescription = "收起键盘"; textSize = 24f
         }, LayoutParams(dp(36), -1))
-        addView(toolbar, LayoutParams(-1, dp(32)))
+        toolbarSlot.addView(toolbar)
+        toolbarSlot.addView(swipeHint)
+        addView(toolbarSlot, LayoutParams(-1, dp(32)))
         scroll.isHorizontalScrollBarEnabled = false
         scroll.addView(candidates)
         scroll.setOnScrollChangeListener { _: View, _: Int, _: Int, _: Int, _: Int ->
@@ -210,11 +275,14 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
             isEnabled = available
             visibility = if (!direct && voiceSettings.optBoolean("entry", true)) VISIBLE else GONE
         }
-        if (voicePanel != null) { idleBar?.visibility = GONE; toolbar.visibility = GONE; candidateStrip.visibility = GONE; return }
+        val selection = !direct && available && current?.input.isNullOrEmpty() && (selectionState.first || selectionState.second)
+        idleBar?.received(if (!direct) receivedText else "")
+        selectionBar?.visibility = if (selection && voicePanel == null && textReview == null && transferPanel == null) VISIBLE else GONE
+        if (voicePanel != null || textReview != null || transferPanel != null || selection) { idleBar?.visibility = GONE; toolbarSlot.visibility = GONE; candidateStrip.visibility = GONE; return }
         val idle = available && current?.input.isNullOrEmpty() && current?.continuation != true
         idleBar?.visibility = if (idle) VISIBLE else GONE
         idleBar?.contentDescription = status.contentDescription
-        toolbar.visibility = if (idle) GONE else VISIBLE
+        toolbarSlot.visibility = if (idle) GONE else VISIBLE
         candidateStrip.visibility = if (idle) GONE else VISIBLE
     }
     fun setNumberLayout(value: Boolean) {
@@ -358,7 +426,9 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     }
     fun setPending(value: Boolean) {
         pending = value
-        candidateViews(this).forEach { it.isEnabled = !value }
+        modeLabel.isEnabled = !value && !direct && available
+        for (i in 0 until candidates.childCount) (candidates.getChildAt(i) as? Button)?.isEnabled = !value
+        candidateViews(this).forEach { if (value) it.swipe?.cancel(); it.isEnabled = !value }
         expand.isEnabled = !value && !panelMode && current?.candidates?.isNotEmpty() == true
         (toolbar.getChildAt(2) as Button).isEnabled = expand.isEnabled
         if (detailIndex != null) descendants(keys).filterIsInstance<Button>().forEach { it.isEnabled = !value }
@@ -372,6 +442,9 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
             (frame.scheme == "大千注音" && current?.english != frame.english)
         current = frame
         englishButton?.text = if (frame.english) "英" else "中"
+        modeLabel.text = if (frame.english) "英 · 英文" else "中 · ${frame.scheme}"
+        modeLabel.contentDescription = "输入模式 ${modeLabel.text}"
+        modeLabel.isEnabled = !pending && !direct
         if (schemeChanged) buildKeys()
         if (changed) { page = 0; if (expanded || detailIndex != null || toolsOpen || blockedUndo != null) { expanded = false; toolsOpen = false; detailIndex = null; blockedUndo = null; buildKeys() } }
         status(when {
@@ -397,15 +470,35 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
                 frame.fresh.getOrElse(index) { false }, appearance, index == page * 9).apply {
                 tag = index
                 isEnabled = !pending
-                setOnClickListener { if (!pending) action("select", index.toString()) }
-                setOnLongClickListener { if (!pending) action("details", index.toString()); true }
+                fun active() = !pending && current === frame && isShown && isAttachedToWindow
+                setOnClickListener { if (active()) action("select", index.toString()) }
+                setOnLongClickListener { if (active()) action("details", index.toString()); true }
+                val translation = frame.senses.getOrNull(index)?.firstOrNull()?.takeIf { it.isNotBlank() }
+                swipe = CandidateSwipe(this, translation, ::showSwipeHint) {
+                    if (active() && translation != null) action("translate", "$index:0")
+                }
             })
+        }
+        if (!direct && !panelMode && frame.english && frame.input.isNotEmpty() && frame.candidates.isEmpty()) {
+            candidates.addView(Button(context).apply {
+                text = "切回中文，保留拼音  →"; contentDescription = "切回中文，保留拼音"
+                textSize = 14f; isAllCaps = false; minHeight = 0; minimumHeight = 0
+                setTextColor(palette.highlight); background = palette.surface(palette.key)
+                stateListAnimator = null; isEnabled = !pending
+                setOnClickListener { if (!pending) action("english", "") }
+            }, LayoutParams(-2, -1))
         }
         scroll.scrollTo(0, 0)
         feedback.bind(candidates)
         updateExpand()
         if (expanded) buildExpanded()
         removeCallbacks(reportVisible); postDelayed(reportVisible, 80)
+    }
+    private fun showSwipeHint(message: String?) {
+        toolbar.visibility = if (message == null) VISIBLE else INVISIBLE
+        swipeHint.visibility = if (message == null) GONE else VISIBLE
+        swipeHint.setTextColor(palette.ink)
+        swipeHint.text = message
     }
     fun reloadAppearance() {
         feedback.settings = FeedbackSettings.read(context)
@@ -415,8 +508,11 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         appearance = next
         applySafePadding()
         palette = KeyboardPalette(context, appearance)
+        selectionBar?.let { removeView(it) }; selectionBar = null
+        selectionActions(selectionState.first, selectionState.second)
         setBackgroundColor(palette.background)
         status.setTextColor(palette.muted)
+        modeLabel.setTextColor(palette.ink); modeLabel.background = palette.surface(palette.function)
         for (i in 0 until toolbar.childCount) (toolbar.getChildAt(i) as? Button)?.apply {
             setTextColor(palette.ink); background = palette.surface(palette.background)
         }
@@ -502,7 +598,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private fun buildTools() {
         val content = overlay("常用工具")
         val separator = if (current?.scheme in listOf("微软双拼", "搜狗双拼")) ";" else "'"
-        val items = listOf("语音输入" to "voice", "语音设置" to "voice-settings", "数字键盘" to "numbers", "表情与符号" to "panel", "切换输入法" to "switch", "上一页候选" to "previous", "下一页候选" to "next",
+        val items = listOf("手机电脑互传" to "transfer", "语音输入" to "voice", "语音设置" to "voice-settings", "数字键盘" to "numbers", "表情与符号" to "panel", "切换输入法" to "switch", "上一页候选" to "previous", "下一页候选" to "next",
             "大小与字体" to "appearance", "输入方案" to "input-settings", "个人学习" to "learning-settings", "拼音分隔 $separator" to separator, "全部设置" to "settings")
         for (itemsInRow in items.chunked(2)) {
             val line = LinearLayout(context)
@@ -527,7 +623,11 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
                 if (!pending && current === frame) action(key, value)
             }.apply { contentDescription = label; isEnabled = !pending; minHeight = dp(44) }, LayoutParams(-1, -2))
         }
-        command(if (frame.custom.getOrElse(index) { false }) "输入短语" else "输入中文", "select", index.toString())
+        command(when {
+            frame.custom.getOrElse(index) { false } -> "输入短语"
+            frame.english -> "输入英文"
+            else -> "输入中文"
+        }, "select", index.toString())
         val management = LinearLayout(context)
         management.addView(toolButton("清除学习排序", "forget") {
             if (!pending && current === frame) action("forget", index.toString())

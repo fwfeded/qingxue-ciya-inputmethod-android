@@ -12,7 +12,8 @@ internal fun UiDevice.waitForKeyboardGeometry() {
     var stableSince = SystemClock.uptimeMillis()
     while (SystemClock.uptimeMillis() < deadline) {
         val keys = listOf("按键 q", "按键 空格", "按键 回车").map { name ->
-            findObject(By.desc(name).enabled(true))?.visibleBounds
+            try { findObject(By.desc(name).enabled(true))?.visibleBounds }
+            catch (_: androidx.test.uiautomator.StaleObjectException) { null }
         }
         val current = "$displayRotation:$displayWidth:$displayHeight:$keys"
         if (current != last || keys.any { it == null || it.isEmpty }) {

@@ -25,6 +25,11 @@ fn session() -> Session {
             .unwrap();
         }
         std::fs::copy(root.join("data/generated/lm.qj"), output.join("lm.qj")).unwrap();
+        std::fs::copy(
+            root.join("assets/mobile/mobile-common.tsv"),
+            output.join("mobile-common.tsv"),
+        )
+        .unwrap();
         std::fs::create_dir_all(output.join("domains")).unwrap();
         for file in std::fs::read_dir(root.join("assets/lexicon/dicts")).unwrap() {
             let path = file.unwrap().path();
@@ -88,6 +93,7 @@ fn partial_candidate_preserves_unconsumed_pinyin() {
 mod dictionary_reload;
 mod domains;
 mod habits;
+mod input_quality;
 mod learning_language;
 mod levels;
 mod mobile_panel;

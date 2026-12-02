@@ -59,9 +59,10 @@ class SettingsNavigationTest {
         device.setOrientationLeft()
         assertTrue("旋转后保持模型页", device.wait(Until.hasObject(By.desc("离线包状态")), 10000))
         device.pressBack()
-        assertTrue(device.wait(Until.hasObject(By.text("识别来源")), 10000))
+        assertTrue(device.wait(Until.hasObject(By.desc("搜索设置")), 10000))
+        assertEquals("语音包", device.findObject(By.desc("搜索设置")).text)
         device.setOrientationNatural()
-        assertTrue("退出模型页后旋转不能重新打开", device.wait(Until.hasObject(By.text("识别来源")), 10000))
+        assertTrue("退出模型页后旋转不能重新打开", device.wait(Until.hasObject(By.desc("搜索设置")), 10000))
         assertTrue(!device.hasObject(By.desc("离线包状态")))
     }
     @Test fun categoriesSearchRotationAndLearningGate() {
@@ -86,8 +87,10 @@ class SettingsNavigationTest {
         device.setOrientationLeft()
         assertTrue(device.wait(Until.hasObject(By.text("z / zh").checked(true)), 10000))
         device.setOrientationNatural(); device.pressBack()
-        assertTrue(device.wait(Until.hasObject(By.desc("输入方案")), 10000))
-        device.pressBack(); tap("学习与隐私")
+        assertTrue(device.wait(Until.hasObject(By.desc("搜索设置")), 10000))
+        assertEquals("模糊音", device.findObject(By.desc("搜索设置")).text)
+        device.findObject(By.desc("搜索设置")).text = ""
+        tap("学习与隐私")
         assertTrue(device.wait(Until.hasObject(By.text("学习输入习惯").enabled(false)), 10000))
         tap("本机学习、词汇记录与统计")
         assertTrue(device.wait(Until.hasObject(By.text("学习输入习惯").enabled(true)), 10000))

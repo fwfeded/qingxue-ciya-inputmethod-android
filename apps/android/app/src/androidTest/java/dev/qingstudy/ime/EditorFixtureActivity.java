@@ -8,9 +8,20 @@ import android.widget.LinearLayout;
 
 /** 独立测试包中的原生输入框；不依赖目标 APK 中的 Kotlin 运行库。 */
 public class EditorFixtureActivity extends Activity {
+    private LinearLayout panel;
+    private final android.content.BroadcastReceiver edits = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, android.content.Intent intent) {
+            EditText editor = (EditText) panel.getChildAt(intent.getIntExtra("field", 0));
+            if (!editor.hasFocus()) editor.requestFocus();
+            if (intent.hasExtra("source")) editor.setText(intent.getStringExtra("source"));
+            if (intent.hasExtra("source64")) editor.setText(new String(android.util.Base64.decode(
+                intent.getStringExtra("source64"), android.util.Base64.DEFAULT), java.nio.charset.StandardCharsets.UTF_8));
+            if (intent.hasExtra("start")) editor.setSelection(intent.getIntExtra("start", 0), intent.getIntExtra("end", 0));
+        }
+    };
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        LinearLayout panel = new LinearLayout(this);
+        panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(24, 60, 24, 0);
         for (String label : new String[]{"外部文本框一", "外部文本框二", "外部密码框"}) {
@@ -22,5 +33,9 @@ public class EditorFixtureActivity extends Activity {
             panel.addView(editor, new LinearLayout.LayoutParams(-1, 100));
         }
         setContentView(panel);
+        android.content.IntentFilter filter = new android.content.IntentFilter("dev.qingstudy.test.EDIT");
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(edits, filter, RECEIVER_EXPORTED);
+        else registerReceiver(edits, filter);
     }
+    @Override public void onDestroy() { unregisterReceiver(edits); super.onDestroy(); }
 }

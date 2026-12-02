@@ -12,4 +12,7 @@ data class UpdateRelease(
     val sha256: String,
     val certificate: String,
     val notes: String,
-)
+    val legacyCertificate: String? = null,
+) {
+    fun certificateFor(sdk: Int): String = if (sdk < UpdateSigningPolicy.ROTATION_SDK) legacyCertificate ?: certificate else certificate
+}

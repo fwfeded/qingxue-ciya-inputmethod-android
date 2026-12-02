@@ -1,6 +1,6 @@
 # 公开测试版发布前核对
 
-已创建公开源码仓库 `fwfeded/qingxue-inputmethod-android`，并接入应用内更新。独立更新索引公钥已固定、清单已签署；尚未创建正式 APK 签名密钥或发布 GitHub APK Release。当前索引为空。
+公开源码仓库为 `fwfeded/qingxue-inputmethod-android`。应用内采用独立签名清单。先校验 Release 附件可公开下载，再将签名清单推送到 main。测试版使用 beta 渠道。
 
 1. 确认 GitHub 账号、仓库名、公开内容；使用青学自己的仓库，不推上游 origin。保留 GPL、来源与可复现的对应源码。源码快照不含历史，若导入历史需另做历史扫描。
 2. 人工审阅 SOURCE-MANIFEST、许可/素材和隐私说明；有限模式扫描不能证明没有任何秘密。依赖来源与构建输入哈希均需通过。
@@ -11,3 +11,17 @@
 7. 用户审阅确定后，再发布对应源码标签、签名 APK、SHA-256、变更说明和签名索引。APK 放 Releases，不放源码 Git 历史；模型保持按需下载。
 
 本仓库模板只在 workflow_dispatch 手动触发，contents:read；不含发布凭据，不自动发布。上游桌面 release 工作流不进入导出快照。
+
+## 正式签名与旧版迁移
+
+- 正式证书 SHA-256：`c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80`。
+- 旧开发证书 SHA-256：`b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e`。
+- APK ID 保持 `dev.qingstudy.ime`，不变更存储路径或数据格式。正式包禁止调试，无预装模型。
+- 使用 APK v3.1 轮换，API 33+ 正式证书；API 26–32 旧证书兼容。旧证书的 installed-data 能力为 true，rollback / shared-uid / permission / auth 为 false。不得为了测试或恢复旧包启用 rollback。
+- `sign.ps1` 接收正式密钥环境变量；迁移时另传 `-Lineage`、`-LegacyKeystore`、`-ExpectedLegacyCertificate` 和 `QINGSTUDY_LEGACY_PASSWORD`。始终同时提供旧、新签名者和原始轮换文件，不重复生成长期身份。
+- 正式密钥、旧密钥、轮换文件及独立索引私钥都必须保留；本机备份不代替加密离线备份。口令不得放命令行参数、源码或流水线日志。
+- 公开的仅是证书散列。私有密钥、口令、本机数据备份和签名测试夹具不得进入源码快照或 Releases。
+- 旧客户端第一次手动覆盖迁移；应用内更新下载后检查固定证书链，最终由 Android 安装器验证证明与权限。取消、拒绝安装都应保留原数据。
+- Android 13 以下的兼容签名没有完成正式密钥迁移，不应宣传为所有系统都换用了新证书。后续系统升级可在新平台识别同一 APK 的正式签名块。
+
+平台依据：[Android v3.1 签名轮换](https://source.android.com/docs/security/features/apksigning/v3-1)、[apksigner](https://developer.android.com/tools/apksigner)、[SigningInfo](https://developer.android.com/reference/android/content/pm/SigningInfo)。

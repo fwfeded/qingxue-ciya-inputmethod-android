@@ -30,6 +30,8 @@ def safe_path(name):
 def selected(name, tracked):
     if not safe_path(name):
         return False
+    if name in {"assets/mobile/mobile-common.tsv", "assets/mobile/README.md"}:
+        return True
     if name in ROOT_FILES or name in ANDROID_FILES or name.startswith(ANDROID_DIRS):
         return True
     if name in {"updates/index.json", "updates/payload.json", "updates/README.md"}:

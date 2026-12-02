@@ -16,6 +16,50 @@ thread_local! {
 static NEXT_ID: AtomicI64 = AtomicI64::new(1);
 
 #[unsafe(no_mangle)]
+pub extern "system" fn Java_dev_qingstudy_ime_NativeBridge_textSelection(
+    mut env: JNIEnv,
+    _class: JClass,
+    request: JString,
+) -> jstring {
+    guarded(&mut env, |env| {
+        use qingjian_core::text_tools::selection::{self, Replacement, Snapshot};
+        let request: String = env.get_string(&request).map_err(|e| e.to_string())?.into();
+        let json: serde_json::Value = serde_json::from_str(&request).map_err(|e| e.to_string())?;
+        let current: Snapshot =
+            serde_json::from_value(json["current"].clone()).map_err(|e| e.to_string())?;
+        let result = match json["action"].as_str() {
+            Some("source") => {
+                serde_json::json!({"source": selection::source(&current).map_err(str::to_owned)?})
+            }
+            Some("adopt") => {
+                let before: Snapshot =
+                    serde_json::from_value(json["before"].clone()).map_err(|e| e.to_string())?;
+                serde_json::to_value(
+                    selection::adopt(
+                        &before,
+                        &current,
+                        json["output"].as_str().unwrap_or_default(),
+                    )
+                    .map_err(str::to_owned)?,
+                )
+                .map_err(|e| e.to_string())?
+            }
+            Some("undo") => {
+                let applied: Replacement =
+                    serde_json::from_value(json["applied"].clone()).map_err(|e| e.to_string())?;
+                serde_json::to_value(selection::undo(&applied, &current).map_err(str::to_owned)?)
+                    .map_err(|e| e.to_string())?
+            }
+            _ => return Err("未知选区操作".into()),
+        };
+        Ok(env
+            .new_string(result.to_string())
+            .map_err(|e| e.to_string())?
+            .into_raw())
+    })
+}
+
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_dev_qingstudy_ime_NativeBridge_textLight(
     mut env: JNIEnv,
     _class: JClass,

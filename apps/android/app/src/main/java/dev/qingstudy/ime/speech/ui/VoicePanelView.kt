@@ -11,10 +11,12 @@ import android.widget.TextView
 import android.text.Editable
 import android.text.TextWatcher
 
-// V3 的等高语音层。左右松手操作只由长按产生，不把普通结束解释成发送。
+// V6 等高语音层：标题、可编辑原文和固定操作栏；长按手势复用 V4 画布。
 class VoicePanelView(context: Context, private val action: (String, String) -> Unit) : LinearLayout(context) {
     private val palette = KeyboardPalette(context, KeyboardAppearance.read(context))
     private val status = TextView(context)
+    private val header = LinearLayout(context)
+    private val title = TextView(context)
     private val editor = VoiceEditText(context)
     private val hold = VoiceHoldView(context, action)
     var zoneFeedback: ((View) -> Unit)? = null
@@ -22,7 +24,6 @@ class VoicePanelView(context: Context, private val action: (String, String) -> U
     private val alternatives = LinearLayout(context)
     private val suggestions = android.widget.HorizontalScrollView(context)
     private val pause = button("暂停", "pause")
-    private val sendEdit = button("发送", "send")
     private val organize = button("整理", "organize")
     private var settingText = false
     private var isHold = false
@@ -33,14 +34,21 @@ class VoicePanelView(context: Context, private val action: (String, String) -> U
         hold.feedback = { zoneFeedback?.invoke(hold) }
         orientation = VERTICAL
         setBackgroundColor(palette.background)
-        status.textSize = 13f; status.gravity = Gravity.CENTER; status.setTextColor(palette.muted)
+        header.gravity = Gravity.CENTER_VERTICAL
+        header.addView(button("‹ 键盘", "keyboard"), LayoutParams(dp(64), -1))
+        title.apply { textSize = 16f; setTextColor(palette.ink); gravity = Gravity.CENTER; contentDescription = "语音页面标题" }
+        header.addView(title, LayoutParams(0, -1, 1f))
+        header.addView(button("设置", "settings"), LayoutParams(dp(56), -1))
+        addView(header, LayoutParams(-1, dp(36)))
+        status.textSize = 12f; status.gravity = Gravity.CENTER_VERTICAL; status.setTextColor(palette.muted)
+        status.setPadding(dp(12), 0, dp(12), 0)
         status.contentDescription = "语音状态"
-        status.minHeight = dp(32); status.maxLines = 3
-        addView(status, LayoutParams(-1, -2))
+        status.minHeight = dp(28); status.maxLines = 2
+        addView(status, LayoutParams(-1, dp(32)))
         editor.apply {
-            textSize = 20f; setTextColor(palette.ink); setHintTextColor(palette.muted)
+            textSize = 18f; setTextColor(palette.ink); setHintTextColor(palette.muted)
             hint = "请说话…"; contentDescription = "语音编辑文字"; gravity = Gravity.TOP
-            showSoftInputOnFocus = false; background = null; setPadding(dp(24), dp(16), dp(24), dp(8))
+            showSoftInputOnFocus = false; background = palette.surface(palette.key); setPadding(dp(12), dp(10), dp(12), dp(8))
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { if (!settingText) action("edit", s.toString()) }
@@ -48,20 +56,19 @@ class VoicePanelView(context: Context, private val action: (String, String) -> U
             })
         }
         editor.selection = { start, end -> if (!settingText && !isHold) action("selection", "$start:$end") }
-        addView(editor, LayoutParams(-1, 0, 1f))
+        addView(editor, LayoutParams(-1, 0, 1f).apply { setMargins(dp(6), dp(4), dp(6), dp(4)) })
         addView(hold, LayoutParams(-1, 0, 1f))
         val help = button("选中文字 → 返回键盘修改", "keyboard")
         help.textSize = 12f
         controls.orientation = VERTICAL
         suggestions.addView(alternatives)
         alternatives.addView(help, LayoutParams(-1, dp(36)))
-        val confirmation = LinearLayout(context)
-        confirmation.addView(suggestions, LayoutParams(0, dp(36), 1f))
-        confirmation.addView(organize, LayoutParams(dp(60), dp(36)))
-        confirmation.addView(button("确认上屏", "finish"), LayoutParams(dp(92), dp(36)))
-        controls.addView(confirmation)
+        controls.addView(suggestions, LayoutParams(-1, dp(36)))
         val row = LinearLayout(context)
-        listOf(button("键盘", "keyboard"), button("撤回", "undo"), pause, button("退格", "delete"), sendEdit).forEach { row.addView(it, LayoutParams(0, dp(48), 1f)) }
+        val confirm = button("确认上屏", "finish").apply { setTextColor(palette.onAccent); background = palette.surface(palette.accent, true) }
+        listOf(pause, button("退格", "delete"), button("撤回", "undo"), organize, confirm).forEach {
+            row.addView(it, LayoutParams(0, dp(48), 1f).apply { setMargins(dp(2), dp(3), dp(2), dp(3)) })
+        }
         controls.addView(row)
         addView(controls, LayoutParams(-1, -2))
     }
@@ -81,14 +88,15 @@ class VoicePanelView(context: Context, private val action: (String, String) -> U
             } else action(command, if (command == "keyboard") "${editor.selectionStart}:${editor.selectionEnd}" else "")
         }
     }
-    fun mode(held: Boolean, enterLabel: String) {
+    fun mode(held: Boolean, enterLabel: String, source: String = "语音输入") {
         isHold = held; actionName = enterLabel; target = "finish"
+        title.text = source; header.visibility = if (held) View.GONE else View.VISIBLE
         hold.visibility = if (held) View.VISIBLE else View.GONE
         status.visibility = if (held) View.GONE else View.VISIBLE
         editor.visibility = if (held) View.GONE else View.VISIBLE
         controls.visibility = if (held) View.GONE else View.VISIBLE
         editor.isFocusable = !held; editor.isFocusableInTouchMode = !held
-        sendEdit.text = enterLabel; hold.mode(enterLabel)
+        hold.mode(enterLabel)
     }
     fun recovery() {
         controls.removeAllViews()

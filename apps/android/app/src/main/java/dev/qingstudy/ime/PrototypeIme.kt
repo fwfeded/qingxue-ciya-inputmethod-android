@@ -12,6 +12,9 @@ import android.view.inputmethod.InputMethodManager
 class PrototypeIme : InputMethodService() {
     private lateinit var engine: EngineWorker
     private lateinit var voice: VoiceController
+    private lateinit var selectedText: SelectedTextController
+    private lateinit var transfer: TransferController
+    private var textBack = false
     private var keyboard: KeyboardView? = null
     private var ready = false
     private var loading = true
@@ -31,7 +34,8 @@ class PrototypeIme : InputMethodService() {
 
     override fun onCreate() {
         super.onCreate()
-        voice = VoiceController(this, { keyboard }, { word, callback -> engine.voiceAlternatives(word, callback) }, ::enter) { id, original, edited ->
+        voice = VoiceController(this, { keyboard }, { word, callback -> engine.voiceAlternatives(word, callback) }, ::enter,
+            organize = { start, source -> selectedText.beginVoice(start, source) }) { id, original, edited ->
             engine.step("voice-learn", org.json.JSONObject().put("id", id).put("original", original).put("edited", edited).toString()) { result ->
                 result.onSuccess { frame -> if (frame.learnedVoiceWords > 0) {
                     android.widget.Toast.makeText(this, "已记住本次纠正中的 ${frame.learnedVoiceWords} 个词", android.widget.Toast.LENGTH_SHORT).show()
@@ -45,6 +49,12 @@ class PrototypeIme : InputMethodService() {
             if (ready) keyboard?.let { view -> view.render(lastFrame); view.setPending(pending != 0) }
             else keyboard?.status("加载失败：$error；请切换输入法", false)
         }
+        transfer = TransferController(this, { keyboard },
+            { active && ready && !direct && pending == 0 && composing.isEmpty() && !voice.busy &&
+                currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0 }, { reset() })
+        selectedText = SelectedTextController(this, { keyboard },
+            { active && ready && !direct && pending == 0 && composing.isEmpty() && !voice.busy },
+            { voice.releaseForText() }, { reset() })
     }
     override fun onCreateInputView(): View = KeyboardView(this, ::key).also {
         keyboard = it
@@ -53,9 +63,12 @@ class PrototypeIme : InputMethodService() {
         it.setNumberLayout(numberLayout)
         if (ready) it.render(lastFrame)
         else failure?.let { error -> it.status("加载失败：$error", false) }
+        selectedText.dismiss()
+        selectedText.selectionChanged(selectionStart, selectionEnd)
     }
     override fun onWindowShown() {
         super.onWindowShown()
+        transfer.start()
         if(active&&!direct)voice.prepareVisibleKeyboard()
         // 冷启动首次显示后再测量一次导航栏留白，避免初始末行落在系统导航栏后。
         keyboard?.let { view -> view.post {
@@ -63,7 +76,7 @@ class PrototypeIme : InputMethodService() {
         } }
     }
     override fun onEvaluateFullscreenMode() = false
-    override fun onWindowHidden() { voice.cancel(false); keyboard?.cancelGestures(); super.onWindowHidden() }
+    override fun onWindowHidden() { transfer.stop(); selectedText.dismiss(); voice.cancel(false); keyboard?.cancelGestures(); super.onWindowHidden() }
     // 实体键盘连接时仍需让用户看到中文候选与英文释义。
     override fun onEvaluateInputViewShown(): Boolean {
         super.onEvaluateInputViewShown()
@@ -72,7 +85,13 @@ class PrototypeIme : InputMethodService() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // 返回键交给 InputMethodService 收起键盘，不能转发成目标 Activity 的返回操作。
-        if (keyCode == KeyEvent.KEYCODE_BACK) return super.onKeyDown(keyCode, event)
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (transfer.visible) { transfer.dismiss(); textBack = true; return true }
+            if (selectedText.visible) { selectedText.cancel(); textBack = true; return true }
+            return super.onKeyDown(keyCode, event)
+        }
+        transfer.dismiss()
+        selectedText.dismiss()
         // Worker 会把操作排在词库加载之后；启动期也消费硬件按键，避免原始拼音泄入编辑器。
         if ((!ready && !loading) || !active || direct) return super.onKeyDown(keyCode, event)
         val deferredDown=KeyEvent(event)
@@ -124,6 +143,7 @@ class PrototypeIme : InputMethodService() {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && textBack) { textBack = false; return true }
         val deferredUp=KeyEvent(event)
         if(voice.deferUntilFinal { onKeyUp(keyCode,deferredUp) })return true
         val forwarded = hardwareKeys.remove(event.deviceId to keyCode)
@@ -137,6 +157,8 @@ class PrototypeIme : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        transfer.editorChanged()
+        selectedText.editorChanged()
         voice.cancel(false)
         voice.editorStarted(attribute)
         active = true
@@ -154,11 +176,14 @@ class PrototypeIme : InputMethodService() {
         keyboard?.editor(attribute)
         keyboard?.setDirectLayout(direct)
         keyboard?.setNumberLayout(numberLayout)
-        reset()
+        reset(preferChinese = !restarting && !direct && Preferences.read(this).optString("editorMode") == "chinese")
         val privateInput = direct || attribute.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         submit("configure", Preferences.engine(this, privateInput))
+        selectedText.selectionChanged(selectionStart, selectionEnd)
     }
     override fun onFinishInput() {
+        transfer.editorChanged()
+        selectedText.editorChanged()
         voice.cancel(false)
         active = false
         keyboard?.closeOverlays()
@@ -166,6 +191,8 @@ class PrototypeIme : InputMethodService() {
         super.onFinishInput()
     }
     override fun onFinishInputView(finishingInput: Boolean) {
+        transfer.stop()
+        selectedText.dismiss()
         // 系统返回/手势收起仍在同一编辑器；先排完尾音期间按下的键，再结束组合。
         // 切换编辑器时不排空，避免把上一输入框的文字写到新焦点。
         if(!finishingInput)voice.settlePendingInput()
@@ -196,8 +223,9 @@ class PrototypeIme : InputMethodService() {
             currentInputConnection?.finishComposingText()
             reset()
         }
+        selectedText.selectionChanged(newSelStart, newSelEnd)
     }
-    private fun reset() {
+    private fun reset(preferChinese: Boolean = false) {
         keyboard?.cancelGestures()
         epoch++
         pending = 0
@@ -205,12 +233,26 @@ class PrototypeIme : InputMethodService() {
         lastFrame = Frame("", emptyList(), "", false)
         keyboard?.setPending(false)
         if (ready) keyboard?.render(lastFrame)
-        engine.step("reset") { }
+        engine.step("reset", if (preferChinese) "chinese" else "") { }
     }
     private fun key(key: String, argument: String) {
+        if (key == "transfer") {
+            selectedText.dismiss()
+            if (active && ready && !direct && pending > 0 && composing.isEmpty() && !voice.busy) {
+                // 焦点切换后的 configure 也会占用队列；等待同一会话完成，不能丢掉用户点击。
+                val token = epoch
+                engine.step("query") { if (token == epoch && active) transfer.show() }
+            } else transfer.show()
+            return
+        }
+        if (key == "transfer-paste") { selectedText.dismiss(); transfer.pasteNotice(); return }
+        if (key != "displayed") transfer.dismiss()
+        if (key == "text-organize") { selectedText.begin(); return }
+        if (key == "text-undo") { selectedText.undo(); return }
+        if (key != "displayed") selectedText.dismiss()
         if(key in listOf("hide","switch","voice-settings"))voice.settlePendingInput()
         if(key !in listOf("displayed","hide","switch","voice","voicehold")&&!key.startsWith("voice-")&&voice.deferUntilFinal { key(key,argument) })return
-        if (key == "voice-settings") { startActivity(Intent(this, VoiceSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return }
+        if (key == "voice-settings") { KeyboardSettingsLauncher.open(this, Intent(this, VoiceSettingsActivity::class.java)); return }
         if (key.startsWith("voice-")) { voice.command(key.removePrefix("voice-"), argument); return }
         if (key == "voice" || key == "voicehold") {
             if (!active || direct || (!ready && !loading)) return
@@ -232,16 +274,16 @@ class PrototypeIme : InputMethodService() {
             return
         }
         if (key == "appearance") {
-            startActivity(Intent(this, AppearanceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
+            KeyboardSettingsLauncher.open(this, Intent(this, AppearanceActivity::class.java)); return
         }
         if (key == "input-settings") {
-            startActivity(Intent(this, SettingsActivity::class.java).putExtra("page", "input").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
+            KeyboardSettingsLauncher.open(this, Intent(this, SettingsActivity::class.java).putExtra("page", "input")); return
         }
         if (key == "learning-settings") {
-            startActivity(Intent(this, SettingsActivity::class.java).putExtra("page", "learning").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
+            KeyboardSettingsLauncher.open(this, Intent(this, SettingsActivity::class.java).putExtra("page", "learning")); return
         }
         if (key == "settings") {
-            startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            KeyboardSettingsLauncher.open(this, Intent(this, SettingsActivity::class.java))
             return
         }
         if ((!ready && !loading) || !active) return
@@ -332,6 +374,8 @@ class PrototypeIme : InputMethodService() {
                 }
             }
             keyboard?.setPending(pending != 0)
+            selectedText.refresh()
+            transfer.refresh()
         }
     }
     private fun deleteText() {
@@ -355,6 +399,8 @@ class PrototypeIme : InputMethodService() {
         }
     }
     override fun onDestroy() {
+        transfer.close()
+        selectedText.dismiss()
         voice.close()
         keyboard?.cancelGestures()
         epoch++

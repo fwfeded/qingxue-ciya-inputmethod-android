@@ -33,7 +33,7 @@ class PhoneFeedbackTest {
             val host = By.res("dev.qingstudy.ime", "test_input")
             device.wait(Until.findObject(host), 15000)!!.click()
             key("按键 空格")
-            for ((input, expected) in listOf("baqianli" to "八千里", "wanshang" to "晚上", "wanshangwomenyiqichifan" to "晚上我们一起吃饭")) {
+            for ((input, expected) in listOf("jingdong" to "京东", "shenmoyisi" to "什么意思", "baqianli" to "八千里", "wanshang" to "晚上", "wanshangwomenyiqichifan" to "晚上我们一起吃饭")) {
                 input.forEach { key("按键 $it").click() }
                 assertTrue("中文模式：$input", device.wait(Until.hasObject(candidate(expected)), 15000))
                 shot("chinese-$input")

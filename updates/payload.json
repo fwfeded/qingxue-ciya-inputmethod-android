@@ -1,7 +1,34 @@
 {
   "schema": 1,
   "packageName": "dev.qingstudy.ime",
-  "issuedAt": 1792742355,
-  "expiresAt": 1800518355,
-  "releases": []
+  "issuedAt": 1796234237,
+  "expiresAt": 1804010237,
+  "releases": [
+    {
+      "versionCode": 46,
+      "versionName": "0.31.0-beta",
+      "channel": "beta",
+      "abi": "arm64-v8a",
+      "minSdk": 26,
+      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.31.0-beta/qingxue-46-arm64-v8a.apk",
+      "bytes": 71019099,
+      "sha256": "f39bf6323097558949072b0538e8c2ffa2c99d4002ec773646aee24094b94787",
+      "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
+      "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
+      "notes": "候选栏下滑可直接输入译词，拼音选英文、英文选中文。滑回取消，长按选择其他释义。"
+    },
+    {
+      "versionCode": 46,
+      "versionName": "0.31.0-beta",
+      "channel": "beta",
+      "abi": "x86_64",
+      "minSdk": 26,
+      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.31.0-beta/qingxue-46-x86_64.apk",
+      "bytes": 76511817,
+      "sha256": "6d27cef3e70279d28e32e5126ea869be5ad40d16ae0acec3e7c5f3465e215292",
+      "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
+      "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
+      "notes": "候选栏下滑可直接输入译词，拼音选英文、英文选中文。滑回取消，长按选择其他释义。"
+    }
+  ]
 }

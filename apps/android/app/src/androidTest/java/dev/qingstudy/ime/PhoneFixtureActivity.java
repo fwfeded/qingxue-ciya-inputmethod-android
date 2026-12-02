@@ -32,6 +32,7 @@ public class PhoneFixtureActivity extends Activity {
         if (getIntent().getBooleanExtra("hideHint", false)) editor.setHint("");
         editor.setTextSize(20);
         int type = InputType.TYPE_CLASS_TEXT;
+        if (getIntent().getBooleanExtra("multiline", false)) type |= InputType.TYPE_TEXT_FLAG_MULTI_LINE;
         if ("number".equals(mode)) type = InputType.TYPE_CLASS_NUMBER;
         if ("phone".equals(mode)) type = InputType.TYPE_CLASS_PHONE;
         if ("password".equals(mode)) type |= InputType.TYPE_TEXT_VARIATION_PASSWORD;
@@ -45,6 +46,21 @@ public class PhoneFixtureActivity extends Activity {
         });
         panel.addView(editor, new LinearLayout.LayoutParams(-1, -2));
         panel.addView(result);
+        // 单行 EditText 的无障碍文字会把换行显示为空格；独立观察真实 Editable。
+        if (getIntent().getBooleanExtra("reportNewlines", false)) {
+            TextView count = new TextView(this);
+            count.setContentDescription("原始换行数"); count.setText("0");
+            editor.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int start, int n, int after) {}
+                public void onTextChanged(CharSequence s, int start, int before, int n) {}
+                public void afterTextChanged(android.text.Editable s) {
+                    int lines = 0;
+                    for (int i = 0; i < s.length(); i++) if (s.charAt(i) == '\n') lines++;
+                    count.setText(Integer.toString(lines));
+                }
+            });
+            panel.addView(count);
+        }
         ScrollView scroll = new ScrollView(this);
         scroll.addView(panel);
         setContentView(scroll);

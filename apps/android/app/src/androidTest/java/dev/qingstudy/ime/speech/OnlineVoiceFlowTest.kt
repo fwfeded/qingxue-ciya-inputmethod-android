@@ -29,7 +29,7 @@ class OnlineVoiceFlowTest : OnlineUiFixture() {
     @Test fun focusChangeDropsDelayedResultAndSend() {
         VoiceSettings.saveServer(context,"ws://10.0.2.2:10096/delayed","test-only-connection-secret")
         editor();hold();assertTrue(device.wait(Until.hasObject(host.textContains("临时文字")),5000))
-        side("send");release()
+        side("newline");release()
         inst.context.startActivity(android.content.Intent().setClassName(inst.context.packageName,"dev.qingstudy.ime.PhoneFixtureActivity")
             .putExtra("mode","password").putExtra("hideHint",true).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK))
         val field=device.wait(Until.findObject(By.desc("手机测试输入框")),10000)!!;field.click()
@@ -38,7 +38,7 @@ class OnlineVoiceFlowTest : OnlineUiFixture() {
     @Test fun realModelMoveLeftRightBackReleaseAndGloss() {
         editor();hold();assertTrue(device.wait(Until.hasObject(host.textContains("你好")),15000))
         shot("entered");side("cancel");SystemClock.sleep(220);shot("left")
-        side("send");SystemClock.sleep(220);shot("right");centre();SystemClock.sleep(220);shot("centre")
+        side("newline");SystemClock.sleep(220);shot("right");centre();SystemClock.sleep(220);shot("centre")
         val start=SystemClock.elapsedRealtime();release()
         val elapsed=SystemClock.elapsedRealtime()-start
         assertTrue("松手恢复键盘耗时 $elapsed",elapsed<1500)
@@ -51,13 +51,13 @@ class OnlineVoiceFlowTest : OnlineUiFixture() {
         editor();hold();assertTrue(device.wait(Until.hasObject(host.textContains("你好")),15000))
         side("cancel");release();SystemClock.sleep(600);assertEquals("点击这里开始输入",text())
         hold();assertTrue(device.wait(Until.hasObject(host.textContains("你好")),15000))
-        side("send");release();assertTrue(device.wait(Until.hasObject(host.textContains("\n")),7000))
+        side("newline");release();assertTrue(device.wait(Until.hasObject(host.textContains("\n")),7000))
         assertEquals(1,text().count { it=='\n' });SystemClock.sleep(800);assertEquals(1,text().count { it=='\n' })
     }
     @Test fun newTypingCancelsDelayedCorrectionAndDelayedSend() {
         VoiceSettings.saveServer(context,"ws://10.0.2.2:10096/delayed","test-only-connection-secret")
         editor();hold();assertTrue(device.wait(Until.hasObject(host.textContains("临时文字")),5000))
-        side("send");release();tap("按键 x");tap("按键 空格")
+        side("newline");release();tap("按键 x");tap("按键 空格")
         val typed=text();SystemClock.sleep(2500)
         assertEquals(typed,text());assertTrue(typed.startsWith("临时文字"));assertFalse(text().contains("校正"));assertFalse(text().contains("\n"))
     }

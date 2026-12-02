@@ -19,6 +19,11 @@ object UpdateApkVerifier {
         val signatures = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures
         return signatures.orEmpty().map { MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).joinToString("") { byte -> "%02x".format(byte) } }.toSet()
     }
+    fun history(info: PackageInfo): List<String> = if (Build.VERSION.SDK_INT >= 28 && info.signingInfo?.hasMultipleSigners() == false) {
+        info.signingInfo?.signingCertificateHistory.orEmpty().map { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
+        }
+    } else emptyList()
     @Suppress("DEPRECATION")
     fun installed(context: Context): PackageInfo = context.packageManager.getPackageInfo(context.packageName, flags)
     @Suppress("DEPRECATION")
@@ -34,6 +39,7 @@ object UpdateApkVerifier {
         val current = installed(context)
         require(incoming.packageName == context.packageName && code(incoming) == release.code && code(incoming) > code(current)) { "安装包应用或版本不匹配" }
         require((incoming.applicationInfo?.flags ?: ApplicationInfo.FLAG_DEBUGGABLE) and ApplicationInfo.FLAG_DEBUGGABLE == 0) { "不能将调试包作为在线更新" }
-        require(certificates(incoming) == setOf(release.certificate) && certificates(current) == certificates(incoming)) { "安装证书不匹配，已保留当前版本；请勿卸载应用" }
+        require(UpdateSigningPolicy.accepts(certificates(current), certificates(incoming), history(incoming),
+            release.certificateFor(Build.VERSION.SDK_INT), Build.VERSION.SDK_INT)) { "安装证书或轮换证明不匹配，已保留当前版本；请勿卸载应用" }
     }
 }

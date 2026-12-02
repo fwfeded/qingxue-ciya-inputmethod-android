@@ -2,6 +2,7 @@
 package dev.qingstudy.ime
 
 object NativeBridge {
+    external fun textSelection(request: String): String
     external fun textLight(source: String, outputs: String, complete: Boolean): String
     external fun textTool(source: String, output: String, complete: Boolean): String
     external fun voiceText(text: String, options: String, finalResult: Boolean): String

@@ -35,7 +35,7 @@ pub use span::{MAX_SPAN_CACHE_ENTRIES, SpanCache, SpanWord};
 pub(crate) use text_segment::is_han;
 pub use text_segment::{MAX_TEXT_WORD_CHARS, segment_text};
 pub use user_ngram::UserNgram;
-pub use viterbi::{convert, convert_paths, convert_whole, convert_with};
+pub use viterbi::{convert, convert_paths, convert_paths_in_context, convert_whole, convert_with};
 
 /// 句首标记：个人 n-gram 里句首词的前词。与 `qingjian-lm` 语料统计用的是同一个记号。
 pub const SENTENCE_START: &str = "<s>";
@@ -66,9 +66,15 @@ pub const MIN_PARTIAL_LETTERS: usize = 2;
 /// 每个格子最多留几个词（按词库词频 + 用户加分）。同音词很多，全留会让束搜索白费。
 pub const SPAN_CANDIDATES: usize = 6;
 
+/// 完整多音节词多留同音备选，避免低频专业词在上下文评分前就被截掉。
+pub const FULL_WORD_SPAN_CANDIDATES: usize = 12;
+
 /// 有简拼位置的格子最多留几个词：`h` 下有 和 / 好 / 会 / 还 / 很 …… 几十个常用字，
 /// 只留六个会把句子里要的那个挤掉，多留一些让语言模型去挑。
 pub const ABBREVIATED_SPAN_CANDIDATES: usize = 20;
+
+/// 多音节简拼覆盖大量词，给上下文打分留足候选；单字母仍沿用小上限。
+pub const ABBREVIATED_WORD_SPAN_CANDIDATES: usize = 32;
 
 /// 每个位置最多保留几条部分路径。
 pub const BEAM_WIDTH: usize = 8;

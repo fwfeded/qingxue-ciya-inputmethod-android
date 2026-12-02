@@ -33,10 +33,12 @@ object UpdateIndex {
             val item = items.getJSONObject(i)
             UpdateRelease(item.getLong("versionCode"), item.getString("versionName"), item.getString("channel"),
                 item.getString("abi"), item.getInt("minSdk"), item.getString("url"), item.getLong("bytes"),
-                item.getString("sha256"), item.getString("certificateSha256"), item.optString("notes")).also { r ->
+                item.getString("sha256"), item.getString("certificateSha256"), item.optString("notes"),
+                if (item.has("legacyCertificateSha256")) item.getString("legacyCertificateSha256") else null).also { r ->
                 require(r.code > 0 && r.name.length in 1..80 && r.notes.length <= 4000 && r.minSdk >= 26) { "无效的版本信息" }
                 require(r.channel in listOf("stable", "beta") && r.abi in listOf("arm64-v8a", "x86_64")) { "无效的渠道或架构" }
                 require(r.bytes in 1..MAX_APK && listOf(r.sha256, r.certificate).all { it.matches(Regex("[a-f0-9]{64}")) }) { "无效的校验信息" }
+                require(r.legacyCertificate == null || (r.legacyCertificate == UpdateSigningPolicy.LEGACY && r.certificate == UpdateSigningPolicy.RELEASE)) { "不支持的兼容证书组合" }
                 require(packageUrl(r.url)) { "安装包地址不属于青学发布仓库" }
             }
         }

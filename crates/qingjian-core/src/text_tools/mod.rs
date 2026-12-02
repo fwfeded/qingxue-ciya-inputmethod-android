@@ -3,6 +3,7 @@
 pub mod lightweight;
 mod negative;
 pub mod punctuation_grammar;
+pub mod selection;
 
 pub fn prompt(source: &str) -> Result<String, &'static str> {
     if source.trim().is_empty() {

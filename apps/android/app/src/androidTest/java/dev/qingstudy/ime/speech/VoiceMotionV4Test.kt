@@ -47,7 +47,7 @@ class VoiceMotionV4Test {
             panel.layout(0, 0, 540, 420)
             assertEquals("cancel", panel.hover(40f, 50f))
             assertEquals("finish", panel.hover(270f, 405f))
-            assertEquals("send", panel.hover(500f, 50f))
+            assertEquals("newline", panel.hover(500f, 50f))
             assertEquals("finish", panel.hover(270f, 405f))
         }
     }

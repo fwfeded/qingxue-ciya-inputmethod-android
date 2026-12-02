@@ -21,6 +21,7 @@ class KeyboardKey(context: Context) : Button(context) {
     private var touchFeedbackSent = false
     init { isSoundEffectsEnabled = false; isHapticFeedbackEnabled = false }
     private val density = resources.displayMetrics.density
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private var originX = 0f
     private var originY = 0f
@@ -84,12 +85,14 @@ class KeyboardKey(context: Context) : Button(context) {
                 val x = event.getX(index); val y = event.getY(index)
                 if (!longFired && onSwipe != null && originY - y >= maxOf(14 * density, height * .28f) && abs(x - originX) < width * .8f) {
                     swiped = true; isPressed = false; removeCallbacks(hold)
-                } else if (!swiped && (x < 0 || x > width || y < 0 || y > height)) {
+                } else if (!swiped && !withinTapBounds(x, y)) {
                     canceled = true; stopTouch()
                 }
             }
             MotionEvent.ACTION_UP -> {
-                val valid = pointer != -1 && !canceled
+                val index = event.findPointerIndex(pointer)
+                val valid = pointer != -1 && !canceled && index >= 0 &&
+                    (swiped || withinTapBounds(event.getX(index), event.getY(index)))
                 val swipe = swiped; val held = longFired
                 stopTouch()
                 try { if (valid) { if (swipe) onSwipe?.invoke() else if (!held) performClick() } }
@@ -100,6 +103,9 @@ class KeyboardKey(context: Context) : Button(context) {
         }
         return true
     }
+    // 容差只属于最初按下的键，不移动命中目标；移远后仍永久取消，避免拖动误选。
+    private fun withinTapBounds(x: Float, y: Float): Boolean =
+        x >= -touchSlop && x <= width + touchSlop && y >= -touchSlop && y <= height + touchSlop
     private fun stopTouch() {
         pointer = -1; isPressed = false
         removeCallbacks(hold); removeCallbacks(repeatDelete)

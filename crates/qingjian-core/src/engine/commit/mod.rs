@@ -7,8 +7,8 @@ use super::learning::Learner;
 use super::query::EnglishTail;
 use super::{
     AUTO_PHRASE_MAX_CHARS, AUTO_WORD_MAX_CHARS, AUTO_WORD_THRESHOLD,
-    AUTO_WORD_THRESHOLD_SAME_BUFFER, EXPLICIT_TRANSITION_WEIGHT, Engine, choice_key,
-    segment_longest_prefix,
+    AUTO_WORD_THRESHOLD_SAME_BUFFER, EXPLICIT_TRANSITION_WEIGHT, Engine, SENTENCE_CANDIDATES,
+    choice_key,
 };
 use crate::candidate::{Candidate, CandidateKind, CandidateList, Language};
 use crate::correction::typo;
@@ -428,7 +428,8 @@ impl Engine {
         }
     }
 
-    /// 整句候选对应的词序列：重算一次整句转换，文本对得上才算（对不上说明候选来自别处，不记）。
+    /// 整句候选对应的词序列：按所选候选的实际读音重算前几条路径，文本对得上才记。
+    /// 不能只重算原输入的首选：用户选第二、三候选正是需要学习的纠正。
     /// 末尾是英文词的整句（我想学好rust）先按头段试，英文词作为最后一个词（音节就是敲的字母）。
     pub(super) fn sentence_words(
         &self,
@@ -441,17 +442,15 @@ impl Engine {
         {
             return Some(words);
         }
-        let conversion = match (self.decode(scope), self.active_correction(scope)) {
-            (Some(decoded), _) => {
-                self.convert_sentence(&decoded.segmentation()?.patterns(), true)?
-            }
-            (None, Some(c)) => self.convert_sentence(&c.segmentation.patterns(), false)?,
-            (None, None) => {
-                let (segmentations, _) = segment_longest_prefix(scope).ok()?;
-                self.convert_sentence(&segmentations.first()?.patterns(), true)?
-            }
-        };
-        (conversion.text == candidate.text).then_some(conversion.words)
+        let patterns: Vec<_> = candidate
+            .syllables
+            .iter()
+            .map(|syllable| qingjian_dictionary::SyllablePattern::complete(syllable))
+            .collect();
+        self.sentence_paths(&patterns, false, true, SENTENCE_CANDIDATES)
+            .into_iter()
+            .find(|path| path.text == candidate.text)
+            .map(|path| path.words)
     }
 
     /// 头段拼音的转换加上英文尾段，与 `text` 对得上时的词序列。

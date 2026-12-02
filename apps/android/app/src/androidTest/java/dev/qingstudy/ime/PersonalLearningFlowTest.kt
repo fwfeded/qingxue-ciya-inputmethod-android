@@ -27,6 +27,10 @@ class PersonalLearningFlowTest {
     private fun key(description: String) = device.wait(Until.findObject(By.desc(description).enabled(true)), 20000) ?: error("缺少 $description")
     private fun stepResult(raw: String): JSONObject = JSONObject(raw).also { assertFalse(raw, it.has("error")) }
     @Before fun setup() {
+        inst.uiAutomation.serviceInfo = inst.uiAutomation.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                android.accessibilityservice.AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+        }
         saved = Preferences.read(context)
         voice = VoiceSettings.read(context).toString()
         device.executeShellCommand("ime set com.android.inputmethod.latin/.LatinIME")
@@ -51,11 +55,11 @@ class PersonalLearningFlowTest {
         device.unfreezeRotation()
     }
     private fun start() {
-        device.pressHome()
-        // HOME 转场尚未结束时启动 Activity，延迟的 HOME 会把新页面再次覆盖。
-        assertTrue(device.wait(Until.hasObject(By.pkg(device.launcherPackageName)), 10000))
+        // 不假定系统桌面包：第三方桌面/Quickstep 窗口并存时 launcherPackageName 未必是前台。
+        // 使用目标应用身份启动非导出页，避免 HOME 转场稍后覆盖新试打页。
         device.waitForIdle()
         context.startActivity(Intent(context, TryInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        device.waitForIdle()
         val input = device.wait(Until.findObject(host), 15000)
         if (input == null) shot("start-missing-input")
         requireNotNull(input) { "试打页未进入前台" }.click()

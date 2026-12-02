@@ -22,6 +22,6 @@ Windows 使用同一 Python 入口。默认使用 PATH 的 Cargo；本项目原�
 ./apps/android/release/sign.ps1 -Apk ./unsigned.apk -Out ./release.apk -Sdk $env:ANDROID_HOME -Java $env:JAVA_HOME -ExpectedCertificate <64位正式证书SHA256>
 ```
 
-正式密钥和旧开发包迁移尚未确定；不要用临时测试密钥给用户发版，也不要让用户先卸载丢失数据。Android 9+ 的签名轮换需要证明链及兼容验证；Android 8 等旧设备需要另外处理。参见 [Android 签名文档](https://developer.android.com/tools/apksigner)。
+发布轮换包时同时传入旧签名、既有轮换证明和预期证书指纹。Android 13 及以上验证正式签名，Android 8–12L 验证兼容签名。参数与校验范围见[发布说明](RELEASING.md)。
 
 本地证据与 CI 实际执行结果应分开记录。本次准备的 CI 是手动、只读、不签名、不发布的构建模板，推上 GitHub 后需实际跑通，不能把模板存在当作 CI 已通过。
