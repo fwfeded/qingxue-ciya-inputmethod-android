@@ -188,6 +188,11 @@ pub fn convert_paths_in_context(
         .max(1.0);
     let log_total = total.ln();
 
+    let incomplete = positions
+        .iter()
+        .filter(|position| position.first().is_some_and(|p| !p.complete))
+        .count();
+    let long_abbreviation = super::long_abbreviation(n, incomplete);
     // nodes[i]：覆盖前 i 个音节、以某个词结尾的部分路径；nodes[0] 是虚拟起点
     let mut nodes: Vec<Vec<Node>> = (0..=n).map(|_| Vec::new()).collect();
     nodes[0].push(Node {
@@ -216,6 +221,11 @@ pub fn convert_paths_in_context(
             }
             any = true;
             for hit in hits.iter() {
+                let ending = if long_abbreviation && end == n && start > 0 {
+                    model.abbreviated_ending_score(&hit.text)
+                } else {
+                    0.0
+                };
                 let bonus = weight_bonus(weight(&hit.text));
                 let fallback = fallback_log_prob(hit.frequency, log_total);
                 for (score, back) in predecessors(
@@ -240,12 +250,12 @@ pub fn convert_paths_in_context(
                             &hit.text,
                         )
                         .unwrap_or(fallback);
-                    let static_score = previous.static_score + static_step;
+                    let static_score = previous.static_score + static_step + ending;
                     nodes[end].push(Node {
                         start,
                         text: hit.text.clone(),
                         syllables: hit.syllables.clone(),
-                        score: score + bonus - hit.penalty,
+                        score: score + bonus - hit.penalty + ending,
                         static_score,
                         back,
                         placeholder: false,

@@ -4,6 +4,7 @@ package dev.qingstudy.ime
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PointF
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.widget.Button
@@ -18,7 +19,12 @@ class KeyboardKey(context: Context) : Button(context) {
     var canRepeat: () -> Boolean = { true }
     var onFeedback: (() -> Unit)? = null
     var feedbackKind = "letter"
-    private var touchFeedbackSent = false
+    internal var pressOrder: LetterPressOrder? = null
+    internal var isLetterKey = false
+    private var press: LetterPressOrder.Press? = null
+    @get:JvmName("getTapOrigin")
+    internal var tapOrigin: PointF? = null
+        private set
     init { isSoundEffectsEnabled = false; isHapticFeedbackEnabled = false }
     private val density = resources.displayMetrics.density
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
@@ -32,17 +38,21 @@ class KeyboardKey(context: Context) : Button(context) {
     private var popup: PopupMenu? = null
     private val hold = Runnable {
         if (pointer != -1 && isPressed && isEnabled && isShown) {
+            press?.leave()
             if (repeatAction != null) {
                 longFired = true
                 repeatDelete.run()
-            } else longFired = performLongClick()
+            } else if (isLongClickable && pointer != -1) longFired = performLongClick()
         }
     }
     private val repeatDelete = object : Runnable {
         override fun run() {
             if (pointer == -1 || canceled || !isShown) return
             // 引擎忙时跳过本拍，避免松手后积压一串退格。
-            if (isEnabled && canRepeat()) { onFeedback?.invoke(); repeatAction?.invoke() }
+            if (isEnabled && canRepeat()) {
+                if (pressOrder?.beforeOtherAction() == false) return
+                onFeedback?.invoke(); repeatAction?.invoke()
+            }
             postDelayed(this, 85)
         }
     }
@@ -71,34 +81,42 @@ class KeyboardKey(context: Context) : Button(context) {
         if (!isEnabled) { cancelInteraction(); return false }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                stopTouch()
+                cancelTouch()
                 pointer = event.getPointerId(0); originX = event.x; originY = event.y
+                if (isLetterKey) press = pressOrder?.down()
                 canceled = false; longFired = false; swiped = false; isPressed = true
-                touchFeedbackSent = true; onFeedback?.invoke()
+                onFeedback?.invoke()
                 drawableHotspotChanged(event.x, event.y)
-                if (repeatAction != null || isLongClickable) postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
+                if (press != null || repeatAction != null || isLongClickable) postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
             }
-            MotionEvent.ACTION_POINTER_DOWN -> { canceled = true; stopTouch() }
+            MotionEvent.ACTION_POINTER_DOWN -> { canceled = true; cancelTouch() }
             MotionEvent.ACTION_MOVE -> {
                 val index = event.findPointerIndex(pointer)
                 if (index < 0 || canceled) return true
                 val x = event.getX(index); val y = event.getY(index)
                 if (!longFired && onSwipe != null && originY - y >= maxOf(14 * density, height * .28f) && abs(x - originX) < width * .8f) {
-                    swiped = true; isPressed = false; removeCallbacks(hold)
+                    swiped = true; isPressed = false; removeCallbacks(hold); press?.leave()
                 } else if (!swiped && !withinTapBounds(x, y)) {
-                    canceled = true; stopTouch()
+                    canceled = true; cancelTouch()
                 }
             }
             MotionEvent.ACTION_UP -> {
                 val index = event.findPointerIndex(pointer)
-                val valid = pointer != -1 && !canceled && index >= 0 &&
+                val palmCanceled = android.os.Build.VERSION.SDK_INT >= 33 && event.flags and MotionEvent.FLAG_CANCELED != 0
+                val valid = pointer != -1 && !canceled && !palmCanceled && index >= 0 &&
                     (swiped || withinTapBounds(event.getX(index), event.getY(index)))
                 val swipe = swiped; val held = longFired
+                val slot = press
+                val x = originX; val y = originY
                 stopTouch()
-                try { if (valid) { if (swipe) onSwipe?.invoke() else if (!held) performClick() } }
-                finally { touchFeedbackSent = false }
+                if (valid && !swipe && !held) {
+                    if (slot != null) slot.tap { performTouchClick(x, y) } else performTouchClick(x, y)
+                } else {
+                    slot?.leave()
+                    if (valid && swipe && pressOrder?.beforeOtherAction() != false) onSwipe?.invoke()
+                }
             }
-            MotionEvent.ACTION_CANCEL -> { stopTouch(); touchFeedbackSent = false }
+            MotionEvent.ACTION_CANCEL -> cancelTouch()
             else -> return super.onTouchEvent(event)
         }
         return true
@@ -107,22 +125,40 @@ class KeyboardKey(context: Context) : Button(context) {
     private fun withinTapBounds(x: Float, y: Float): Boolean =
         x >= -touchSlop && x <= width + touchSlop && y >= -touchSlop && y <= height + touchSlop
     private fun stopTouch() {
-        pointer = -1; isPressed = false
+        pointer = -1; press = null; isPressed = false
         removeCallbacks(hold); removeCallbacks(repeatDelete)
     }
-    fun cancelInteraction() { stopTouch(); touchFeedbackSent = false; popup?.dismiss(); popup = null }
-    override fun onDetachedFromWindow() { cancelInteraction(); super.onDetachedFromWindow() }
+    private fun cancelTouch() {
+        val slot = press
+        stopTouch()
+        slot?.leave()
+    }
+    fun cancelInteraction() { cancelTouch(); popup?.dismiss(); popup = null }
+    override fun onDetachedFromWindow() {
+        // 整棵键盘拆除时子键先收到通知，留给根视图统一清空，避免中途提交等待的字母。
+        stopTouch(); popup?.dismiss(); popup = null
+        super.onDetachedFromWindow()
+    }
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
-        if (!hasWindowFocus) stopTouch()
+        if (!hasWindowFocus) cancelTouch()
         super.onWindowFocusChanged(hasWindowFocus)
     }
     override fun onVisibilityAggregated(isVisible: Boolean) {
         if (!isVisible) cancelInteraction()
         super.onVisibilityAggregated(isVisible)
     }
+    private fun performTouchClick(x: Float, y: Float) {
+        tapOrigin = PointF(x, y)
+        try { performClick() } finally { tapOrigin = null }
+    }
     override fun performClick(): Boolean {
         if (!isEnabled) return false
-        if (!touchFeedbackSent) onFeedback?.invoke()
+        if ((!isLetterKey || tapOrigin == null) && pressOrder?.beforeOtherAction() == false) return false
+        if (tapOrigin == null) onFeedback?.invoke()
         return super.performClick()
+    }
+    override fun performLongClick(): Boolean {
+        if (pressOrder?.beforeOtherAction() == false) return false
+        return super.performLongClick()
     }
 }

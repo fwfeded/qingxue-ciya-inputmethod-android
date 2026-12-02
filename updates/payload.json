@@ -1,34 +1,34 @@
 {
   "schema": 1,
   "packageName": "dev.qingstudy.ime",
-  "issuedAt": 1796234237,
-  "expiresAt": 1804010237,
+  "issuedAt": 1796238764,
+  "expiresAt": 1804014764,
   "releases": [
     {
-      "versionCode": 46,
-      "versionName": "0.31.0-beta",
+      "versionCode": 47,
+      "versionName": "0.32.0-beta",
       "channel": "beta",
       "abi": "arm64-v8a",
       "minSdk": 26,
-      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.31.0-beta/qingxue-46-arm64-v8a.apk",
-      "bytes": 71019099,
-      "sha256": "f39bf6323097558949072b0538e8c2ffa2c99d4002ec773646aee24094b94787",
+      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.32.0-beta/qingxue-47-arm64-v8a.apk",
+      "bytes": 71068251,
+      "sha256": "6d2a1f80d9300741f63ea7c65b6e085d960e4e642c90b15fe32c8692da7d6f8c",
       "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
       "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
-      "notes": "候选栏下滑可直接输入译词，拼音选英文、英文选中文。滑回取消，长按选择其他释义。"
+      "notes": "双指快打按按下顺序出字。全拼擦到邻键时可选相邻读音的词，简拼整句排序有改进。支持候选英文释义和下滑译词。"
     },
     {
-      "versionCode": 46,
-      "versionName": "0.31.0-beta",
+      "versionCode": 47,
+      "versionName": "0.32.0-beta",
       "channel": "beta",
       "abi": "x86_64",
       "minSdk": 26,
-      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.31.0-beta/qingxue-46-x86_64.apk",
-      "bytes": 76511817,
-      "sha256": "6d27cef3e70279d28e32e5126ea869be5ad40d16ae0acec3e7c5f3465e215292",
+      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.32.0-beta/qingxue-47-x86_64.apk",
+      "bytes": 76528201,
+      "sha256": "b5b36a8c58588fa1cb687902655d571b824fe0ce4dbed4a9619139a35c5dcc6c",
       "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
       "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
-      "notes": "候选栏下滑可直接输入译词，拼音选英文、英文选中文。滑回取消，长按选择其他释义。"
+      "notes": "双指快打按按下顺序出字。全拼擦到邻键时可选相邻读音的词，简拼整句排序有改进。支持候选英文释义和下滑译词。"
     }
   ]
 }

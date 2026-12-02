@@ -76,6 +76,11 @@ pub const ABBREVIATED_SPAN_CANDIDATES: usize = 20;
 /// 多音节简拼覆盖大量词，给上下文打分留足候选；单字母仍沿用小上限。
 pub const ABBREVIATED_WORD_SPAN_CANDIDATES: usize = 32;
 
+/// 较长且至少一半音节为简拼时，词尾线索与额外的整句候选才参与消歧。
+pub(crate) fn long_abbreviation(syllables: usize, incomplete: usize) -> bool {
+    syllables >= 4 && incomplete * 2 >= syllables
+}
+
 /// 每个位置最多保留几条部分路径。
 pub const BEAM_WIDTH: usize = 8;
 

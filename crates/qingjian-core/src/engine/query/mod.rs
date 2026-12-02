@@ -11,6 +11,7 @@ mod modes;
 mod phonetic;
 mod result;
 mod snapshot;
+mod touch;
 
 pub(crate) use english_tail::EnglishTail;
 pub use result::Query;
@@ -25,13 +26,15 @@ impl Engine {
     /// 上屏之后接着组句；见 [`Composition::scope`]。
     pub fn query(&self) -> Result<Query, ParseError> {
         self.last_rescored.set(false);
+        let neighbors = self.touch_candidates();
         let mut query = match self.query_inner() {
             Ok(query) => query,
             Err(error) => {
-                if !self
-                    .custom_phrases
-                    .iter()
-                    .any(|p| p.enabled && p.code == self.composition.scope())
+                if neighbors.is_empty()
+                    && !self
+                        .custom_phrases
+                        .iter()
+                        .any(|p| p.enabled && p.code == self.composition.scope())
                 {
                     return Err(error);
                 }
@@ -46,6 +49,7 @@ impl Engine {
             }
         };
         query.aux = self.aux_segment();
+        self.insert_touch_candidates(&mut query.candidates.items, neighbors);
         // 辅码态只出命中码的词：自定义短语没有码，不出
         if self.aux_filter().is_none() {
             self.insert_custom_phrases(&mut query.candidates.items);

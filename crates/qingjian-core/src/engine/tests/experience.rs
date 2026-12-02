@@ -127,3 +127,32 @@ fn contextual_abbreviation_word_survives_frequency_shortlist() {
     engine.set_input("qubj");
     assert_eq!(engine.query().unwrap().candidates.items[0].text, "去北京");
 }
+
+#[test]
+fn fifth_abbreviated_sentence_can_be_committed_with_its_word_history() {
+    let mut engine = Engine::new(Dictionary::parse(
+        "一起\tyi qi\t1000\n学习\txue xi\t1000\n画\thua\t1000\n话\thua\t900\n花\thua\t800\n化\thua\t700\n华\thua\t600\n"
+    ).unwrap()).with_learner(Box::new(WordLearner::default()));
+    engine.set_input("yqxxh");
+    let query = engine.query().unwrap();
+    let complete: Vec<_> = query
+        .candidates
+        .items
+        .iter()
+        .filter(|c| c.kind == crate::CandidateKind::Sentence)
+        .collect();
+    assert_eq!(complete.len(), 5);
+    let last = complete[4];
+    let words = engine.sentence_words(last).unwrap();
+    assert_eq!(words.len(), 3);
+    assert_eq!(engine.commit(last), last.text);
+    assert!(engine.composition().is_empty());
+    assert!(
+        engine
+            .learner()
+            .user_ngram()
+            .unwrap()
+            .pair(Some("学习"), &words[2].text)
+            > 0
+    );
+}

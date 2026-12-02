@@ -378,3 +378,42 @@ fn typo_alternatives_are_penalized_edges() {
     assert_eq!(conversion.text, "感谢");
     assert_eq!(conversion.penalty, 0.0);
 }
+
+#[test]
+fn ending_preference_applies_to_a_long_abbreviation_only_at_the_last_word() {
+    struct EndingModel;
+    impl LanguageModel for EndingModel {
+        fn log_prob(&self, _: Option<&str>, word: &str) -> Option<f64> {
+            Some(if word == "先" { -1.0 } else { -1.2 })
+        }
+        fn abbreviated_ending_score(&self, word: &str) -> f64 {
+            if word == "先" { -1.0 } else { 0.0 }
+        }
+    }
+    let dictionary =
+        Dictionary::parse("安排\tan pai\t100\n先\txian\t100\n闲\txian\t100\n假\tjia\t100\n")
+            .unwrap();
+    let get = |patterns: &[Vec<SyllablePattern<'_>>]| {
+        convert(
+            &[&dictionary],
+            patterns,
+            &EndingModel,
+            Personal::NONE,
+            |_| 0,
+            |_, _| 0.0,
+            &mut SpanCache::default(),
+        )
+        .unwrap()
+        .text
+    };
+    let mut abbr = vec![
+        vec![SyllablePattern::complete("an")],
+        vec![SyllablePattern::prefix("p")],
+        vec![SyllablePattern::prefix("j")],
+        vec![SyllablePattern::prefix("x")],
+    ];
+    assert_eq!(get(&abbr), "安排假闲");
+    abbr.swap(2, 3);
+    assert_eq!(get(&abbr), "安排先假");
+    assert_eq!(get(&complete(&["an", "pai", "jia", "xian"])), "安排假先");
+}

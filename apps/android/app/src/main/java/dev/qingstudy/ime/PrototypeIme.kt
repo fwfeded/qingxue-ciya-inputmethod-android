@@ -310,6 +310,7 @@ class PrototypeIme : InputMethodService() {
                 "enter" -> enter()
                 "select", "english", "panel", "cancel", "panel-close", "panel-group", "panel-prev", "panel-next", "block", "unblock" -> Unit
                 "letter" -> currentInputConnection?.commitText(argument, 1)
+                "touch-letter" -> currentInputConnection?.commitText(argument.take(1), 1)
                 "literal" -> currentInputConnection?.commitText(argument, 1)
                 "punctuate" -> currentInputConnection?.commitText(argument, 1)
                 else -> currentInputConnection?.commitText(key, 1)
@@ -318,6 +319,7 @@ class PrototypeIme : InputMethodService() {
         }
         when (key) {
             "phonetic" -> submit("graphic", argument)
+            "touch-letter" -> submit(key, argument)
             "select", "cancel", "english", "panel", "translate", "forget", "punctuate", "block", "unblock" -> submit(key, argument)
             "delete" -> submit(if (lastFrame.panel.isEmpty()) "delete" else "panel-delete")
             "space" -> if (lastFrame.panel.isNotEmpty()) submit("panel-space") else submit("space", if (pending == 0) keyboard?.candidateIndex(1)?.toString() ?: "" else "")

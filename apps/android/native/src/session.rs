@@ -86,6 +86,19 @@ impl Session {
         let mut delete = false;
         let mut learned_voice_words = 0;
         match action {
+            "touch-letter" => {
+                let [key, neighbor] = *argument.as_bytes() else {
+                    return Err("expected a letter and its touch neighbor".into());
+                };
+                if !key.is_ascii_lowercase() || !neighbor.is_ascii_lowercase() {
+                    return Err("expected lowercase touch letters".into());
+                }
+                self.engine.close_symbol_panel();
+                if self.engine.composition().text().len() < 128 {
+                    self.engine
+                        .push_touch_letter(char::from(key), char::from(neighbor));
+                }
+            }
             "input" => {
                 if !argument.chars().all(|c| c.is_ascii_graphic()) {
                     return Err("input must contain printable ASCII keys".into());

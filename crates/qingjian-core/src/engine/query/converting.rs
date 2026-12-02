@@ -1,7 +1,10 @@
 //! 整句候选：把词图里重排过的前几条路径变成候选，以及整句转换本身。
 
 use super::{EnglishTail, leading_english};
-use crate::engine::{ALTERNATE_MIN_SYLLABLES, Engine, Learner, RESCORE_PATHS, SENTENCE_CANDIDATES};
+use crate::engine::{
+    ABBREVIATED_SENTENCE_CANDIDATES, ALTERNATE_MIN_SYLLABLES, Engine, Learner, RESCORE_PATHS,
+    SENTENCE_CANDIDATES,
+};
 use crate::{
     Candidate, CandidateKind,
     parser::{self, Segmentation},
@@ -84,16 +87,21 @@ impl Engine {
         if self.shuangpin.is_some() || self.zhuyin {
             return original;
         }
+        let mixed = original.incomplete_count() != 0;
+        let mut eligible = alternatives
+            .iter()
+            .skip(1)
+            .filter(|s| mixed || s.incomplete_count() == 0)
+            .peekable();
+        if eligible.peek().is_none() {
+            return original;
+        }
         let mut best = original;
         let mut score = self
             .convert_sentence(&original.patterns(), false)
             .filter(|path| !path.has_placeholder())
             .map_or(f64::NEG_INFINITY, |path| path.score);
-        for alternative in alternatives
-            .iter()
-            .skip(1)
-            .filter(|s| original.incomplete_count() != 0 || s.incomplete_count() == 0)
-        {
+        for alternative in eligible {
             if let Some(path) = self.convert_sentence(&alternative.patterns(), false)
                 && !path.has_placeholder()
                 && path.score > score + 1.0
@@ -109,7 +117,7 @@ impl Engine {
     /// 整段本身就是词库里的词时不重复；有音节没转成字的不算句子。
     /// 词级候选里已有同文本同读音的候选时不出（那条留在词级排序给它的位置），同文本不同读音的从 `items` 里去掉。
     ///
-    /// `alternates` 为真且输入够长时把重排后的第 2、3 条路径也给出来（[`SENTENCE_CANDIDATES`] 条封顶）：
+    /// `alternates` 为真且输入够长时保留整句备选，长简拼给五条、其余给三条：
     /// 长句错一个字就得整句拆开重打，一条候选不够用；短输入不给，那几格留给词级候选更值。
     /// 备选只收真整句（路径上不止一个词），「整段读成一个词」那种噪声信道的判断只认第一条。
     pub(in crate::engine) fn plain_sentence(
@@ -123,7 +131,14 @@ impl Engine {
             return Vec::new();
         }
         let wanted = if alternates && best.syllables.len() >= ALTERNATE_MIN_SYLLABLES {
-            SENTENCE_CANDIDATES
+            if sentence::long_abbreviation(best.syllables.len(), best.incomplete_count())
+                && !self.zhuyin
+                && self.shuangpin.is_none()
+            {
+                ABBREVIATED_SENTENCE_CANDIDATES
+            } else {
+                SENTENCE_CANDIDATES
+            }
         } else {
             1
         };

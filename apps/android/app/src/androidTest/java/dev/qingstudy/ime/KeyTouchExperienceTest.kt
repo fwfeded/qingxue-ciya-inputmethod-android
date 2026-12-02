@@ -2,11 +2,18 @@
 package dev.qingstudy.ime
 
 import android.os.SystemClock
+import android.graphics.Rect
+import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class KeyTouchExperienceTest {
     private val inst = InstrumentationRegistry.getInstrumentation()
@@ -52,27 +59,144 @@ class KeyTouchExperienceTest {
         event(key,MotionEvent.ACTION_UP,50f,50f)
         assertEquals(0,clicks)
     }
-    @Test fun twoThumbRolloverOnSeparateKeysKeepsBothLetters() = inst.runOnMainSync {
-        val root = android.widget.FrameLayout(inst.targetContext)
-        root.isMotionEventSplittingEnabled = true
-        val letters = StringBuilder()
-        for ((index, letter) in listOf("a","s").withIndex()) {
-            root.addView(KeyboardKey(inst.targetContext).apply { setOnClickListener { letters.append(letter) } },
-                android.widget.FrameLayout.LayoutParams(100,100).apply { leftMargin=index*110 })
+    private inner class Touches(english: Boolean = false) {
+        val actions = mutableListOf<String>()
+        val keyboard = KeyboardView(inst.targetContext) { key, value ->
+            actions.add(if (key == "letter") value else key)
+        }.apply {
+            render(Frame("", emptyList(), "", false, english = english))
+            measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), 0)
+            layout(0, 0, measuredWidth, measuredHeight)
         }
-        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(220,android.view.View.MeasureSpec.EXACTLY),android.view.View.MeasureSpec.makeMeasureSpec(100,android.view.View.MeasureSpec.EXACTLY))
-        root.layout(0,0,220,100)
-        val start=SystemClock.uptimeMillis()
-        fun send(action:Int,ids:List<Int>) {
-            val props=ids.map { id -> MotionEvent.PointerProperties().apply { this.id=id; toolType=MotionEvent.TOOL_TYPE_FINGER } }.toTypedArray()
-            val coords=ids.map { id -> MotionEvent.PointerCoords().apply { x=50f+id*110; y=50f; pressure=1f; size=1f } }.toTypedArray()
-            val e=MotionEvent.obtain(start,SystemClock.uptimeMillis(),action,ids.size,props,coords,0,0,1f,1f,0,0,android.view.InputDevice.SOURCE_TOUCHSCREEN,0)
-            try { root.dispatchTouchEvent(e) } finally { e.recycle() }
+        private val fingers = linkedMapOf<Int, Rect>()
+        private var start = 0L
+
+        fun key(label: String): KeyboardKey {
+            val views = arrayListOf<View>()
+            keyboard.findViewsWithText(views, "按键 $label", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+            return views.filterIsInstance<KeyboardKey>().first { it.contentDescription == "按键 $label" }
         }
-        send(MotionEvent.ACTION_DOWN,listOf(0))
-        send(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),listOf(0,1))
-        send(MotionEvent.ACTION_POINTER_UP,listOf(0,1))
-        send(MotionEvent.ACTION_UP,listOf(1))
-        assertEquals("as",letters.toString())
+        fun down(id: Int, label: String) {
+            val key = key(label)
+            val rect = Rect(0, 0, key.width, key.height)
+            keyboard.offsetDescendantRectToMyCoords(key, rect)
+            fingers[id] = rect
+            if (fingers.size == 1) start = SystemClock.uptimeMillis()
+            send(if (fingers.size == 1) MotionEvent.ACTION_DOWN else indexed(MotionEvent.ACTION_POINTER_DOWN, id))
+        }
+        fun up(id: Int) {
+            send(if (fingers.size == 1) MotionEvent.ACTION_UP else indexed(MotionEvent.ACTION_POINTER_UP, id))
+            fingers.remove(id)
+        }
+        fun cancel() { send(MotionEvent.ACTION_CANCEL); fingers.clear() }
+        private fun indexed(action: Int, id: Int) = action or (fingers.keys.indexOf(id) shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
+        private fun send(action: Int) {
+            val props = fingers.keys.map { id -> MotionEvent.PointerProperties().apply {
+                this.id = id; toolType = MotionEvent.TOOL_TYPE_FINGER
+            } }.toTypedArray()
+            val coords = fingers.values.map { rect -> MotionEvent.PointerCoords().apply {
+                x = rect.exactCenterX(); y = rect.exactCenterY(); pressure = 1f; size = 1f
+            } }.toTypedArray()
+            val e = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, fingers.size, props,
+                coords, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+            try { keyboard.dispatchTouchEvent(e) } finally { e.recycle() }
+        }
+    }
+
+    @Test fun twoAndThreeThumbsKeepPressOrderInChineseAndEnglish() = inst.runOnMainSync {
+        for (english in listOf(false, true)) {
+            val taps = Touches(english)
+            taps.down(7, "a"); taps.down(3, "s"); taps.up(7)
+            assertEquals(listOf("a"), taps.actions)
+            taps.up(3)
+            taps.down(7, "a"); taps.down(3, "s"); taps.up(3); taps.up(7)
+            taps.down(7, "q"); taps.down(3, "s"); taps.down(12, "c")
+            taps.up(12); taps.up(3); taps.up(7)
+            assertEquals(listOf("a", "s", "a", "s", "q", "s", "c"), taps.actions)
+        }
+    }
+
+    @Test fun canceledStreamOrNewEditorDiscardsQueuedLetters() = inst.runOnMainSync {
+        val taps = Touches()
+        taps.down(0, "a"); taps.down(1, "s"); taps.up(1); taps.cancel()
+        taps.down(0, "a"); taps.down(1, "s"); taps.up(1)
+        taps.keyboard.editor(android.view.inputmethod.EditorInfo())
+        taps.up(0)
+        taps.down(0, "d"); taps.up(0)
+        assertEquals(listOf("d"), taps.actions)
+    }
+
+    @Test fun completedLettersPrecedeBackspaceWhileEarlierThumbIsStillDown() = inst.runOnMainSync {
+        val taps = Touches()
+        taps.down(0, "a"); taps.down(1, "s"); taps.up(1)
+        taps.down(1, "⌫"); taps.up(1)
+        assertEquals(listOf("s", "delete"), taps.actions)
+        taps.up(0)
+        assertEquals(listOf("s", "delete", "a"), taps.actions)
+        taps.down(0, "a"); taps.down(1, "s"); taps.down(2, "⌫"); taps.up(2); taps.up(1); taps.up(0)
+        assertEquals(listOf("s", "delete", "a", "delete", "a", "s"), taps.actions)
+    }
+
+    @Test fun deferredClicksKeepTheirOwnOriginAndFeedback() = inst.runOnMainSync {
+        val taps = Touches()
+        val key = taps.key("s")
+        val origins = mutableListOf<Float?>()
+        var feedback = 0
+        key.onFeedback = { feedback++ }
+        key.setOnClickListener { origins.add(key.tapOrigin?.x) }
+        taps.down(0, "a")
+        for (x in listOf(12f, 22f)) {
+            event(key, MotionEvent.ACTION_DOWN, x, 20f)
+            event(key, MotionEvent.ACTION_UP, x + 2f, 22f)
+        }
+        assertTrue(origins.isEmpty())
+        taps.up(0)
+        assertEquals(listOf(12f, 22f), origins)
+        assertEquals(2, feedback)
+        key.performClick()
+        assertEquals(null, origins.last())
+        assertEquals(3, feedback)
+    }
+
+    @Test fun swipeAndDragAwayReleaseWaitingLetters() = inst.runOnMainSync {
+        val taps = Touches()
+        val a = taps.key("a")
+        a.onSwipe = { taps.actions.add("symbol") }
+        for (swipe in listOf(true, false)) {
+            event(a, MotionEvent.ACTION_DOWN, 20f, 70f)
+            taps.key("s").let {
+                event(it, MotionEvent.ACTION_DOWN, it.width / 2f, it.height / 2f)
+                event(it, MotionEvent.ACTION_UP, it.width / 2f, it.height / 2f)
+            }
+            event(a, MotionEvent.ACTION_MOVE, if (swipe) 20f else -400f, if (swipe) -100f else 70f)
+            event(a, MotionEvent.ACTION_UP, 20f, 70f)
+        }
+        assertEquals(listOf("s", "symbol", "s"), taps.actions)
+    }
+
+    @Test fun heldThumbUnblocksTapsWithAndWithoutLongPressSymbols() {
+        ActivityScenario.launch(AppearanceActivity::class.java).use { scenario ->
+            for (longPress in listOf(true, false)) {
+                val ready = CountDownLatch(1)
+                lateinit var taps: Touches
+                scenario.onActivity { activity ->
+                    taps = Touches()
+                    activity.setContentView(taps.keyboard)
+                }
+                inst.waitForIdleSync()
+                scenario.onActivity {
+                    val a = taps.key("a")
+                    a.setOnLongClickListener { taps.actions.add("hold"); true }
+                    a.isLongClickable = longPress
+                    taps.key("s").setOnClickListener { taps.actions.add("s"); ready.countDown() }
+                    taps.down(0, "a"); taps.down(1, "s"); taps.up(1)
+                }
+                assertTrue("后指应在前指松开前出字", ready.await(ViewConfiguration.getLongPressTimeout() + 1500L, TimeUnit.MILLISECONDS))
+                scenario.onActivity {
+                    taps.up(0)
+                    assertEquals(if (longPress) listOf("s", "hold") else listOf("s", "a"), taps.actions)
+                }
+            }
+        }
     }
 }

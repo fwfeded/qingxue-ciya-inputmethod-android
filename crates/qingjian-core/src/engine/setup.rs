@@ -34,6 +34,9 @@ impl Engine {
 
     /// 设双拼方案，`None` 回到全拼。纠错缓存按作用域记而作用域的含义变了，一并清掉。
     pub fn set_shuangpin(&mut self, scheme: Option<Scheme>) {
+        if self.shuangpin != scheme {
+            self.composition.forget_neighbors();
+        }
         self.shuangpin = scheme;
         *self.correction_cache.borrow_mut() = None;
     }
@@ -100,6 +103,9 @@ impl Engine {
     }
 
     pub fn set_zhuyin_mode(&mut self, on: bool) {
+        if self.zhuyin != on {
+            self.composition.forget_neighbors();
+        }
         self.zhuyin = on;
         self.forget_span_cache();
     }
@@ -400,6 +406,9 @@ impl Engine {
     /// 进入 / 离开英文模式。英文模式下 [`Self::query`] 只给英文词表的候选，回车与空格仍由壳原样上屏敲的字母，
     /// 不发云联想，也不把原样上屏记成「不纠这个串」。
     pub fn set_english_mode(&mut self, on: bool) {
+        if self.english_mode != on {
+            self.composition.forget_neighbors();
+        }
         self.english_mode = on;
     }
 

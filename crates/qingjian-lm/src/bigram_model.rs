@@ -14,6 +14,9 @@ pub const SENTENCE_START: &str = "<s>";
 /// 二元概率里 bigram 部分的权重，其余给一元概率。
 const LAMBDA: f64 = 0.8;
 
+/// 句末接续扣分按 1/48 nat 量化，一词一字节，最高约 1.33 nat。
+const ENDING_SCALE: f64 = 48.0;
+
 /// `.qj` 里的分节：词文本 arena、词表、词的哈希索引、CSR 的段偏移与后继。
 const WORDS_TAG: [u8; 4] = *b"WORD";
 const ENTRIES_TAG: [u8; 4] = *b"ENTR";
@@ -41,6 +44,9 @@ pub struct BigramModel {
 
     /// CSR 后继。
     successors: Table<Successor>,
+
+    /// 各词已观察到的后续词占比折算的句末偏好，一词一字节。
+    ending_costs: Vec<u8>,
 
     /// 一元计数总和（不含句首标记）。
     total: f64,
@@ -99,6 +105,7 @@ impl BigramModel {
             index,
             offsets,
             successors,
+            ending_costs: Vec::new(),
             total: 0.0,
             start: None,
             metadata: Some(container.metadata().clone()),
@@ -189,6 +196,7 @@ impl BigramModel {
             index: Table::Owned(index),
             offsets: Table::Owned(offsets),
             successors: Table::Owned(successors),
+            ending_costs: Vec::new(),
             total: 0.0,
             start: None,
             metadata: None,
@@ -218,8 +226,25 @@ impl BigramModel {
         Ok(())
     }
 
-    /// 四段数据就位后算派生量：总计数与句首编号。
+    /// 计数和 CSR 已就位，计算句首编号、一元总量与句末偏好。
     fn finish(&mut self) {
+        self.ending_costs = self
+            .entries
+            .iter()
+            .enumerate()
+            .map(|(id, entry)| {
+                let range = self.offsets[id] as usize..self.offsets[id + 1] as usize;
+                let successors: u64 = self.successors[range]
+                    .iter()
+                    .map(|s| u64::from(s.count))
+                    .sum();
+                // 剪枝会漏掉低频接续，合成短语又可能重复计数。仅给接续特别密集的词有限扣分。
+                let count = f64::from(entry.count);
+                let continuation = successors as f64 / count.max(1.0);
+                let cost = (continuation - 0.70).clamp(0.0, 0.50) * count / (count + 256.0);
+                (cost * 128.0).round() as u8
+            })
+            .collect();
         self.start = self.word_id(SENTENCE_START);
         self.total = self
             .entries
@@ -286,6 +311,12 @@ fn group(pairs: &[(u32, u32, u32)], word_count: usize) -> (Vec<u32>, Vec<Success
 }
 
 impl LanguageModel for BigramModel {
+    fn abbreviated_ending_score(&self, word: &str) -> f64 {
+        self.word_id(word).map_or(0.0, |id| {
+            -f64::from(self.ending_costs[id as usize]) / ENDING_SCALE
+        })
+    }
+
     fn log_prob(&self, previous: Option<&str>, word: &str) -> Option<f64> {
         let id = self.word_id(word)?;
         let unigram = f64::from(self.entries[id as usize].count) / self.total;
@@ -330,6 +361,20 @@ mod tests {
     }
 
     #[test]
+    fn frequent_continuations_reduce_ending_score_with_bounded_sparse_evidence() {
+        let model = BigramModel::parse(
+            "甲\t5000\n乙\t5000\n丙\t10\n丁\t5000\n",
+            "甲\t丁\t5000\n乙\t丁\t1000\n丙\t丁\t10\n",
+        )
+        .unwrap();
+        let strong = model.abbreviated_ending_score("甲");
+        let sparse = model.abbreviated_ending_score("丙");
+        assert!(strong < sparse && sparse < 0.0);
+        assert_eq!(model.abbreviated_ending_score("乙"), 0.0);
+        assert_eq!(model.abbreviated_ending_score("未知"), 0.0);
+    }
+
+    #[test]
     fn qj_round_trip_gives_identical_probabilities() {
         let model = BigramModel::parse(UNIGRAM, BIGRAM).unwrap();
         let dir = std::env::temp_dir().join("qingjian-lm-tests");
@@ -353,6 +398,10 @@ mod tests {
             (Some("火星"), "想"),
             (Some("我"), "火星"),
         ] {
+            assert_eq!(
+                mapped.abbreviated_ending_score(word),
+                model.abbreviated_ending_score(word)
+            );
             assert_eq!(
                 mapped.log_prob(previous, word),
                 model.log_prob(previous, word)

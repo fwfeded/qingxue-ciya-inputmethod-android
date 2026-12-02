@@ -3,15 +3,22 @@
 //! 只维护「用户已经敲了什么、光标在哪」，不理解拼音，也不知道候选。
 //! 缓冲区只含 ASCII 小写字母和 `'`（表达式模式下还有数字与运算符，见 `shortcut`；微软 / 搜狗双拼下还有 `;`），所以字节下标即字符下标。
 //! 中文模式下 Shift+字母按**小写**进缓冲区参与匹配（`Cpan` 与 `cpan` 一样出 C盘），
-//! 敲的是大写记在 `shifted` 里，原样上屏时用 [`Composition::typed_text`] 还原。
+//! 大写与触点提供的邻键按字符保存，编辑与部分上屏时一起移动。
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum KeyOrigin {
+    Plain,
+    Shifted,
+    Near(u8),
+}
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Composition {
     /// 用户已敲入、尚未上屏的拼音，匹配用的小写形式。
     buffer: String,
 
-    /// 与 `buffer` 的字符一一对应：该位是按住 Shift 敲的大写字母。
-    shifted: Vec<bool>,
+    /// 与 `buffer` 的字符一一对应。
+    origins: Vec<KeyOrigin>,
 
     /// 光标位置（字节下标，`0..=buffer.len()`），插入和退格都相对它。
     cursor: usize,
@@ -54,7 +61,7 @@ impl Composition {
     pub fn push(&mut self, c: char) {
         let index = self.char_index(self.cursor);
         self.buffer.insert(self.cursor, c);
-        self.shifted.insert(index, false);
+        self.origins.insert(index, KeyOrigin::Plain);
         self.cursor += c.len_utf8();
     }
 
@@ -62,17 +69,41 @@ impl Composition {
     pub fn push_shifted(&mut self, c: char) {
         let index = self.char_index(self.cursor);
         self.push(c.to_ascii_lowercase());
-        if let Some(shifted) = self.shifted.get_mut(index) {
-            *shifted = true;
+        self.origins[index] = KeyOrigin::Shifted;
+    }
+
+    pub(crate) fn mark_neighbor(&mut self, neighbor: u8) {
+        let end = self.char_index(self.cursor);
+        self.origins[end - 1] = KeyOrigin::Near(neighbor);
+    }
+
+    pub(crate) fn neighbors(&self) -> impl DoubleEndedIterator<Item = (usize, u8)> + '_ {
+        self.origins
+            .iter()
+            .enumerate()
+            .filter_map(|(index, origin)| {
+                if let KeyOrigin::Near(letter) = origin {
+                    Some((index, *letter))
+                } else {
+                    None
+                }
+            })
+    }
+
+    pub(crate) fn forget_neighbors(&mut self) {
+        for origin in &mut self.origins {
+            if matches!(origin, KeyOrigin::Near(_)) {
+                *origin = KeyOrigin::Plain;
+            }
         }
     }
 
     /// 缓冲区里有没有 Shift 敲的大写字母。
     pub fn has_shifted(&self) -> bool {
-        self.shifted.iter().any(|shifted| *shifted)
+        self.origins.contains(&KeyOrigin::Shifted)
     }
 
-    /// 缓冲区原样（`shifted` 的位置还原大写），回车原样上屏用。
+    /// 缓冲区原样（Shift 的位置还原大写），回车原样上屏用。
     pub fn typed_text(&self) -> String {
         self.typed(self.buffer.len())
     }
@@ -91,7 +122,7 @@ impl Composition {
             .chars()
             .enumerate()
             .map(|(index, c)| {
-                if self.shifted.get(index) == Some(&true) {
+                if self.origins.get(index) == Some(&KeyOrigin::Shifted) {
                     c.to_ascii_uppercase()
                 } else {
                     c
@@ -108,7 +139,7 @@ impl Composition {
         let index = self.char_index(self.cursor) - 1;
         self.cursor -= 1;
         self.buffer.remove(self.cursor);
-        self.shifted.remove(index);
+        self.origins.remove(index);
         true
     }
 
@@ -119,7 +150,7 @@ impl Composition {
         }
         let index = self.char_index(self.cursor);
         self.buffer.remove(self.cursor);
-        self.shifted.remove(index);
+        self.origins.remove(index);
         true
     }
 
@@ -150,7 +181,7 @@ impl Composition {
         let from = self.char_index(self.cursor - len);
         let to = self.char_index(self.cursor);
         self.buffer.drain(self.cursor - len..self.cursor);
-        self.shifted.drain(from..to);
+        self.origins.drain(from..to);
         self.cursor -= len;
         true
     }
@@ -165,7 +196,7 @@ impl Composition {
 
     pub fn clear(&mut self) {
         self.buffer.clear();
-        self.shifted.clear();
+        self.origins.clear();
         self.cursor = 0;
     }
 
@@ -175,7 +206,7 @@ impl Composition {
         let len = len.min(self.buffer.len());
         let removed = self.char_index(len);
         self.buffer.drain(..len);
-        self.shifted.drain(..removed);
+        self.origins.drain(..removed);
         self.cursor = if self.cursor > len {
             self.cursor - len
         } else {

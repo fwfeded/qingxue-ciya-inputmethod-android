@@ -6,8 +6,8 @@ use super::input_log::{InputLogEntry, InputLogger, InputSource};
 use super::learning::Learner;
 use super::query::EnglishTail;
 use super::{
-    AUTO_PHRASE_MAX_CHARS, AUTO_WORD_MAX_CHARS, AUTO_WORD_THRESHOLD,
-    AUTO_WORD_THRESHOLD_SAME_BUFFER, EXPLICIT_TRANSITION_WEIGHT, Engine, SENTENCE_CANDIDATES,
+    ABBREVIATED_SENTENCE_CANDIDATES, AUTO_PHRASE_MAX_CHARS, AUTO_WORD_MAX_CHARS,
+    AUTO_WORD_THRESHOLD, AUTO_WORD_THRESHOLD_SAME_BUFFER, EXPLICIT_TRANSITION_WEIGHT, Engine,
     choice_key,
 };
 use crate::candidate::{Candidate, CandidateKind, CandidateList, Language};
@@ -127,9 +127,15 @@ impl Engine {
         let (consumed, input) = match candidate.kind {
             CandidateKind::Chinese => {
                 self.learner.record(candidate);
-                let (consumed, input) = self.consumed_by(candidate);
+                // 邻键只给整段精确读音的词。消耗原键，避免在不同声母处停下，
+                // 同时不要把一次屏幕边界点击学成对所有输入方式生效的音节错拼。
+                let (consumed, input) = if self.touch_matches(candidate) {
+                    self.whole_scope()
+                } else {
+                    typos = self.accepted_typos(candidate);
+                    self.consumed_by(candidate)
+                };
                 self.learner.record_choice(&input, &candidate.text);
-                typos = self.accepted_typos(candidate);
                 (consumed, input)
             }
             // 形码的候选没有音节，对不上拼音；编码是整段一起敲的，上屏吃掉整个作用域
@@ -429,7 +435,7 @@ impl Engine {
     }
 
     /// 整句候选对应的词序列：按所选候选的实际读音重算前几条路径，文本对得上才记。
-    /// 不能只重算原输入的首选：用户选第二、三候选正是需要学习的纠正。
+    /// 覆盖可展示的五条路径，用户选备选时也记录这条路径的词。
     /// 末尾是英文词的整句（我想学好rust）先按头段试，英文词作为最后一个词（音节就是敲的字母）。
     pub(super) fn sentence_words(
         &self,
@@ -447,7 +453,7 @@ impl Engine {
             .iter()
             .map(|syllable| qingjian_dictionary::SyllablePattern::complete(syllable))
             .collect();
-        self.sentence_paths(&patterns, false, true, SENTENCE_CANDIDATES)
+        self.sentence_paths(&patterns, false, true, ABBREVIATED_SENTENCE_CANDIDATES)
             .into_iter()
             .find(|path| path.text == candidate.text)
             .map(|path| path.words)

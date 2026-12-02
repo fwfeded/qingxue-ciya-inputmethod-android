@@ -22,6 +22,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private var appearance = KeyboardAppearance.read(context)
     private var palette = KeyboardPalette(context, appearance)
     private val feedback = KeyboardFeedback(context)
+    private val letterPressOrder = LetterPressOrder()
     private var usableWidth = resources.configuration.screenWidthDp
     private val rowHeight: Int get() = appearance.resolvedRowHeight(usableWidth, compact)
     private val keyAreaHeight: Int get() = if (phoneticMode) (rowHeight * 4 / 5).coerceAtLeast(if (compact) 27 else 36) * 5
@@ -78,6 +79,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private var enterLabel = "换行"
 
     fun editor(info: android.view.inputmethod.EditorInfo?) {
+        cancelGestures()
         val label = EditorAction.label(info)
         if (label != enterLabel) { enterLabel = label; buildKeys() }
     }
@@ -111,6 +113,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         setBackgroundColor(if (centre) palette.background else palette.function)
     }
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_CANCEL) letterPressOrder.clear()
         if (holdingVoice) {
             val panel = voicePanel
             if (panel == null) {
@@ -351,6 +354,8 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     }
     private fun keyButton(label: String, key: String, height: Int): KeyboardKey =
             KeyboardKey(context).apply {
+                pressOrder = letterPressOrder
+                isLetterKey = key == "letter"
                 feedbackKind = when (key) { "delete" -> "delete"; "space", "enter" -> "action"; else -> "letter" }
                 text = when (key) { "enter" -> enterLabel; "letter" -> label.uppercase(); "emoji" -> "☺︎"; else -> label }
                 typeface = android.graphics.Typeface.DEFAULT
@@ -373,10 +378,17 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
                 minimumWidth = 0
                 setPadding(dp(appearance.keyGap / 2 + 1), 0, dp(appearance.keyGap / 2 + 1), 0)
                 contentDescription = if (key == "english") "工具 english" else "按键 $label"
+                if (key == "letter") tag = label.single()
                 if (key == "english") englishButton = this
                 setOnClickListener {
                     if (key == "shift") { shifted = !shifted; buildKeys(); return@setOnClickListener }
                     if (key.startsWith("phonetic:")) { action("phonetic", key.substringAfter(':')); return@setOnClickListener }
+                    if (key == "letter" && !shifted && !direct && current?.scheme == "全拼" && current?.english == false) {
+                        neighborAtDown(keys)?.let { neighbor ->
+                            dispatch("touch-letter", label + neighbor)
+                            return@setOnClickListener
+                        }
+                    }
                     dispatch(if (key == "auxiliary") "punctuate" else key, when (key) {
                         "letter" -> if (shifted) label.uppercase() else label
                         "literal", "auxiliary" -> label
@@ -416,6 +428,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
                 }
             }
     fun status(message: String, enabled: Boolean) {
+        if (!enabled) cancelGestures()
         available = enabled
         status.text = if (message.endsWith("本地运行")) "青学" else message
         status.contentDescription = message
@@ -571,7 +584,18 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     }
     private fun descendants(view: View): List<View> = listOf(view) + if (view is android.view.ViewGroup)
         (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
-    fun cancelGestures() { descendants(keys).filterIsInstance<KeyboardKey>().forEach { it.cancelInteraction() } }
+    fun cancelGestures() {
+        letterPressOrder.clear()
+        descendants(keys).filterIsInstance<KeyboardKey>().forEach { it.cancelInteraction() }
+    }
+    override fun dispatchWindowFocusChanged(hasWindowFocus: Boolean) {
+        if (!hasWindowFocus) letterPressOrder.clear()
+        super.dispatchWindowFocusChanged(hasWindowFocus)
+    }
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        if (!isVisible) letterPressOrder.clear()
+        super.onVisibilityAggregated(isVisible)
+    }
     override fun onDetachedFromWindow() { feedback.close(); cancelGestures(); super.onDetachedFromWindow() }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); feedback.prepare() }
     private fun applySafePadding() {

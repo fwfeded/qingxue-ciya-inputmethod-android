@@ -103,4 +103,5 @@ mod phone_feedback;
 mod phrases;
 mod restore;
 mod sentence;
+mod touch;
 mod zhuyin;
