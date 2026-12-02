@@ -565,8 +565,8 @@
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/updates/MigrationDictionaryFixtureTest.kt",
-      "bytes": 3242,
-      "sha256": "092f7eb85b150f34b8506a60da53cece07e57a1e3231f6a846b4ce3a87aee24f"
+      "bytes": 3236,
+      "sha256": "b62f88e8b4d0afd0ccb61c0525253ed4c2d5c1c57696f2d69f646564575782ef"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/updates/UpdateChannelUpgradeTest.kt",

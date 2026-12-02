@@ -42,7 +42,7 @@ class MigrationDictionaryFixtureTest {
         val file = exported(evidence.getString("id"))
         try { assertEquals("升级前后导出词库逐字节一致", evidence.getString("sha256"), hash(file)) }
         finally { file.delete() }
-        val handle = NativeBridge.create(File(context.filesDir, "engine-v1").absolutePath)
+        val handle = NativeBridge.create(EngineAssets.prepare(context).absolutePath)
         check(handle != 0L)
         try {
             NativeBridge.step(handle, "configure", Preferences.engine(context, true))
