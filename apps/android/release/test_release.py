@@ -46,6 +46,14 @@ class ReleaseBoundaryTests(unittest.TestCase):
         self.assertTrue(export.selected("apps/android/app/src/main/java/ime/Settings.kt", set()))
         self.assertTrue(export.selected("crates/qingjian-core/src/engine/habits/mod.rs", set()))
 
+    def test_public_glossary_inputs_and_generators_are_included(self):
+        for path in ("assets/glossary/chinese-phrases-en.tsv", "assets/glossary/english-terms.tsv",
+                     "assets/glossary/chinese-extra-senses-en.tsv", "tools/corpus/test_chinese_phrase_glosses.py",
+                     "tools/corpus/chinese_phrase_glosses.py", "tools/corpus/english_glosses.py"):
+            with self.subTest(path=path):
+                self.assertTrue(export.selected(path, set()))
+        self.assertFalse(export.selected("assets/glossary/private-notes.tsv", set()))
+
     def test_existing_output_is_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)

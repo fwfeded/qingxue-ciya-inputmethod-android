@@ -20,10 +20,10 @@ internal class TextWorkspace(context: Context, val draft: TextReviewDraft, edita
     private lateinit var adopt: Button
     private lateinit var keep: Button
     private lateinit var undo: Button
-    private var busy = false
+    private var requestSource: String? = null
+    private val busy: Boolean get() = requestSource != null
     private var setting = false
-    private var generation = 0
-    private var client: TextClient? = null
+    private val client = TextClient(context, keepWarm = true, result = ::received)
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
     init {
         orientation = VERTICAL
@@ -38,7 +38,10 @@ internal class TextWorkspace(context: Context, val draft: TextReviewDraft, edita
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    if (!setting) { stop(); draft.edit(s.toString()); status.text = "原文已更新，请重新整理"; render() }
+                    if (!setting) {
+                        if (busy) stop()
+                        draft.edit(s.toString()); status.text = "原文已更新，请重新整理"; render()
+                    }
                 }
                 override fun afterTextChanged(s: Editable?) = Unit
             })
@@ -52,9 +55,12 @@ internal class TextWorkspace(context: Context, val draft: TextReviewDraft, edita
         adopt = button("采用结果") {
             if (draft.adopt()) { updateEditor(); changed(draft.source); status.text = "已采用，可撤回到完整原文"; render() }
         }
-        keep = button("保留原文") { draft.clear(); status.text = "原文保留"; render() }
+        keep = button("保留原文") { stop(); draft.clear(); status.text = "原文保留"; render() }
         undo = button("撤回采用") {
-            if (draft.revert()) { updateEditor(); changed(draft.source); status.text = "已恢复完整原文"; render() }
+            if (draft.revert()) {
+                if (busy) stop()
+                updateEditor(); changed(draft.source); status.text = "已恢复完整原文"; render()
+            }
         }
         button("管理离线文字包") { stop(); models() }
         label("整理只允许调整标点、口头语和紧邻重复词。字符检查无法保证语义正确，请核对姓名、数字、否定和条件关系。", "整理核对提醒").textSize = 12f
@@ -72,24 +78,26 @@ internal class TextWorkspace(context: Context, val draft: TextReviewDraft, edita
     private fun updateEditor() { setting = true; editor.setText(draft.source); setting = false }
     private fun run() {
         if (busy) return
-        if (!TextModels.ready(context)) { status.text = "请先下载离线文字包，原文会保留"; models(); return }
+        if (!TextModels.ready(context)) { stop(); status.text = "请先下载离线文字包，原文会保留"; models(); return }
         val source = draft.source
         val valid = runCatching { JSONObject(NativeBridge.textTool(source, "", false)).getString("prompt") }
         if (valid.isFailure) { status.text = valid.exceptionOrNull()?.message ?: "请检查原文长度"; return }
-        stop(); val request = generation; busy = true; draft.clear()
+        requestSource = source; draft.clear()
         status.text = "正在本机加载并整理…可随时取消"; render()
-        client = TextClient(context) { answer ->
-            if (request == generation && draft.source == source) {
-                busy = false
-                if (answer.has("error")) status.text = "未完成：${answer.optString("error")}"
-                else {
-                    draft.offer(source, answer.optString("text"), answer.optBoolean("accepted"))
-                    status.text = if (draft.accepted) "已完成 · ${answer.optLong("totalMs")} ms · 请核对后采用"
-                        else "请保留原文：${answer.optString("reason")}"
-                }
-                render()
+        client.run(source)
+    }
+    private fun received(answer: JSONObject) {
+        val source = requestSource ?: return
+        requestSource = null
+        if (draft.source == source) {
+            if (answer.has("error")) status.text = "未完成：${answer.optString("error")}"
+            else {
+                draft.offer(source, answer.optString("text"), answer.optBoolean("accepted"))
+                status.text = if (draft.accepted) "已完成 · ${answer.optLong("totalMs")} ms · 请核对后采用"
+                    else "请保留原文：${answer.optString("reason")}"
             }
-        }.also { it.run(source) }
+        }
+        render()
     }
     private fun render() {
         generate.isEnabled = !busy; cancel.visibility = if (busy) View.VISIBLE else View.GONE
@@ -100,6 +108,6 @@ internal class TextWorkspace(context: Context, val draft: TextReviewDraft, edita
         keep.visibility = if (draft.result.isEmpty()) View.GONE else View.VISIBLE
         undo.visibility = if (draft.undo == null) View.GONE else View.VISIBLE
     }
-    private fun stop() { generation++; client?.close(); client = null; busy = false }
+    private fun stop() { requestSource = null; client.close() }
     override fun close() { if (busy) status.text = "已暂停，原文保留"; stop(); render() }
 }

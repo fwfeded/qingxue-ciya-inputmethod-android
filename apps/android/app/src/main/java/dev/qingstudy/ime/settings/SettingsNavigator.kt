@@ -5,13 +5,10 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
@@ -82,13 +79,14 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { store(key, values[position]) }
             }
-        }, LinearLayout.LayoutParams(-1, ui.dp(48)))
+            minimumHeight = ui.dp(48)
+        }, LinearLayout.LayoutParams(-1, -2))
     }
     private fun toggle(title: String, key: String, default: Boolean) { ui.toggle(title, "", Preferences.read(activity).optBoolean(key, default)) { store(key, it) } }
     private fun show() {
         ui = SettingsUi(activity)
         when (page) {
-            "home" -> home()
+            "home" -> return home()
             "input" -> input()
             "dictionary" -> {
                 ui.label("管理输入所需的词，不与学习数据混放。")
@@ -103,50 +101,14 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
                 for ((key, title) in listOf("z_zh" to "z / zh", "c_ch" to "c / ch", "s_sh" to "s / sh", "n_l" to "n / l", "f_h" to "f / h", "l_r" to "l / r", "an_ang" to "an / ang", "en_eng" to "en / eng", "in_ing" to "in / ing")) toggle(title, key, false)
             }
             "about" -> about()
-            else -> { page = "home"; home() }
+            else -> { page = "home"; return home() }
         }
-        if (page != "home") ui.button("返回输入") { activity.finish() }
+        ui.button("返回输入") { activity.finish() }
         ui.show(titles[page] ?: "设置", ::back)
     }
     private fun home() {
-        ui.label("让输入方式，适合你的习惯。")
-        val search = EditText(activity).apply {
-            hint = "搜索：字体、词库、模糊音…"; contentDescription = "搜索设置"; textSize = 15f
-            isSingleLine = true; setTextColor(ui.palette.ink); setHintTextColor(ui.palette.muted)
-            background = ui.palette.surface(ui.palette.key); setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10)); setText(query)
-        }
-        ui.box.addView(search, LinearLayout.LayoutParams(-1, -2))
-        ui.box.isFocusableInTouchMode = true; ui.box.requestFocus()
-        val start = ui.box.childCount
-        val categories = listOf(
-            arrayOf("devices", "手机电脑互传", "关联设备、文字收发与暂停", "⇄"),
-            arrayOf("text", "智能文字整理", "离线文字工具 · 核对后采用，支持撤回", "文"),
-            arrayOf("textModels", "离线文字包", "Qwen 模型按需下载、续传与删除", "↓"),
-            arrayOf("voice", "语音输入", "识别来源、标点、发送口令与模型管理", "♩"),
-            arrayOf("voiceModels", "离线语音包", if (VoiceModels.isReady(activity)) "已就绪 · 无需重复下载 · 可管理或删除" else "下载 ${VoiceModels.totalBytes / 1024 / 1024} MiB · 支持暂停续传", "↓"),
-            arrayOf("appearance", "键盘与外观", "主题、按键反馈、高度、字体、间距、圆角、底部留白、副符号、浅深色", "⌨"),
-            arrayOf("input", "输入与候选", "全拼 / 双拼 / 注音、简繁与模糊音", "文"),
-            arrayOf("dictionary", "词库与短语", "领域词库、导入导出、自定义短语", "▤"),
-            arrayOf("learning", "学习与隐私", habitState() + " · 英文释义与备份", "Aa"),
-            arrayOf("about", "关于青学", "版本、帮助与开源许可", "ⓘ"))
-        val details = listOf(
-            arrayOf("feedback", "按键反馈", "震动／振动强度、跟随系统、按键音效与音量", "♩"),
-            arrayOf("appearanceSize", "尺寸与文字", "行高、字号与固定预览", "⌨"),
-            arrayOf("voiceModels", "离线语音包", "下载、续传、删除与模型管理", "♩"), arrayOf("learning", "学习输入习惯", "本机学习开关、常用词与选词偏好", "Aa"), arrayOf("fuzzy", "模糊音", "发音组合", "文"), arrayOf("transfer", "词库导入与导出", "文件管理", "⇄"), arrayOf("backup", "学习记录备份", "导出与恢复", "▤"), arrayOf("phrases", "自定义短语", "编码和内容", "文"), arrayOf("domains", "内置领域词库", "11 类词库", "▤"))
-        fun results(value: String) {
-            ui.box.removeViews(start, ui.box.childCount - start)
-            val rows = if (value.isBlank()) categories else (categories + details)
-                .filter { (it[1] + it[2]).contains(value.trim(), true) }.distinctBy { it[0] }
-            rows.forEach { item -> ui.row(item[1], item[2], item[3]) { navigate(item[0]) } }
-            if (rows.isEmpty()) ui.label("没有匹配项，试试“字体”或“词库”。")
-            ui.button("返回输入") { activity.finish() }
-        }
-        results(query)
-        search.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { query = s.toString(); results(query) }
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
+        val catalog = SettingsCatalog(VoiceModels.isReady(activity), habitState())
+        SettingsHome(activity, ui, ::navigate).show(query, catalog) { query = it }
     }
     private fun input() {
         ui.label("把方案、候选规则和标点集中在这里。")

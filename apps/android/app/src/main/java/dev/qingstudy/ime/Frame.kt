@@ -9,7 +9,15 @@ data class Frame(val input: String, val candidates: List<Pair<String, String>>, 
     val phoneticKeys: Map<String, String> = emptyMap(), val preedit: String = input,
     val panelGroup: String = "", val panelSections: List<String> = emptyList(), val panelCategory: Int = 0, val panelColumns: Int = 6,
     val continuation: Boolean = false, val blockable: List<Boolean> = emptyList(),
-    val blockAllowed: Boolean = true, val blockedWords: List<String>? = null, val learnedVoiceWords: Int = 0) {
+    val blockAllowed: Boolean = true, val blockedWords: List<String>? = null, val learnedVoiceWords: Int = 0,
+    val englishCandidates: Set<Int>? = null, val englishGlossEnabled: Boolean = true) {
+    fun isEnglishCandidate(index: Int): Boolean = englishCandidates?.contains(index) ?: english
+    fun missingGloss(index: Int): String = when {
+        isEnglishCandidate(index) -> "暂无中文释义"
+        !englishGlossEnabled -> "英文释义已关闭"
+        else -> "暂无英文释义"
+    }
+
     companion object {
         fun parse(source: String): Frame {
             val json = JSONObject(source)
@@ -33,7 +41,10 @@ data class Frame(val input: String, val candidates: List<Pair<String, String>>, 
                 List(items.length()) { items.getJSONObject(it).optBoolean("blockable") },
                 json.optBoolean("blockAllowed", true),
                 json.optJSONArray("blockedWords")?.let { array -> List(array.length()) { array.getString(it) } },
-                json.optInt("learnedVoiceWords"))
+                json.optInt("learnedVoiceWords"),
+                json.optJSONArray("englishCandidates")?.let { indices ->
+                    buildSet { for (i in 0 until indices.length()) add(indices.getInt(i)) }
+                }, json.optBoolean("englishGlossEnabled", true))
         }
     }
 }

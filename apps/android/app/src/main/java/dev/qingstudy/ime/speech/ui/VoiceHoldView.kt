@@ -1,178 +1,245 @@
-//! V4 长按画布：参考几何与200ms状态变化；不把音量或识别状态伪造成时钟动画。
+//! 长按语音的 C 版滑动扇面。手指移回空白处继续说话，动作在松手时由键盘分发。
 package dev.qingstudy.ime
 
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PathMeasure
 import android.graphics.RadialGradient
-import android.graphics.RectF
 import android.graphics.Shader
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
-import kotlin.math.atan2
+import kotlin.math.roundToInt
 
 internal class VoiceHoldView(context: Context, private val action: (String, String) -> Unit) : FrameLayout(context) {
     private val palette = KeyboardPalette(context, KeyboardAppearance.read(context))
-    private val dark = palette.dark
-    var feedback: (() -> Unit)? = null
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val path = Path()
-    private val measure = PathMeasure()
-    private val position = FloatArray(2)
-    private val tangent = FloatArray(2)
-    private val box = RectF()
-    private val wave = VoiceWaveformView(context, palette.muted)
-    private val status = TextView(context)
-    private val left = accessible("cancel", "撤回输入")
-    private val right = accessible("newline", "换行")
-    private val tidy = accessible("organize", "整理，先核对再采用").apply {
-        text = "整理\n上滑选择"; textSize = 15f; gravity = Gravity.CENTER
-        setTextColor(palette.ink); background = palette.surface(palette.key)
+    private val wave = VoiceWaveformView(context, palette.muted, palette)
+    private val prompt = TextView(context).apply {
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        isSingleLine = true
+        ellipsize = TextUtils.TruncateAt.END
+        setTextColor(palette.muted)
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
     }
-    private val centre = accessible("finish", "松手结束")
-    private var label = "换行"
-    private var target = "finish"
-    private var progress = 1f
-    private var centreOffset = 0f
+    private val sectors = VoiceFanSector.values()
+    private val buttons = sectors.associateWith { button(it.command, it.description) }
+    private val home = button("finish", "松手结束")
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        textAlign = Paint.Align.CENTER
+    }
+    private val tone = if (palette.themeId in listOf("qing", "light")) palette.onAccent else palette.accent
+    private val selectedFill = mix(tone, palette.key, .23f)
+    private val selectedStroke = mix(tone, palette.key, .5f)
+    private val rimColor = mix(palette.muted, palette.background, .55f)
+    private val homeFill = mix(palette.key, palette.background, .63f)
+    private val homeStroke = (palette.ink and 0xFFFFFF) or 0x1F000000
+    private val backdrop = RadialGradient(0f, 0f, 1f, mix(palette.accent, palette.background, .12f),
+        palette.background, Shader.TileMode.CLAMP).apply {
+        setLocalMatrix(Matrix().apply {
+            setScale(FAN_WIDTH * .5f * 1.4142f * .78f, FAN_HEIGHT * .55f * 1.4142f * .78f)
+            postTranslate(FAN_WIDTH * .5f, FAN_HEIGHT * .55f)
+        })
+    }
+    private val homeShape = Path().apply {
+        val left = FAN_WIDTH * .13f
+        val right = FAN_WIDTH * .87f
+        val top = FAN_HEIGHT * .76f
+        val ry = FAN_HEIGHT * .43f * .48f
+        moveTo(left, FAN_HEIGHT + 1f)
+        arcTo(left, top, right, top + 2f * ry, 180f, 180f, false)
+        lineTo(right, FAN_HEIGHT + 1f)
+        close()
+    }
+    private var target: VoiceFanSector? = null
+    private var message = ""
+    private var fillFraction = 1f
     private var animator: ValueAnimator? = null
-    private var glow: Shader? = null
-    private val scale: Float get() = minOf(width / 360f, height / 245f)
-    var zoneChanged: ((Boolean) -> Unit)? = null
+    var feedback: (() -> Unit)? = null
 
     init {
         setWillNotDraw(false)
         addView(wave)
-        status.apply { contentDescription = "语音状态"; gravity = Gravity.CENTER; textSize = 11f; setTextColor(palette.muted) }
-        addView(status)
-        addView(left); addView(right); addView(centre); addView(tidy)
+        addView(prompt)
+        buttons.values.forEach { addView(it) }
+        addView(home)
+        updatePrompt()
     }
-    private fun accessible(command: String, name: String) = TextView(context).apply {
-        contentDescription = "语音 $command"; isFocusable = true
+
+    private fun button(command: String, description: String) = Button(context).apply {
+        background = null
+        stateListAnimator = null
+        isFocusable = true
+        contentDescription = description
         setOnClickListener { action(command, "") }
-        // 标签由画布沿曲线绘制；独立节点保留 TalkBack 和键盘可访问操作。
-        tooltipText = name
+        onFocusChangeListener = OnFocusChangeListener { _, _ -> this@VoiceHoldView.invalidate() }
     }
-    fun mode(actionName: String) { label = "换行"; right.tooltipText = "换行，不发送"; target = "finish"; centreOffset = 0f; progress = 1f; invalidate() }
-    fun level(value: Float) { wave.level(value) }
+
+    fun mode(@Suppress("UNUSED_PARAMETER") enterLabel: String) {
+        // 发送、搜索等宿主输入动作都不改变右扇区的换行语义。
+        animator?.cancel()
+        target = null
+        buttons.values.forEach { it.isSelected = false }
+        message = ""
+        updatePrompt()
+        invalidate()
+    }
+
+    fun level(value: Float, pitch: Float = Float.NaN) { wave.level(value, pitch) }
+
     fun update(message: String, running: Boolean, processing: Boolean) {
         wave.active(running && !processing)
-        status.text = if (!running || message.contains("载入") || message.contains("准备") || message.contains("连接")) message else ""
-        status.contentDescription = "语音状态"
+        this.message = if (!running || processing || message.contains("载入") ||
+            message.contains("准备") || message.contains("连接")) message else ""
+        updatePrompt()
     }
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        glow = RadialGradient(w*.5f, h*.42f, maxOf(w,h)*.72f,
-            intArrayOf(palette.function, palette.background),null,Shader.TileMode.CLAMP)
+
+    private fun updatePrompt() {
+        val hint = target?.hint ?: message.ifBlank { "滑向操作，松手确认" }
+        if (prompt.text != hint) prompt.text = hint
     }
-    override fun onMeasure(w: Int, h: Int) {
-        super.onMeasure(w,h)
-        val s=minOf(measuredWidth/360f,measuredHeight/245f)
-        fun size(view: android.view.View, width: Float, height: Float) { view.measure(MeasureSpec.makeMeasureSpec(width.toInt(),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height.toInt(),MeasureSpec.EXACTLY)) }
-        size(wave,120*s,40*s); size(status,measuredWidth.toFloat(),28*s)
-        size(left,measuredWidth*.46f,60*s);size(right,measuredWidth*.46f,60*s);size(centre,measuredWidth*.54f,70*s)
-        size(tidy,measuredWidth*.28f,measuredHeight*.23f)
-    }
-    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        val s=scale
-        fun at(v: android.view.View,x: Float,y: Float) { v.layout(x.toInt(),y.toInt(),x.toInt()+v.measuredWidth,y.toInt()+v.measuredHeight) }
-        at(wave,(width-wave.measuredWidth)/2f,(height-161*s)/2-wave.measuredHeight/2)
-        at(status,0f,10*s)
-        at(left,0f,height-160*s);at(right,width-right.measuredWidth.toFloat(),height-160*s)
-        at(centre,(width-centre.measuredWidth)/2f,height-70*s)
-        at(tidy,(width-tidy.measuredWidth)/2f,height*.38f)
-    }
+
     fun hover(x: Float, y: Float): String {
-        val s=scale
-        if(s<=0f)return "finish"
-        val top=height-88*s
-        val cy=top+(centreOffset*s+260*s)/2
-        val rx=493*s/2;val ry=(260-centreOffset)*s/2
-        val dx=(x-width/2f)/rx;val dy=(y-cy)/ry
-        val inTidy = if (target == "organize") x > width*.31f && x < width*.69f && y > height*.30f && y < height*.70f
-            else x > width*.36f && x < width*.64f && y > height*.34f && y < height*.65f
-        val next=when {
-            y > height*.72f || dx*dx+dy*dy<=1 -> "finish"
-            inTidy -> "organize"
-            x>=0&&x<width/2f -> "cancel"
-            x>width/2f&&x<=width -> "newline"
-            else -> "finish"
-        }
-        if(next!=target) {
-            target=next;animator?.cancel()
-            tidy.text = if (next == "organize") "松手整理\n先核对" else "整理\n上滑选择"
-            tidy.setTextColor(if (next == "organize") palette.onAccent else palette.ink)
-            tidy.background = palette.surface(if (next == "organize") palette.accent else palette.key)
-            val from=centreOffset;val to=if(next=="finish")0f else 5f
-            progress=0f
-            animator=ValueAnimator.ofFloat(0f,1f).apply {
-                duration=200
-                addUpdateListener { progress=it.animatedValue as Float;centreOffset=from+(to-from)*progress;invalidate() }
-                start()
+        val next = if (width > 0 && height > 0 && x >= 0 && x < width && y >= 0 && y < height) {
+            sectors.firstOrNull { it.contains(x * FAN_WIDTH / width, y * FAN_HEIGHT / height) }
+        } else null
+        if (next != target) {
+            target = next
+            buttons.forEach { (sector, view) -> view.isSelected = sector == next }
+            updatePrompt()
+            animator?.cancel()
+            fillFraction = 1f
+            if (next != null && ValueAnimator.areAnimatorsEnabled() && isAttachedToWindow) {
+                animator = ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 160L
+                    interpolator = DecelerateInterpolator()
+                    addUpdateListener { fillFraction = it.animatedValue as Float; invalidate() }
+                    start()
+                }
             }
+            invalidate()
             feedback?.invoke()
-            zoneChanged?.invoke(next=="finish")
         }
-        return next
+        return next?.command ?: "finish"
     }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val sx = measuredWidth / FAN_WIDTH
+        val sy = measuredHeight / FAN_HEIGHT
+        fun measure(view: View, w: Float, h: Float) = view.measure(
+            MeasureSpec.makeMeasureSpec(w.roundToInt(), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(h.roundToInt(), MeasureSpec.EXACTLY))
+        measure(wave, measuredWidth * .49f, measuredHeight * .2015f)
+        prompt.setTextSize(TypedValue.COMPLEX_UNIT_PX, 13f * minOf(sx, sy))
+        measure(prompt, measuredWidth * .97f, measuredHeight * .10f)
+        // 无障碍节点只覆盖各自扇面中部，两道缝可自由穿过。
+        buttons.values.forEach { measure(it, 64f * sx, 28f * sy) }
+        measure(home, measuredWidth * .5f, measuredHeight * .20f)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val sx = width / FAN_WIDTH
+        val sy = height / FAN_HEIGHT
+        fun place(view: View, centerX: Float, top: Float) {
+            val x = (centerX - view.measuredWidth * .5f).roundToInt()
+            val y = top.roundToInt()
+            view.layout(x, y, x + view.measuredWidth, y + view.measuredHeight)
+        }
+        place(wave, width * .5f, height * .04f)
+        place(prompt, width * .5f, height * .245f)
+        buttons.forEach { (sector, view) -> place(view, sector.anchor.x * sx, sector.anchor.y * sy - view.measuredHeight * .5f) }
+        place(home, width * .5f, height * .80f)
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        paint.style=Paint.Style.FILL;paint.shader=glow;canvas.drawRect(0f,0f,width.toFloat(),height.toFloat(),paint);paint.shader=null
-        val s=scale
-        if(s<=0f)return
-        for(isLeft in listOf(true,false)) {
-            val selected=target==if(isLeft)"cancel" else "newline"
-            arc(isLeft,if(selected)progress else 0f,50f)
-            paint.style=Paint.Style.STROKE;paint.strokeCap=Paint.Cap.ROUND;paint.strokeWidth=(57+if(selected)progress*8 else 0f)*s
-            paint.color=if(selected)palette.key else (palette.ink and 0xFFFFFF) or 0x0F000000
-            canvas.drawPath(path,paint)
-            val word=if(isLeft)"撤回输入" else label
-            val color=if(selected && isLeft) { if(dark)0xFFFF9999.toInt() else 0xFFC62828.toInt() } else palette.ink
-            val anchor=textOnArc(canvas,word,isLeft,if(selected)17f else 15f,color,null)
-            if(selected) {
-                val hint=if(isLeft)"松手 撤回" else "松手 一键$label"
-                arc(isLeft,progress,0f)
-                textOnArc(canvas,hint,isLeft,11f,if(isLeft)color else palette.muted,anchor)
+        if (width == 0 || height == 0) return
+        val sx = width / FAN_WIDTH
+        val sy = height / FAN_HEIGHT
+        canvas.save()
+        canvas.scale(sx, sy)
+        fill(Color.WHITE)
+        paint.shader = backdrop
+        canvas.drawRect(0f, 0f, FAN_WIDTH, FAN_HEIGHT, paint)
+        paint.shader = null
+        for (sector in sectors) {
+            val selected = sector == target
+            if (selected) {
+                fill(selectedFill)
+                paint.alpha = (255 * fillFraction).roundToInt()
+                canvas.drawPath(sector.face, paint)
+                stroke(selectedStroke, .7f)
+                paint.alpha = (255 * fillFraction).roundToInt()
+                canvas.drawPath(sector.face, paint)
             }
+            if (buttons.getValue(sector).isFocused) {
+                stroke(palette.ink, 1.7f)
+                canvas.drawPath(sector.face, paint)
+            }
+            stroke(if (selected) tone else rimColor, if (selected) 2.2f else 1.5f)
+            canvas.drawPath(sector.rim, paint)
         }
-        paint.style=Paint.Style.FILL;paint.color=(palette.key and 0xFFFFFF) or if(target=="finish")0x4D000000 else 0x26000000
-        val top=height-88*s
-        box.set((width-493*s)/2,top+centreOffset*s,(width+493*s)/2,top+260*s)
-        canvas.drawOval(box,paint)
-        paint.textSize=11*s;paint.textAlign=Paint.Align.CENTER;paint.color=palette.muted
-        canvas.drawText("松手结束",width/2f,top+31*s,paint);paint.textAlign=Paint.Align.LEFT
-    }
-    private fun arc(left: Boolean,p: Float,offset: Float) {
-        val s=scale;val stroke=(57+8*p)*s
-        val rx=(698*s+stroke)/2;val ry=(465*s+stroke)/2
-        val cy=height-211*s+57*s/2+ry+offset*s
-        box.set(width/2f-rx,cy-ry,width/2f+rx,cy+ry)
-        path.reset();path.addArc(box,if(left)-97f else -83f,if(left)-180f else 180f)
-        measure.setPath(path,false)
-    }
-    private fun textOnArc(canvas: Canvas,text: String,left: Boolean,size: Float,color: Int,anchor: Float?): Float {
-        paint.style=Paint.Style.FILL;paint.textAlign=Paint.Align.LEFT;paint.textSize=size*scale;paint.color=color
-        val widthText=paint.measureText(text)
-        var distance=anchor ?: (((width-50*scale)/2-widthText)/2-if(left)0f else widthText/2)
-        if(anchor!=null&&!left)distance-=kotlin.math.abs(widthText-paint.measureText(label))/2
-        var mark=distance
-        val chars=if(left)text.reversed() else text
-        chars.forEachIndexed { index,ch ->
-            if(!measure.getPosTan(distance,position,tangent))return@forEachIndexed
-            val glyph=ch.toString();val advance=paint.measureText(glyph)
-            canvas.save();canvas.translate(position[0],position[1]+(paint.fontMetrics.bottom-paint.fontMetrics.top)/4)
-            canvas.rotate(Math.toDegrees(atan2(tangent[1],tangent[0]).toDouble()).toFloat()-if(left)180f else 0f)
-            canvas.drawText(glyph,0f,0f,paint);canvas.restore()
-            if(left&&index==chars.length/2-1)mark=distance
-            if(!left&&index==0)mark=distance+advance/2
-            distance+=advance
+        fill(homeFill)
+        canvas.drawPath(homeShape, paint)
+        stroke(if (home.isFocused) palette.ink else homeStroke, if (home.isFocused) 1.7f else 1f)
+        canvas.drawPath(homeShape, paint)
+        canvas.restore()
+
+        // 扇面随键盘宽高伸缩；图文保持等比，矮横屏下也能辨认。
+        val scale = minOf(sx, sy)
+        for (sector in sectors) {
+            canvas.save()
+            canvas.translate(sector.anchor.x * sx, sector.anchor.y * sy)
+            canvas.scale(scale, scale)
+            fill(palette.ink)
+            paint.textSize = 15f
+            canvas.drawText(sector.label, 11f, 5f, paint)
+            canvas.translate(-28f, -9f)
+            canvas.scale(.82f, .82f)
+            stroke(if (sector == target) palette.ink else palette.muted, 1.65f)
+            canvas.drawPath(sector.glyph, paint)
+            canvas.restore()
         }
-        return mark
+        canvas.save()
+        canvas.translate(width * .5f, height * .76f)
+        canvas.scale(scale, scale)
+        fill(palette.muted)
+        paint.alpha = 163
+        canvas.drawRoundRect(-9.5f, 12f, 9.5f, 15f, 1.5f, 1.5f, paint)
+        fill(palette.muted)
+        paint.textSize = 12f
+        canvas.drawText(if (target == null) "松手结束" else "移回继续说", 0f, 32f, paint)
+        canvas.restore()
     }
-    override fun onDetachedFromWindow() { animator?.cancel();wave.active(false);super.onDetachedFromWindow() }
+
+    private fun fill(color: Int) { paint.style = Paint.Style.FILL; paint.color = color }
+    private fun stroke(color: Int, width: Float) {
+        paint.style = Paint.Style.STROKE
+        paint.color = color
+        paint.strokeWidth = width
+    }
+
+    override fun onDetachedFromWindow() {
+        animator?.cancel()
+        wave.active(false)
+        super.onDetachedFromWindow()
+    }
+}
+
+private fun mix(front: Int, back: Int, fraction: Float): Int {
+    fun channel(a: Int, b: Int) = (b + (a - b) * fraction).roundToInt()
+    return Color.rgb(channel(Color.red(front), Color.red(back)),
+        channel(Color.green(front), Color.green(back)), channel(Color.blue(front), Color.blue(back)))
 }

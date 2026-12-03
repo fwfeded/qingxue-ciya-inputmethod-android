@@ -11,6 +11,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 class TextOfflineTest {
@@ -40,6 +41,48 @@ class TextOfflineTest {
             assertTrue(VoiceModelTransfer.verify(TextModels.model(context), TextModels.spec))
             File(TextModels.directory(context), "verified").writeText(TextModels.spec.sha256)
         }
+    }
+    @Test fun sameBuildAlternatesOneShotAndPublicPrefixForTheSameInputs() {
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("comparePrefix") == "true")
+        val inputs = listOf("嗯我我明天下午三点到东门你不用来接我等我到了再给你打电话",
+            "这笔钱不是八千是一万八千元不要今天转账等合同签完再转", "明天下午三点在东门开会不要迟到")
+        val device = UiDevice.getInstance(inst)
+        val cases = JSONArray()
+        val answers = mutableMapOf<String, String>()
+        fun awaitExit() {
+            val deadline = SystemClock.elapsedRealtime() + 8000
+            fun pid() = device.executeShellCommand("pidof dev.qingstudy.ime:text").trim()
+            while (pid().isNotEmpty() && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(100)
+            assertEquals("每组从独立文字进程开始", "", pid())
+        }
+        // AB、BA 两组交换先后顺序。首句建立同样的上文，比较后两句实际送入服务的请求。
+        val modes = listOf(false, true, true, false)
+        for ((block, allowPrefix) in modes.withIndex()) {
+            awaitExit()
+            val replies = LinkedBlockingQueue<JSONObject>()
+            lateinit var client: TextClient
+            inst.runOnMainSync { client = TextClient(context, keepWarm = allowPrefix) { replies.add(it) } }
+            try {
+                for ((index, source) in inputs.withIndex()) {
+                    val started = SystemClock.elapsedRealtime()
+                    inst.runOnMainSync { client.run(source) }
+                    val answer = requireNotNull(replies.poll(130, TimeUnit.SECONDS)) { "未收到真实文字服务结果" }
+                    val roundTrip = SystemClock.elapsedRealtime() - started
+                    assertFalse(answer.toString(), answer.has("error"))
+                    assertTrue(answer.toString(), answer.getBoolean("accepted"))
+                    assertFalse(answer.getBoolean("modelReused"))
+                    assertEquals(allowPrefix && index > 0, answer.getBoolean("prefixReused"))
+                    val output = answer.getString("text")
+                    assertEquals(answers.getOrPut(source) { output }, output)
+                    cases.put(answer.put("block", block + 1).put("allowPrefix", allowPrefix).put("position", index + 1)
+                        .put("source", source).put("clientRoundTripMs", roundTrip))
+                    if (!allowPrefix) awaitExit()
+                    SystemClock.sleep(500)
+                }
+            } finally { inst.runOnMainSync { client.close() } }
+        }
+        awaitExit()
+        File(context.getExternalFilesDir(null), "same-build-prefix.json").writeText(JSONObject().put("cases", cases).toString(2))
     }
     @Test fun realModelRunsOfflineAndCancelReleasesProcess() {
         val device = UiDevice.getInstance(inst)

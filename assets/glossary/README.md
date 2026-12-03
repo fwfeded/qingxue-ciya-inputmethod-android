@@ -16,6 +16,14 @@
   `cargo run --release -p qingjian-gloss-gen -- generate --words assets/lexicon/dict.tsv --min-count 1 --max-chars 8`
 - `glossary-en.tsv` / `glossary-ja.tsv` / `glossary-vi.tsv`：输入法加载的表，由 `... export --out-dir assets/glossary` 导出。
 
+中译英另收录本项目按 GPL-3.0-or-later 原创的常用短语，来源为 `chinese-phrases-en.tsv`。这些短语已可由输入引擎组出，仅按完整中文候选补释义。每个制表符之后是一个可独立上屏的义项，例如“种草”的聊天义和种植义。基础表已有同一词头时，保留原条目。
+
+已有词头需要补充第二义项时，将它单独列在 `chinese-extra-senses-en.tsv`。“下头”的第一义项是 `below`，第二义项是 `a turn-off`。“上头”的第一义项是 `intoxicating`，第二义项是 `addictive`。引擎最多显示两项，遇到基础表已有两项而仍需追加时，生成器会报出词头供审校。重新导出基础表后，以下命令同步两份补充表。重复运行会得到相同结果。
+
+```bash
+python tools/corpus/chinese_phrase_glosses.py assets/glossary/glossary-en.tsv
+```
+
 只补越南语时用 `--languages vi`，输出 JSONL 里只有 `vi` 字段，避免重新生成英语 / 日语：
 
 ```bash
@@ -87,15 +95,29 @@ cargo run --release -p qingjian-gloss-gen -- export --input data/generated/gloss
 
 ## 英→中（`glossary-zh.tsv`）
 
-英文候选（中英混输、英文模式）右侧显示的中文释义。词按 wordfreq 词频 ≥ 2500 加技术词表全部，
-约 4.5 万词：
+英文候选（中英混输、英文模式）右侧显示的中文释义。基础表取 wordfreq 词频 ≥ 2500 的词和技术词表，
+离线补充步骤读取项目自己的 [术语表](english-terms.tsv)、中译英释义和 [ESDB 词形数据](../lexicon/05_english/README.md)。从仓库根目录构建：
 
 ```
-cargo run --release -p qingjian-gloss-gen -- english --include assets/lexicon/05_english/05_tech/*.tsv
-cargo run --release -p qingjian-gloss-gen -- export-english
+cargo run --release -p qingjian-gloss-gen -- english --out data/generated/gloss-en-llm.jsonl --include assets/lexicon/05_english/05_tech/*.tsv
+cargo run --release -p qingjian-gloss-gen -- export-english --input data/generated/gloss-en-llm.jsonl --out-dir data/generated/english-base
+python tools/corpus/english_glosses.py --base data/generated/english-base/glossary-zh.tsv
 ```
 
-`data/generated/gloss-en-llm.jsonl` 是它的原始输出。表的键是小写，Engine 查表时把候选转小写。
+`data/generated/gloss-en-llm.jsonl` 是基础表的原始输出。构建器只给英文候选库已有、基础表缺释义的词加行，保留原有词性和义项顺序。输出写回 `assets/glossary/glossary-zh.tsv`，Android 沿用同一份表。键为小写，Engine 查表时把候选转小写。
+
+术语表的第一义项可直接作为候选下滑时上屏的中文，例如 `peristalsis → 蠕动`、`peristaltic → 蠕动的`、`checksum → 校验和`。补充译词由项目编写，词形来自随库保留版权声明的 [English Speller Database](../lexicon/05_english/sources/ESDB_Copyright.txt)。项目同时考察了按概念关联英汉词的 [Chinese Open Wordnet](https://bond-lab.github.io/cow/)，本表仅使用项目内的译词。
+
+自动补充限于 ESDB 明示的名词复数和动词第三人称单数。词形、原形都须有唯一匹配的词性，无同形专名。原形须有单一中文义项，且项目中译英表能从这个中文词头唯一查回同词性的英文原形，或原形已列入审校术语表。缺原形时也能用同样的双向证据从现有词形恢复，例如 `cilia → cilium → 纤毛`。比较级、过去式、分词、多个原形和单独成词的复数（如 `glasses`）都不走这个规则。
+
+本次基础表共 44,924 词，新增术语表 112 词、双向印证原形 22 词、屈折词形 449 词，合计 45,507 词。可在原始基础表上遮盖已知词形，核对该规则对未见样本的表现：
+
+```bash
+python tools/corpus/english_glosses.py --base data/generated/english-base/glossary-zh.tsv --holdout 150
+python -m unittest discover -s tools/corpus -p test_english_glosses.py
+```
+
+留出样本按词头的 SHA-256 排序抽取。150 个样本中，142 个预测的词性和译词与原表至少一个义项逐字相同。差异既有“狂怒 / 愤怒”等近义表述，也有 `projections` 的“投影 / 预测”等义项差异。命令逐条列出差异，正式构建始终保留这些词的原有释义。
 
 ## 中间产物
 

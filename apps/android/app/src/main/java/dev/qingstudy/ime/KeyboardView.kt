@@ -93,17 +93,15 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
             voicePanel = VoicePanelView(context) { key, argument -> action("voice-$key", argument) }
             voicePanel?.zoneFeedback = { view -> feedback.press(view, sound = false) }
             voicePanel?.let { feedback.bind(it) }
-            voicePanel?.onHoldZoneChanged { centre -> voiceBackground(centre) }
             addView(voicePanel, LayoutParams(-1, dp(32 + appearance.candidateHeight(context) + keyAreaHeight)))
         }
         holdingVoice = held
-        if(held)voiceBackground(true)
         voicePanel?.mode(held, label, source)
         keys.visibility = GONE; toolbarSlot.visibility = GONE; candidateStrip.visibility = GONE; idleBar?.visibility = GONE
     }
     fun updateVoice(text: String, message: String, running: Boolean, processing: Boolean) { voicePanel?.update(text, message, running, processing) }
     fun voiceRecovery() { voicePanel?.recovery() }
-    fun voiceLevel(level: Float) { voicePanel?.level(level) }
+    fun voiceLevel(level: Float, pitch: Float = Float.NaN) { voicePanel?.level(level, pitch) }
     fun voiceCandidates(items: List<Pair<String, String>>) { voicePanel?.candidates(items) }
     fun hideVoice(preservePendingHold: Boolean = false) {
         feedback.recording = false
@@ -112,9 +110,6 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         setBackgroundColor(palette.background)
         voicePanel?.let { removeView(it) }; voicePanel = null
         keys.visibility = VISIBLE; updateTop()
-    }
-    private fun voiceBackground(centre: Boolean) {
-        setBackgroundColor(if (centre) palette.background else palette.function)
     }
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_CANCEL) letterPressOrder.clear()
@@ -141,7 +136,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private var blockedUndo: String? = null
     private var englishButton: Button? = null
     private val expand = iconButton(R.drawable.ic_keyboard_expand, "展开候选", "展开候选", ::toggleExpanded)
-    private val book: ImageButton = iconButton(R.drawable.ic_keyboard_book, "工具 details", "英文释义") { openBook() }
+    private val book: ImageButton = iconButton(R.drawable.ic_keyboard_book, "工具 details", "候选释义") { openBook() }
     private val candidateStrip = LinearLayout(context)
     private val status = TextView(context)
     private val modeLabel = Button(context)
@@ -479,7 +474,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         if (!panelMode) frame.candidates.drop(page * 9).take(9).forEachIndexed { offset, candidate ->
             val index = page * 9 + offset
             candidates.addView(CandidateView(context, frame.displays.getOrElse(index) { candidate.first }, candidate.second, compact,
-                frame.fresh.getOrElse(index) { false }, appearance, index == page * 9).apply {
+                frame.fresh.getOrElse(index) { false }, appearance, index == page * 9, frame.missingGloss(index)).apply {
                 tag = index
                 isEnabled = !pending
                 fun active() = !pending && current === frame && isShown && isAttachedToWindow
@@ -564,7 +559,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
             items.forEachIndexed { column, candidate ->
                 val index = line * 3 + column
                 row.addView(CandidateView(context, frame.displays.getOrElse(index) { candidate.first }, candidate.second,
-                    compact, frame.fresh.getOrElse(index) { false }, appearance, index == page * 9).apply {
+                    compact, frame.fresh.getOrElse(index) { false }, appearance, index == page * 9, frame.missingGloss(index)).apply {
                     tag = index; isEnabled = !pending
                     setOnClickListener { if (!pending) action("select", index.toString()) }
                     setOnLongClickListener { if (!pending) action("details", index.toString()); true }
@@ -651,7 +646,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
             add("表情" to "emoji")
             if (!direct && voiceSettings.optBoolean("entry", true)) add("语音输入" to "voice")
             add("上一页候选" to "previous"); add("下一页候选" to "next")
-            add("英文释义" to "details"); add("语音设置" to "voice-settings")
+            add("候选释义" to "details"); add("语音设置" to "voice-settings")
             add("大小与字体" to "appearance"); add("输入方案" to "input-settings")
             add("个人学习" to "learning-settings"); add("切换输入法" to "switch")
             add("表情与符号" to "panel"); add("拼音分隔 $separator" to separator)
@@ -668,7 +663,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     }
     private fun buildDetails(index: Int?) {
         if (index == null) {
-            val guide = overlay("英文释义")
+            val guide = overlay("候选释义")
             guide.addView(TextView(context).apply {
                 text = "候选下方显示释义。轻点候选输入原词，有译词时可下滑输入译词，也可以长按查看完整释义。"
                 textSize = 15f; setTextColor(palette.muted); setPadding(0, dp(8), 0, dp(8))
@@ -681,7 +676,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         val content = overlay("完整释义")
         content.addView(TextView(context).apply { text = candidate.first; textSize = 22f; setTextColor(palette.ink); setPadding(0, dp(6), 0, dp(6)) })
         val senses = frame.senses.getOrElse(index) { emptyList() }
-        content.addView(TextView(context).apply { text = senses.joinToString("; ").ifEmpty { candidate.second.ifEmpty { "暂无英文释义" } }; textSize = 15f; setTextColor(palette.muted) })
+        content.addView(TextView(context).apply { text = senses.joinToString("; ").ifEmpty { candidate.second.ifEmpty { frame.missingGloss(index) } }; textSize = 15f; setTextColor(palette.muted) })
         fun command(label: String, key: String, value: String) {
             content.addView(toolButton(label, key) {
                 if (!pending && current === frame) action(key, value)
@@ -689,7 +684,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         }
         command(when {
             frame.custom.getOrElse(index) { false } -> "输入短语"
-            frame.english -> "输入英文"
+            frame.isEnglishCandidate(index) -> "输入英文"
             else -> "输入中文"
         }, "select", index.toString())
         val management = LinearLayout(context)

@@ -30,6 +30,33 @@ fn english_completion_correction_and_chinese_gloss() {
             .any(|c| c["text"].as_str().unwrap().starts_with("compa"))
     );
 }
+
+#[test]
+fn gloss_direction_follows_the_candidate_in_mixed_input() {
+    let mut s = session();
+    let mixed = s.step("input", "hello").unwrap();
+    assert_eq!(mixed["english"], false);
+    let en = index(&mixed, "hello");
+    assert!(
+        mixed["englishCandidates"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!(en))
+    );
+    s.step("reset", "").unwrap();
+    let zh = s.step("input", "nihao").unwrap();
+    let nihao = index(&zh, "你好");
+    assert!(
+        !zh["englishCandidates"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!(nihao))
+    );
+    let off = s
+        .step("configure", r#"{"learningLanguage":"off"}"#)
+        .unwrap();
+    assert_eq!(off["englishGlossEnabled"], false);
+}
 #[test]
 fn shuangpin_traditional_fuzzy_and_translation() {
     let mut s = session();

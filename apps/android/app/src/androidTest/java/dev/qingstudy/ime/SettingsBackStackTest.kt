@@ -38,7 +38,7 @@ class SettingsBackStackTest {
     private fun expectSearch(value: String) {
         assertTrue("返回应恢复搜索结果，而非跳到未经访问的分类", device.wait(Until.hasObject(By.desc("搜索设置")), 5000))
         val actual = device.findObject(By.desc("搜索设置")).text
-        if (value.isEmpty()) assertTrue(actual.isEmpty() || actual == "搜索：字体、词库、模糊音…")
+        if (value.isEmpty()) assertTrue(actual.isEmpty() || actual == "搜索设置")
         else assertEquals(value, actual)
     }
     @After fun restoreOrientation() { device.setOrientationNatural(); device.unfreezeRotation() }
@@ -70,13 +70,14 @@ class SettingsBackStackTest {
     @Test fun internalCategoryRestoresScrollAndHeaderBack() {
         start(SettingsActivity::class.java)
         UiScrollable(UiSelector().scrollable(true)).scrollToEnd(5)
-        val before = device.wait(Until.findObject(By.text("关于青学")), 5000)!!.visibleBounds.centerY()
-        tap("关于青学")
-        assertTrue(device.wait(Until.hasObject(By.text("青学输入法")), 5000))
+        val before = device.stableSettingsRow("关于青学")
+        device.click(before.centerX(), before.centerY())
+        assertTrue("应已进入关于详情", device.wait(Until.hasObject(By.text("检查更新")), 5000))
         device.findObject(By.desc("返回上一级")).click()
-        assertTrue(device.wait(Until.hasObject(By.text("关于青学")), 5000))
+        assertTrue(device.wait(Until.gone(By.desc("返回上一级")), 5000))
         device.waitForIdle()
-        assertEquals("返回后分类列表保持原滚动位置", before, device.findObject(By.text("关于青学")).visibleBounds.centerY())
+        assertTrue(device.wait(Until.hasObject(By.text("关于青学")), 5000))
+        assertEquals("返回后分类列表保持原滚动位置", before, device.settingsRowBounds("关于青学"))
     }
     @Test fun nestedCategoryReturnsAlongVisitedPages() {
         start(SettingsActivity::class.java)

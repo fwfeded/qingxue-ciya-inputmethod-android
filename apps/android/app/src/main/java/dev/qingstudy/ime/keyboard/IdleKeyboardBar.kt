@@ -42,7 +42,7 @@ class IdleKeyboardBar(context: Context, palette: KeyboardPalette, height: Int, a
             tools.addView(LinearLayout(context).apply {
                 orientation = VERTICAL; gravity = Gravity.CENTER
                 contentDescription = if (key == "hide") "收起键盘" else "工具 $key"
-                tooltipText = if (key == "details") "英文释义" else label
+                tooltipText = if (key == "details") "候选释义" else label
                 isFocusable = true; background = palette.surface(palette.background)
                 if (key == "voice") { voiceButton = this; tag = "voice-entry" }
                 addView(ImageView(context).apply {

@@ -1,8 +1,11 @@
 //! V6 状态和手势契约：正常英文不被恢复提示干扰，三向动作与原位结束分离。
 package dev.qingstudy.ime
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.*
 import org.junit.Test
@@ -31,16 +34,70 @@ class ModeVoiceV6ViewTest {
         assertTrue(nodes(keyboard).any { it.contentDescription == "输入模式 中 · 全拼" })
     }
 
-    @Test fun centreRequiresUpwardIntentAndRightNeverUsesHostSend() = inst.runOnMainSync {
-        val panel = VoicePanelView(inst.targetContext) { _, _ -> }
+    @Test fun fanFacesAndGapsMatchPreviewInPortraitAndLandscape() = inst.runOnMainSync {
+        val commands = mutableListOf<String>()
+        val panel = VoicePanelView(inst.targetContext) { command, _ -> commands.add(command) }
         panel.mode(true, "发送")
-        panel.measure(View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(420, View.MeasureSpec.EXACTLY))
-        panel.layout(0, 0, 540, 420)
-        assertEquals("cancel", panel.hover(40f, 80f))
-        assertEquals("organize", panel.hover(270f, 200f))
-        assertEquals("finish", panel.hover(270f, 405f))
-        assertEquals("newline", panel.hover(500f, 80f))
-        assertEquals("finish", panel.hover(270f, 405f))
+        for ((width, height) in listOf(540 to 420, 320 to 194, 800 to 160)) {
+            panel.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+            panel.layout(0, 0, width, height)
+            fun hit(x: Int, y: Int) = panel.hover(x * width / 360f, y * height / 235f)
+            // 从左到右横穿三片扇面和两道缝，再穿过中片的内外弧。
+            assertEquals("cancel", hit(84, 137))
+            assertEquals("cancel", hit(126, 122))
+            assertEquals("finish", hit(130, 121))
+            assertEquals("organize", hit(134, 120))
+            assertEquals("organize", hit(180, 116))
+            assertEquals("organize", hit(226, 120))
+            assertEquals("finish", hit(230, 121))
+            assertEquals("newline", hit(234, 122))
+            assertEquals("newline", hit(276, 137))
+            assertEquals("finish", hit(180, 84))
+            assertEquals("organize", hit(180, 88))
+            assertEquals("organize", hit(180, 143))
+            assertEquals("finish", hit(180, 147))
+            assertEquals("finish", hit(15, 30))
+            assertEquals("finish", hit(345, 30))
+            assertEquals("finish", hit(180, 224))
+            assertEquals("finish", hit(-1, 130))
+        }
+        assertTrue("移动手指不能执行动作", commands.isEmpty())
+        val labels = listOf("撤回本次语音", "整理本次语音，先核对原文", "插入换行", "松手结束")
+        labels.forEach { label ->
+            val button = nodes(panel).single { it.contentDescription == label }
+            assertTrue(button.isFocusable && button.isClickable)
+            button.performClick()
+        }
+        assertEquals(listOf("cancel", "organize", "newline", "finish"), commands)
+    }
+
+    @Test fun onlySelectedFaceGainsFillAndItsReleaseHint() = inst.runOnMainSync {
+        val panel = VoicePanelView(inst.targetContext) { _, _ -> }
+        panel.mode(true, "搜索")
+        panel.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(235, View.MeasureSpec.EXACTLY))
+        panel.layout(0, 0, 360, 235)
+        val bitmap = Bitmap.createBitmap(360, 235, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        fun colors(): List<Int> {
+            panel.draw(canvas)
+            // 在扇面内部、图标文字上方取样。
+            return listOf(bitmap.getPixel(84, 120), bitmap.getPixel(180, 99), bitmap.getPixel(276, 120))
+        }
+        val idle = colors()
+        val points = listOf(84f to 137f, 180f to 116f, 276f to 137f)
+        val hints = listOf("松手撤回本次语音", "松手整理，先核对原文", "松手插入换行")
+        fun hasText(hint: String) = nodes(panel).any { it is TextView && it.text.toString() == hint }
+        points.forEachIndexed { selected, (x, y) ->
+            panel.hover(x, y)
+            assertTrue(hasText(hints[selected]))
+            val current = colors()
+            assertEquals(listOf(selected), current.indices.filter { current[it] != idle[it] })
+        }
+        panel.hover(180f, 224f)
+        assertTrue(hasText("滑向操作，松手确认"))
+        assertEquals(idle, colors())
     }
     @Test fun realEditorModePreferenceAndRecoveryKeepPinyin() {
         val context = inst.targetContext

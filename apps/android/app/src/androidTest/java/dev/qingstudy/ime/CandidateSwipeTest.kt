@@ -14,6 +14,7 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.File
 import java.util.regex.Pattern
 
 class CandidateSwipeTest {
@@ -50,6 +51,87 @@ class CandidateSwipeTest {
     private fun candidate(word: String) = requireNotNull(device.wait(Until.findObject(
         By.desc(Pattern.compile("候选 ${Pattern.quote(word)}，.*")).enabled(true)), 10000)) { "缺少候选 $word" }
     private fun expect(text: String) = assertTrue("编辑器应为 $text", device.wait(Until.hasObject(editor.text(text)), 5000))
+
+    private fun capture(name: String) {
+        if (InstrumentationRegistry.getArguments().getString("glossEvidence") == "true") {
+            assertTrue(device.takeScreenshot(File(context.getExternalFilesDir(null), "gloss-$name.png")))
+        }
+    }
+
+    private fun panelAndSwipe(word: String, sense: String, originalButton: String, image: String) {
+        val item = candidate(word)
+        capture("$image-strip")
+        assertTrue(item.contentDescription.toString(), item.contentDescription.toString().substringAfter('，').split(" · ").first() == sense)
+        item.longClick()
+        assertTrue(device.wait(Until.hasObject(By.text("完整释义")), 5000))
+        assertTrue(device.hasObject(By.text(word)))
+        assertTrue(device.hasObject(By.text(Pattern.compile(Pattern.quote(sense) + "(; .*)?"))))
+        assertTrue(device.hasObject(By.desc(originalButton)))
+        capture("$image-panel")
+        device.findObject(By.desc("工具 close")).click()
+        drag(word, expectedHint = "松手输入「$sense」") { capture("$image-drag") }
+        expect(sense)
+        capture("$image-commit")
+    }
+
+    private fun openEnglishPrefix() {
+        open()
+        requireNotNull(device.wait(Until.findObject(By.desc("工具 english").enabled(true)), 5000)).click()
+        type("peristal")
+        candidate("peristalsis")
+        candidate("peristaltic")
+        device.findObject(By.desc("展开候选")).click()
+        assertTrue(device.wait(Until.hasObject(By.desc("收起候选")), 5000))
+        // 展开区一行三列；第三项即使在横向候选栏外，也会在这里暴露。
+        val words = device.findObjects(By.descStartsWith("候选 ")).map {
+            it.contentDescription.toString().substringBefore('，').removePrefix("候选 ")
+        }.toSet()
+        assertEquals(setOf("peristalsis", "peristaltic"), words)
+        device.findObject(By.desc("收起候选")).click()
+    }
+
+    @Test fun irrigationShowsAndCommitsTheChineseCandidatesFirstSense() {
+        open()
+        type("shuiliguangai")
+        panelAndSwipe("水利灌溉", "irrigation", "输入中文", "irrigation")
+    }
+
+    @Test fun colloquialPhraseCommitsItsEnglishGloss() {
+        open()
+        type("kaimai")
+        panelAndSwipe("开麦", "turn on the mic", "输入中文", "kaimai")
+    }
+
+    @Test fun directionalWordKeepsLiteralGlossAndAllowsColloquialSense() {
+        open()
+        type("xiatou")
+        val word = candidate("下头")
+        assertEquals("below", word.contentDescription.toString().substringAfter('，').substringBefore(" · "))
+        val bottom = requireNotNull(device.findObject(By.desc("按键 空格"))).visibleBounds.bottom
+        word.longClick()
+        val close = requireNotNull(device.wait(Until.findObject(By.desc("工具 close")), 5000)).visibleBounds
+        val slang = By.desc("输入译词：a turn-off")
+        if (!device.hasObject(slang)) device.swipe(close.centerX(), bottom - dp(8), close.centerX(), close.bottom + dp(4), 24)
+        requireNotNull(device.wait(Until.findObject(slang), 5000)).click()
+        expect("a turn-off")
+        capture("xiatou-alternate-commit")
+    }
+
+    @Test fun peristalsisPrefixShowsAndCommitsTheNounSense() {
+        openEnglishPrefix()
+        panelAndSwipe("peristalsis", "蠕动", "输入英文", "peristalsis")
+    }
+
+    @Test fun peristalticPrefixShowsAndCommitsTheAdjectiveSense() {
+        openEnglishPrefix()
+        panelAndSwipe("peristaltic", "蠕动的", "输入英文", "peristaltic")
+    }
+
+    @Test fun englishCandidateInMixedInputUsesItsOwnLanguage() {
+        open()
+        type("peristalsis")
+        panelAndSwipe("peristalsis", "蠕动", "输入英文", "mixed")
+    }
 
     private fun drag(word: String, back: Boolean = false, holdFirst: Boolean = false, expectedHint: String,
                      whileArmed: () -> Unit = {}) {

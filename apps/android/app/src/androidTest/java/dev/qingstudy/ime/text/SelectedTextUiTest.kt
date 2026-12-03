@@ -4,6 +4,8 @@ package dev.qingstudy.ime
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.*
 import android.os.SystemClock
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.*
 import org.junit.Assert.*
 import java.io.File
@@ -61,6 +63,86 @@ class SelectedTextUiTest {
         device.setOrientationNatural(); device.unfreezeRotation()
     }
     @Test fun selectionEntryExists() { select() }
+    @Test fun consecutiveSelectionsInSameEditorCanBeReviewedAdoptedAndUndone() {
+        val sources = listOf(source, "这笔钱不是八千是一万八千元不要今天转账等合同签完再转", "明天下午三点在东门开会不要迟到")
+        val draft = prefix + sources.joinToString("\n") + suffix
+        device.waitForKeyboardGeometry()
+        val rows = JSONArray()
+        fun textPid() = shell("pidof dev.qingstudy.ime:text").trim()
+        assertEquals("冷启动前文字进程应已退出", "", textPid())
+        var lastReview = 0L
+        for ((index, selected) in sources.withIndex()) {
+            val start = draft.indexOf(selected)
+            val end = start + selected.length
+            edit(if (index == 0) draft else null, start, end)
+            val entry = waitDesc("整理选中内容")
+            val clicked = SystemClock.elapsedRealtime()
+            entry.click()
+            val action = requireNotNull(device.wait(Until.findObject(By.text("采用结果")), 125000)) { "未返回整理结果" }
+            val reviewed = SystemClock.elapsedRealtime()
+            assertTrue(waitDesc("选区整理状态").text, action.isEnabled)
+            val result = waitDesc("选区整理结果").text
+            assertTrue(result.isNotBlank())
+            assertEquals(draft, text())
+            val afterReviewPid = textPid()
+            action.click()
+            val undo = waitDesc("撤回本次整理")
+            assertEquals(draft.replaceRange(start, end, result), text())
+            undo.click()
+            assertTrue(device.wait(Until.hasObject(By.desc("外部文本框一").text(draft)), 5000))
+            // 输入框先改文字，输入法随后异步确认选区和光标；等上一笔确认完再选择下一句。
+            assertTrue(device.wait(Until.gone(By.desc("撤回本次整理")), 5000))
+            rows.put(JSONObject().put("source", selected).put("result", result).put("accepted", true)
+                .put("adoptAndUndo", true).put("clickedElapsedMs", clicked).put("clickToReviewMs", reviewed - clicked)
+                .put("afterReviewPid", afterReviewPid))
+            lastReview = reviewed
+        }
+        val afterUndoPid = textPid()
+        while (textPid().isNotEmpty() && SystemClock.elapsedRealtime() - lastReview < 22000) SystemClock.sleep(200)
+        val evidence = JSONObject().put("cases", rows).put("afterLastUndoPid", afterUndoPid)
+            .put("releaseObservedAfterLastReviewMs", SystemClock.elapsedRealtime() - lastReview)
+            .put("finalPid", textPid())
+        File(context.getExternalFilesDir(null), "selected-consecutive.json").writeText(evidence.toString(2))
+        assertEquals("空闲后应回收文字进程", "", textPid())
+        if (InstrumentationRegistry.getArguments().getString("expectWarm") == "true") {
+            val workers = (0 until rows.length()).map { rows.getJSONObject(it).getString("afterReviewPid") }
+            assertTrue("同一编辑器三次整理应复用一个文字进程：$workers", workers.first().isNotEmpty() && workers.distinct().size == 1)
+            assertEquals(workers.last(), afterUndoPid)
+        }
+    }
+    @Test fun typingAndDeletingInSameEditorReuseTheWorkerOnNextSelection() {
+        device.waitForKeyboardGeometry()
+        runReview()
+        fun textPid() = shell("pidof dev.qingstudy.ime:text").trim()
+        val firstPid = textPid()
+        assertTrue("须保留当前整理进程", firstPid.isNotEmpty())
+        device.findObject(By.text("采用结果")).click()
+        waitDesc("撤回本次整理").click()
+        assertTrue(device.wait(Until.gone(By.desc("撤回本次整理")), 5000))
+        assertEquals(full, text())
+        val at = full.indexOf("你不用")
+        edit(first = at)
+        waitDesc("按键 ，").click()
+        val punctuated = java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(full.substring(0, at)) +
+            "[，,]" + java.util.regex.Pattern.quote(full.substring(at)))
+        val editor = By.desc("外部文本框一").text(punctuated)
+        assertTrue("普通标点须进入原输入框", device.wait(Until.hasObject(editor), 5000))
+        waitDesc("按键 ⌫").click()
+        assertTrue(device.wait(Until.hasObject(By.desc("外部文本框一").text(full)), 5000))
+        waitDesc("按键 ，").click()
+        val modified = requireNotNull(device.wait(Until.findObject(editor), 5000)).text
+        edit(first = prefix.length, last = prefix.length + source.length + 1)
+        waitDesc("整理选中内容").click()
+        assertTrue(device.wait(Until.hasObject(By.text("采用结果").enabled(true)), 125000))
+        assertEquals("普通编辑后应沿用同一文字进程", firstPid, textPid())
+        assertEquals(modified.substring(prefix.length, prefix.length + source.length + 1), waitDesc("选区整理原文").text)
+        assertEquals(modified, text())
+        device.findObject(By.text("保留原文")).click()
+        val deadline = SystemClock.elapsedRealtime() + 5000
+        while (textPid().isNotEmpty() && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(100)
+        assertEquals("显式取消后应立即释放", "", textPid())
+        assertEquals(modified, text())
+    }
     @Test fun actualModelAdoptsOnlySelectionAndUndoRestoresOriginal() {
         runReview()
         val output = waitDesc("选区整理结果").text

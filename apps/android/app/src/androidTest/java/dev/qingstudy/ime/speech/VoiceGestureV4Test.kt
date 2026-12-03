@@ -67,19 +67,19 @@ open class VoiceGestureV4Test {
     private fun event(kind:Int) { MotionEvent.obtain(down,SystemClock.uptimeMillis(),kind,x,y,0).also { it.source=InputDevice.SOURCE_TOUCHSCREEN;inst.uiAutomation.injectInputEvent(it,true);it.recycle() } }
     private fun hold() {
         val bounds=key("按键 空格").visibleBounds;sx=bounds.centerX().toFloat();sy=bounds.centerY().toFloat();x=sx;y=sy
-        down=SystemClock.uptimeMillis();event(MotionEvent.ACTION_DOWN);assertNotNull(key("语音 cancel"))
+        down=SystemClock.uptimeMillis();event(MotionEvent.ACTION_DOWN);assertNotNull(key("撤回本次语音"))
     }
     private fun move(tx:Float,ty:Float) {
         val ox=x;val oy=y
         for(i in 1..10){x=ox+(tx-ox)*i/10;y=oy+(ty-oy)*i/10;event(MotionEvent.ACTION_MOVE);SystemClock.sleep(16)}
     }
-    private fun side(name:String){val b=key("语音 $name").visibleBounds;move(b.centerX().toFloat(),b.centerY().toFloat())}
+    private fun side(name:String){val b=key(name).visibleBounds;move(b.centerX().toFloat(),b.centerY().toFloat())}
     private fun screenshot(name:String){device.takeScreenshot(File(context.getExternalFilesDir(null),"voice-v4-$name.png"))}
     @Test fun leftRightReturnThenReleaseKeepsTextAndGloss() {
         hold();assertTrue(device.wait(Until.hasObject(host.textContains("你好")),15000))
-        screenshot("entered");side("cancel");SystemClock.sleep(220);screenshot("left")
+        screenshot("entered");side("撤回本次语音");SystemClock.sleep(220);screenshot("left")
         move(sx,sy);SystemClock.sleep(220);screenshot("return")
-        side("newline");SystemClock.sleep(220);screenshot("right")
+        side("插入换行");SystemClock.sleep(220);screenshot("right")
         move(sx,sy);event(MotionEvent.ACTION_UP)
         assertNotNull(key("按键 空格"));SystemClock.sleep(700)
         val text=device.findObject(host).text
@@ -143,24 +143,31 @@ open class VoiceGestureV4Test {
         val bounds=key("按键 空格").visibleBounds
         x=bounds.centerX().toFloat();y=bounds.centerY().toFloat();down=SystemClock.uptimeMillis()
         event(MotionEvent.ACTION_DOWN)
-        try { assertNotNull("尾音完成不能吞掉下一次仍按住的手势",device.wait(Until.findObject(By.desc("语音 cancel")),6000)) }
+        try { assertNotNull("尾音完成不能吞掉下一次仍按住的手势",device.wait(Until.findObject(By.desc("撤回本次语音")),6000)) }
         finally { event(MotionEvent.ACTION_CANCEL) }
         assertNotNull(key("按键 空格"))
     }
     @Test fun centreUpReleaseReviewsOnlyVoiceAndCancelPreservesPrefix() {
         inst.runOnMainSync { editor.setText("已有文字："); editor.setSelection(editor.length()) }
         hold(); assertTrue(device.wait(Until.hasObject(host.textContains("你好")), 20000))
-        side("organize"); screenshot("centre-organize"); event(MotionEvent.ACTION_UP)
+        side("整理本次语音，先核对原文"); screenshot("centre-organize"); event(MotionEvent.ACTION_UP)
         val original = key("选区整理原文").text
         assertFalse(original.contains("已有文字")); assertTrue(original.contains("你好"))
         assertEquals("已有文字：$original", device.findObject(host).text)
+        if (!TextModels.ready(context)) {
+            assertTrue(device.wait(Until.hasObject(By.desc("选区整理状态").textContains("请先下载离线文字包")), 5000))
+            assertFalse(device.hasObject(By.text("采用结果").enabled(true)))
+            screenshot("centre-missing-model")
+        } else {
+            screenshot("centre-review")
+        }
         device.pressBack()
         assertTrue(device.wait(Until.gone(By.desc("选区整理状态")), 5000))
         SystemClock.sleep(700); assertEquals("已有文字：$original", device.findObject(host).text)
     }
     @Test fun centreThenMoveBackNeverOrganizes() {
         hold(); assertTrue(device.wait(Until.hasObject(host.textContains("你好")), 20000))
-        side("organize"); move(sx, sy); event(MotionEvent.ACTION_UP)
+        side("整理本次语音，先核对原文"); move(sx, sy); event(MotionEvent.ACTION_UP)
         key("按键 空格"); SystemClock.sleep(1000)
         assertFalse(device.hasObject(By.desc("选区整理状态")))
         assertTrue(device.findObject(host).text.contains("你好"))
@@ -179,7 +186,7 @@ open class VoiceGestureV4Test {
         device.wait(Until.findObject(field),10000)!!.click(); key("按键 空格")
         device.waitForKeyboardGeometry()
         hold(); assertTrue(device.wait(Until.hasObject(field.textContains("你好")),20000))
-        side("newline"); event(MotionEvent.ACTION_UP)
+        side("插入换行"); event(MotionEvent.ACTION_UP)
         val hasNewline = device.wait(Until.hasObject(By.desc("原始换行数").text("1")),15000)
         if (!hasNewline) screenshot("send-host-newline-failed")
         assertTrue("换行后的可访问文字=${device.findObject(By.desc("手机测试输入框"))?.text?.map { it.code }}", hasNewline)

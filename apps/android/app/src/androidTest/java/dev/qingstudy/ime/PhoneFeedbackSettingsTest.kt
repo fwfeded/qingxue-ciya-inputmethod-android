@@ -41,8 +41,6 @@ class PhoneFeedbackSettingsTest {
     @Test fun downloadIsDirectlyVisibleAndRotationKeepsModelPage() {
         val ready = VoiceModels.isReady(context)
         launch()
-        assertNotNull("设置首页不搜索即可找到下载入口",
-            device.wait(Until.findObject(By.text("离线语音包")), 10000))
         tap("离线语音包")
         assertNotNull(device.wait(Until.findObject(By.desc("离线包状态")), 10000))
         assertTrue(device.hasObject(By.text(if (ready) "删除离线语音包" else "立即下载")))
@@ -53,9 +51,12 @@ class PhoneFeedbackSettingsTest {
                 .scrollIntoView(UiSelector().description("离线包状态")))
         assertNotNull(device.wait(Until.findObject(By.desc("离线包状态")), 10000))
         device.pressBack()
-        assertNotNull(device.wait(Until.findObject(By.text("识别来源")), 10000))
+        assertTrue(device.wait(Until.gone(By.desc("离线包状态")), 10000))
+        if (!device.hasObject(By.desc("搜索设置"))) UiScrollable(UiSelector().scrollable(true)).scrollToBeginning(10)
+        assertTrue("从设置首页直达模型页，返回应回到原入口", device.wait(Until.hasObject(By.desc("搜索设置")), 10000))
         device.setOrientationNatural()
-        assertNotNull(device.wait(Until.findObject(By.text("识别来源")), 10000))
+        if (!device.hasObject(By.desc("搜索设置"))) UiScrollable(UiSelector().scrollable(true)).scrollToBeginning(10)
+        assertNotNull(device.wait(Until.findObject(By.desc("搜索设置")), 10000))
         assertFalse(device.hasObject(By.desc("离线包状态")))
         assertEquals(ready, VoiceModels.isReady(context))
     }

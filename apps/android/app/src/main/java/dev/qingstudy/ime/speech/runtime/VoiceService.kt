@@ -177,8 +177,12 @@ class VoiceService : Service() {
                 if (read == 0) continue
                 val now = SystemClock.elapsedRealtime()
                 if (now >= nextLevelAt && !session.stopped.get()) {
-                    event(session, VoiceProtocol.LEVEL) { putFloat("level", VoiceLevel.fromPcm(chunk, read)) }
-                    nextLevelAt = now + 100
+                    event(session, VoiceProtocol.LEVEL) {
+                        val level = VoiceLevel.fromPcm(chunk, read)
+                        putFloat("level", level)
+                        putFloat("pitch", VoiceLevel.pitchFromPcm(chunk, read, level))
+                    }
+                    nextLevelAt = now + VoiceLevel.DISPLAY_INTERVAL_MS
                 }
                 if (total == 0 && session.bluetooth && !session.fixture) state(session, "listening", "正在使用蓝牙麦克风")
                 var offset = 0

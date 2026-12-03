@@ -81,6 +81,22 @@ class SystemSpeechClientTest {
         assertTrue(fixture.events.results.isEmpty())
     }
 
+    @Test fun rmsThrottlePreservesOnsetsAndStopsAcrossRepeatedSilence() = main {
+        val fixture = Fixture()
+        fixture.client.start("auto")
+        val callback = fixture.drivers.single().listener
+        callback.onReadyForSpeech(Bundle())
+        fixture.events.levels.clear()
+        repeat(10) { callback.onRmsChanged(-10f) }
+        callback.onRmsChanged(8f)
+        callback.onRmsChanged(6f)
+        callback.onRmsChanged(-10f)
+        repeat(10) { callback.onRmsChanged(-10f) }
+        callback.onRmsChanged(2f)
+        assertEquals(listOf(VoiceLevel.fromRmsDb(8f), 0f, VoiceLevel.fromRmsDb(2f)), fixture.events.levels)
+        fixture.client.close()
+    }
+
     @Test fun durationLimitStopsAndThenUsesBoundedResultWait() = main {
         val fixture = Fixture()
         fixture.client.start("auto")

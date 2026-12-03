@@ -20,7 +20,7 @@ internal class SelectedTextController(
     private var output = ""
     private var accepted = false
     private var writing = false
-    private var client: TextClient? = null
+    private val client = TextClient(ime, keepWarm = true, result = ::received)
     private var panel: SelectedTextPanel? = null
     private var start = -1
     private var end = -1
@@ -38,8 +38,14 @@ internal class SelectedTextController(
         refresh()
     }
     fun refresh() { keyboard()?.selectionActions(eligible() && start >= 0 && end >= 0 && start != end, applied != null) }
-    fun dismiss() {
-        generation++; client?.close(); client = null; original = null; applied = null
+    fun dismiss() { client.close(); clearReview() }
+    fun continueEditing() {
+        client.cancelRunning()
+        // 正常打字不读宿主文本、不更新空闲计时；同时让排队中的语音选区失效。
+        if (original == null && applied == null && panel == null) generation++ else clearReview()
+    }
+    private fun clearReview() {
+        generation++; original = null; applied = null
         output = ""; accepted = false; writing = false; main.removeCallbacks(watch)
         panel = null; keyboard()?.hideTextReview(); refresh()
     }
@@ -53,11 +59,12 @@ internal class SelectedTextController(
         if (writing) return
         val expected = original ?: applied?.optJSONObject("after") ?: return
         if (!EditorTextSnapshot.same(expected, snapshot())) {
-            dismiss(); message("原文或选区已变化，请重新选择后整理")
+            continueEditing()
+            message("原文或选区已变化，请重新选择后整理")
         }
     }
     fun beginVoice(offset: Int, source: String) {
-        dismiss()
+        continueEditing()
         val target = ime.currentInputConnection ?: return
         val token = generation
         // 结束 composing 与选区通知可能异步返回；逐次核实宿主全文和光标，拒收迟到语音。
@@ -87,7 +94,7 @@ internal class SelectedTextController(
     }
     fun begin(title: String = "整理选中内容") {
         if (!eligible()) { message("请先完成拼音选词，再选中文字整理"); return }
-        dismiss()
+        continueEditing()
         val before = snapshot() ?: run { message("当前输入框不支持可靠选区整理，原文已保留"); return }
         val source = runCatching { policy("source", before).getString("source") }.getOrElse { message(it.message ?: "请先选中文字"); return }
         prepare(); original = before
@@ -101,22 +108,21 @@ internal class SelectedTextController(
         } }.also { keyboard()?.showTextReview(it) }
         main.postDelayed(watch, 400)
         if (!TextModels.ready(ime)) {
+            client.close()
             panel?.show("", "请先下载离线文字包；返回聊天框后重新选择原文。", false, false, true); return
         }
+        client.run(source)
+    }
+    private fun received(answer: JSONObject) {
         val token = generation
-        client = TextClient(ime) { answer ->
-            if (generation == token) {
-                checkCurrent()
-                if (generation == token) {
-                    output = answer.optString("text"); accepted = answer.optBoolean("accepted") && !answer.has("error")
-                    panel?.show(output, when {
-                        answer.has("error") -> "未完成：${answer.optString("error")}"
-                        accepted -> "已完成 · 请核对后采用 · 不会自动发送"
-                        else -> "不能采用：${answer.optString("reason")}"
-                    }, accepted, false)
-                }
-            }
-        }.also { it.run(source) }
+        checkCurrent()
+        if (generation != token || original == null) return
+        output = answer.optString("text"); accepted = answer.optBoolean("accepted") && !answer.has("error")
+        panel?.show(output, when {
+            answer.has("error") -> "未完成：${answer.optString("error")}"
+            accepted -> "已完成 · 请核对后采用 · 不会自动发送"
+            else -> "不能采用：${answer.optString("reason")}"
+        }, accepted, false)
     }
     private fun adopt() {
         val before = original ?: return
@@ -153,7 +159,7 @@ internal class SelectedTextController(
             if (generation != token) return
             val actual = snapshot()
             if (EditorTextSnapshot.same(plan.getJSONObject("after"), actual)) {
-                client?.close(); client = null; original = null; output = ""; accepted = false
+                original = null; output = ""; accepted = false
                 applied = if (undo) null else plan
                 panel = null; keyboard()?.hideTextReview(); writing = false
                 start = actual!!.getInt("start"); end = actual.getInt("end")

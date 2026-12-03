@@ -224,7 +224,10 @@ class VoiceController(
     override fun onMetrics(loadMs: Long, reused: Boolean) {
         android.util.Log.i("QingVoiceUI", "loadMs=$loadMs reused=$reused")
     }
-    override fun onLevel(level: Float) { if (sessionActive) keyboard()?.voiceLevel(level) }
+    override fun onLevel(level: Float) = onLevel(level, Float.NaN)
+    override fun onLevel(level: Float, pitch: Float) {
+        if (sessionActive && held && running && state != "processing") keyboard()?.voiceLevel(level, pitch)
+    }
     private fun accept(raw: String, final: Boolean) {
         if (!sessionActive) return
         val formatted = runCatching { VoiceSettings.format(ime, raw, final) }.getOrElse { raw to false }
@@ -314,5 +317,6 @@ class VoiceController(
         override fun onResult(text: String, decodeMs: Long) { if (valid()) this@VoiceController.onResult(text, decodeMs) }
         override fun onMetrics(loadMs: Long, reused: Boolean) { if (valid()) this@VoiceController.onMetrics(loadMs, reused) }
         override fun onLevel(level: Float) { if (valid()) this@VoiceController.onLevel(level) }
+        override fun onLevel(level: Float, pitch: Float) { if (valid()) this@VoiceController.onLevel(level, pitch) }
     }
 }

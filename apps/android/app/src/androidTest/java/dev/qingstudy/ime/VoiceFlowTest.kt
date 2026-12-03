@@ -63,21 +63,21 @@ class VoiceFlowTest {
         fun event(kind: Int) { MotionEvent.obtain(down, SystemClock.uptimeMillis(), kind, x, y, 0).also { it.source = InputDevice.SOURCE_TOUCHSCREEN; inst.uiAutomation.injectInputEvent(it, true); it.recycle() } }
         event(MotionEvent.ACTION_DOWN)
         try {
-            assertNotNull(key("语音 cancel"))
+            assertNotNull(key("撤回本次语音"))
             waitText(prefix)
             shot("hold")
-            if (action != "finish") { val target = key("语音 $action").visibleBounds; x = target.centerX().toFloat(); y = target.centerY().toFloat(); event(MotionEvent.ACTION_MOVE); SystemClock.sleep(100) }
+            if (action != "松手结束") { val target = key(action).visibleBounds; x = target.centerX().toFloat(); y = target.centerY().toFloat(); event(MotionEvent.ACTION_MOVE); SystemClock.sleep(100) }
         } finally { event(MotionEvent.ACTION_UP) }
         assertTrue(device.wait(Until.gone(By.desc("语音状态")), 15000))
     }
     private fun shot(name: String) { device.takeScreenshot(File(context.getExternalFilesDir(null), "voice-$name.png")); device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "voice-$name.xml")) }
     @Test fun leftUndoPreservesExistingTextAndLateResultCannotReturn() {
-        start("保留原文"); hold("cancel", "保留原文")
+        start("保留原文"); hold("撤回本次语音", "保留原文")
         assertEquals("保留原文", device.findObject(host).text)
         SystemClock.sleep(1000); assertEquals("保留原文", device.findObject(host).text)
     }
     @Test fun releaseKeepsDictationAndShortSpaceStillSelectsChinese() {
-        start(); hold("finish")
+        start(); hold("松手结束")
         val text = device.findObject(host).text
         assertTrue(text.isNotBlank()); assertFalse(text.endsWith("\n"))
         "nihao".forEach { key("按键 $it").click() }
@@ -87,7 +87,7 @@ class VoiceFlowTest {
         shot("gloss")
     }
     @Test fun rightReleasePerformsNewlineOnlyOnce() {
-        start("原文"); hold("newline", "原文")
+        start("原文"); hold("插入换行", "原文")
         val text = device.findObject(host).text
         assertTrue("右松手应执行换行：$text", text.endsWith("\n"))
         assertEquals(1, text.count { it == '\n' })
@@ -254,6 +254,6 @@ class VoiceFlowTest {
         assertNotNull(device.findObject(By.text("SenseVoice int8 + Silero VAD")))
         shot("model-settings")
         start(); assertFalse(device.hasObject(By.desc("工具 voice")))
-        hold("finish")
+        hold("松手结束")
     }
 }

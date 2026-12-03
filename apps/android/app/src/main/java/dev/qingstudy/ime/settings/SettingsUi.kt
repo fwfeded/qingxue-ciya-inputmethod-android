@@ -3,11 +3,16 @@ package dev.qingstudy.ime
 
 import android.app.Activity
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -16,10 +21,31 @@ import android.widget.TextView
 class SettingsUi(private val activity: Activity) {
     val palette = KeyboardPalette(activity, KeyboardAppearance.read(activity))
     private val paper = palette.key
+    private val mist = palette.themeId == "qing" || palette.themeId == "light"
+    internal val pageColor = if (mist) 0xFFF7F8F4.toInt() else palette.background
+    internal val cardColor = if (mist) Color.WHITE else palette.key
+    internal val fieldColor = if (mist) 0xFFE8EDE5.toInt() else palette.function
+    internal val edgeColor = if (mist) 0xFFE0E6DC.toInt() else palette.function
+    internal val dividerColor = if (mist) 0xFFEDF0E9.toInt() else palette.function
+    internal val textColor = if (mist) 0xFF223D32.toInt() else palette.ink
+    internal val secondaryColor = if (mist) 0xFF5E6B61.toInt() else palette.muted
+    internal val iconColor = if (mist) 0xFF50705E.toInt() else palette.highlight
     var fixedPreview: View? = null
     val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(4), dp(18), dp(20)) }
     val scroll = ScrollView(activity).apply { isFillViewport = true; addView(box) }
     fun dp(value: Int) = (value * activity.resources.displayMetrics.density).toInt()
+    internal fun rounded(color: Int, radius: Int, border: Int? = null) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
+        if (border != null) setStroke(dp(1).coerceAtLeast(1), border)
+    }
+    internal fun brandImage(radius: Int) = ImageView(activity).apply {
+        setImageResource(R.drawable.qingxue_brand)
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        background = rounded(cardColor, radius)
+        clipToOutline = true
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
     fun label(value: String, size: Float = 14f, muted: Boolean = true): TextView = TextView(activity).apply {
         text = value; textSize = size; setTextColor(if (muted) palette.muted else palette.ink)
         setPadding(0, dp(10), 0, dp(12)); box.addView(this)
@@ -77,23 +103,37 @@ class SettingsUi(private val activity: Activity) {
         }
     }
     fun show(title: String, back: (() -> Unit)? = null) {
-        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(paper) }
-        val header = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(4), dp(18), dp(4)) }
-        if (back != null) header.addView(Button(activity).apply {
-            text = "‹"; textSize = 28f; contentDescription = "返回上一级"
-            setPadding(0, 0, 0, 0); minWidth = 0; minimumWidth = 0; setTextColor(palette.ink)
-            stateListAnimator = null; elevation = 0f
-            background = palette.surface(paper); setOnClickListener { back() }
-        }, LinearLayout.LayoutParams(dp(44), dp(48)))
+        val header = LinearLayout(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(58)
+            setPadding(dp(14), dp(4), dp(18), dp(4))
+        }
+        if (back != null) header.addView(ImageButton(activity).apply {
+            contentDescription = "返回上一级"
+            setImageResource(R.drawable.settings_back)
+            imageTintList = ColorStateList.valueOf(textColor)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(palette.pressed), rounded(fieldColor, 24), null)
+            setOnClickListener { back() }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
         header.addView(TextView(activity).apply {
-            text = title; textSize = if (back == null) 23f else 24f; setTextColor(palette.ink)
-            if (back == null) { setPadding(dp(8), 0, 0, 0); setTypeface(null, android.graphics.Typeface.BOLD) }
+            text = title; textSize = if (back == null) 23f else 22f; setTextColor(textColor)
+            setPadding(dp(8), 0, 0, 0); setTypeface(null, Typeface.BOLD)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        if (back == null) header.addView(TextView(activity).apply {
-            text = "青"; textSize = 15f; gravity = Gravity.CENTER; setTextColor(palette.onAccent); background = palette.surface(palette.accent)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(34), dp(34)))
-        root.addView(header, LinearLayout.LayoutParams(-1, if (back == null) dp(58) else -2))
+        if (back == null) header.addView(brandImage(9), LinearLayout.LayoutParams(dp(34), dp(34)))
+        if (back != null && fixedPreview == null) {
+            scroll.setPadding(dp(12), dp(4), dp(12), dp(12))
+            box.setPadding(dp(12), dp(4), dp(12), dp(16))
+            box.background = rounded(cardColor, 17, edgeColor)
+        }
+        present(header, if (back == null) paper else pageColor)
+    }
+
+    internal fun showSettingsHome() = present(null, pageColor)
+
+    private fun present(header: View?, backgroundColor: Int) {
+        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(backgroundColor) }
+        header?.let { root.addView(it, LinearLayout.LayoutParams(-1, -2)) }
         val fixed = fixedPreview
         if (fixed != null && activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
             val body = LinearLayout(activity).apply { isBaselineAligned = false }
@@ -112,7 +152,8 @@ class SettingsUi(private val activity: Activity) {
             insets
         }
         activity.window.decorView.systemUiVisibility = if (palette.dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        activity.window.navigationBarColor = paper
+        activity.window.statusBarColor = backgroundColor
+        activity.window.navigationBarColor = backgroundColor
         activity.setContentView(root)
     }
 }

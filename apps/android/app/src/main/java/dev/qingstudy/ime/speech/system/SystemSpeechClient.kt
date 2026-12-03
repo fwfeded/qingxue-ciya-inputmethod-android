@@ -69,6 +69,8 @@ internal class SystemSpeechClient(
     }
 
     private fun callback(token: Long) = object : RecognitionListener {
+        private var nextLevelAt = 0L
+        private var audible = false
         override fun onReadyForSpeech(params: Bundle?) = onMain {
             if (!current(token) || stopped || ready) return@onMain
             ready = true
@@ -81,7 +83,16 @@ internal class SystemSpeechClient(
         override fun onBufferReceived(buffer: ByteArray?) = Unit
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
         override fun onRmsChanged(rmsdB: Float) = onMain {
-            if (current(token) && ready && !stopped) listener.onLevel(VoiceLevel.fromRmsDb(rmsdB))
+            if (!current(token) || !ready || stopped) return@onMain
+            val now = scheduler.now()
+            val level = VoiceLevel.fromRmsDb(rmsdB)
+            val hasSound = level > 0f
+            // 启音和静音即时送达；连续的静音回调不能推迟下一次启音。
+            if (hasSound != audible || (hasSound && now >= nextLevelAt)) {
+                audible = hasSound
+                nextLevelAt = now + VoiceLevel.DISPLAY_INTERVAL_MS
+                listener.onLevel(level)
+            }
         }
         override fun onPartialResults(partialResults: Bundle?) = onMain {
             if (current(token)) bestText(partialResults)?.let { listener.onPartial(it) }

@@ -1,4 +1,4 @@
-# 由 qingjian-gloss-gen english 生成（LLM）：英文词的中文释义。词（小写）	[词性. ]释义	[词性. ]释义
+# 英文词的中文释义。来源与构建见 assets/glossary/README.md。词（小写）	[词性. ]释义	…
 a	一
 aa	n. AA
 aaa	n. AAA
@@ -6,12 +6,15 @@ aaai	n. AAAI
 aachen	n. 亚琛
 aah	int. 啊
 aaliyah	n. 阿莉娅
+aardvark	n. 土豚
+aardvarks	n. 土豚
 aaron	n. 亚伦
 ab	n. 腹部
 aba	n. 美国律师协会
 abab	n. ABAB
 aback	adv. 向后
 abacus	n. 算盘
+abacuses	n. 算盘
 abadbabe	n. abadbabe
 abalone	n. 鲍鱼
 abandon	v. 放弃	v. 抛弃
@@ -26,6 +29,7 @@ abattoir	n. 屠宰场
 abbas	n. 阿巴斯
 abbess	n. 女修道院院长
 abbey	n. 修道院
+abbeys	n. 修道院
 abbot	n. 修道院院长
 abbott	n. 雅培
 abbreviated	adj. 缩写
@@ -81,6 +85,7 @@ abetted	v. 教唆	v. 怂恿
 abetting	v. 教唆
 abhor	v. 憎恶
 abhorrent	adj. 可恶的
+abhors	v. 憎恶
 abide	v. 遵守
 abides	v. 遵守	v. 容忍
 abiding	adj. 持久的
@@ -187,6 +192,7 @@ abysmal	adj. 极糟的
 abyss	n. 深渊
 ac	n. 交流电
 acacia	n. 金合欢
+acacias	n. 金合欢
 academia	n. 学术界
 academic	adj. 学术的
 academically	adv. 学术上
@@ -205,6 +211,7 @@ acceleration	n. 加速
 accelerator	n. 加速器
 accelerators	n. 加速器
 accelerometer	n. 加速度计
+accelerometers	n. 加速度计
 accent	n. 口音
 accented	adj. 带口音的
 accents	n. 口音
@@ -245,6 +252,7 @@ accommodations	n. 住宿
 accompanied	v. 陪伴	v. 伴随
 accompanies	v. 陪伴
 accompaniment	n. 伴奏
+accompaniments	n. 伴奏
 accompany	v. 陪伴
 accompanying	adj. 伴随的
 accomplice	n. 同谋
@@ -261,6 +269,7 @@ accorded	v. 给予
 according	adv. 根据
 accordingly	adv. 因此	adv. 相应地
 accordion	n. 手风琴
+accordions	n. 手风琴
 accords	n. 协议
 accosted	v. 搭讪	v. 挑衅
 account	n. 账户	n. 账目
@@ -489,6 +498,7 @@ adhesion	n. 粘附
 adhesive	n. 粘合剂
 adhesives	n. 粘合剂
 adhoc	adj. 临时的
+adiabatic	adj. 绝热的
 adidas	n. 阿迪达斯
 adieu	int. 再见
 adipose	adj. 脂肪的
@@ -513,6 +523,7 @@ adjustment	n. 调整
 adjustments	n. 调整
 adjusts	v. 调整
 adjutant	n. 副官
+adjutants	n. 副官
 adkins	n. 阿德金斯
 adler	n. 阿德勒
 adm	n. ADM
@@ -555,6 +566,7 @@ admonished	v. 告诫	v. 警告
 admonition	n. 告诫
 ado	n. 忙乱
 adobe	n. 土坯
+adobes	n. 土坯
 adolescence	n. 青春期
 adolescent	n. 青少年
 adolescents	n. 青少年
@@ -623,6 +635,7 @@ adversaries	n. 对手
 adversary	n. 对手	n. 敌手
 adverse	adj. 不利的
 adversely	adv. 不利地
+adversities	n. 逆境
 adversity	n. 逆境
 advert	n. 广告
 advertise	v. 广告
@@ -752,6 +765,7 @@ afternoon	n. 下午
 afternoons	n. 下午
 aftershave	n. 须后水
 aftershock	n. 余震
+aftershocks	n. 余震
 aftertaste	n. 回味
 afterthought	n. 事后想法
 afterward	adv. 后来
@@ -763,6 +777,7 @@ agamemnon	n. 阿伽门农
 agape	adj. 目瞪口呆
 agar	n. 琼脂
 agate	n. 玛瑙
+agates	n. 玛瑙
 agatha	n. 阿加莎
 agave	n. 龙舌兰
 age	n. 年龄	n. 时代
@@ -1029,6 +1044,7 @@ alicia	n. 艾丽西亚
 alien	n. 外星人
 alienate	v. 疏远
 alienated	adj. 疏远的
+alienates	v. 疏远
 alienating	adj. 疏远的
 alienation	n. 疏远
 aliens	n. 外星人
@@ -1049,7 +1065,9 @@ alissa	n. 艾丽莎
 alistair	n. 阿利斯泰尔
 alive	adj. 活着
 alkali	n. 碱
+alkalies	n. 碱
 alkaline	adj. 碱性的
+alkalinity	n. 碱度
 alkaloids	n. 生物碱
 all	adj. 所有
 allah	n. 安拉
@@ -1083,6 +1101,7 @@ allergies	n. 过敏
 allergy	n. 过敏
 alleviate	v. 减轻
 alleviated	v. 缓解
+alleviates	v. 减轻
 alleviating	v. 缓解
 alleviation	n. 缓解
 alley	n. 小巷	n. 胡同
@@ -1144,6 +1163,7 @@ almonds	n. 杏仁
 almost	adv. 几乎
 alms	n. 施舍
 aloe	n. 芦荟
+aloes	n. 芦荟
 aloft	adv. 在高处
 aloha	int. 阿罗哈
 alone	adj. 独自
@@ -1208,6 +1228,7 @@ aluminium	n. 铝
 aluminum	n. 铝
 alumni	n. 校友
 alumnus	n. 校友
+alums	n. 校友
 alva	n. 阿尔瓦
 alvarado	n. 阿尔瓦拉多
 alvarez	n. 阿尔瓦雷斯
@@ -1301,6 +1322,8 @@ amish	n. 阿米什
 amiss	adj. 不对劲的
 amity	n. 友好
 amman	n. 安曼
+ammeter	n. 电流表
+ammeters	n. 电流表
 ammo	n. 弹药
 ammonia	n. 氨
 ammonium	n. 铵
@@ -1359,10 +1382,12 @@ amuses	v. 逗乐
 amusing	adj. 有趣的
 amy	n. 艾米
 amygdala	n. 杏仁核
+amylase	n. 淀粉酶
 amyloid	n. 淀粉样蛋白
 an	一
 ana	n. 安娜
 anabolic	adj. 合成代谢的
+anabolism	n. 合成代谢
 anachronism	n. 时代错误
 anachronistic	adj. 过时的
 anaconda	n. 水蟒
@@ -1371,6 +1396,7 @@ anaerobic	adj. 厌氧的
 anaesthesia	n. 麻醉
 anaesthetic	n. 麻醉剂
 anagram	n. 变位词
+anagrams	n. 变位词
 anaheim	n. 阿纳海姆
 anal	adj. 肛门的
 analgesic	n. 镇痛剂
@@ -1408,6 +1434,7 @@ anatolia	n. 安纳托利亚
 anatomic	adj. 解剖的
 anatomical	adj. 解剖的
 anatomically	adv. 解剖学上
+anatomies	n. 解剖结构
 anatomy	n. 解剖学
 ancestor	n. 祖先
 ancestors	n. 祖先
@@ -1455,6 +1482,7 @@ anesthesiologist	n. 麻醉师
 anesthesiology	n. 麻醉学
 anesthetic	n. 麻醉剂
 aneurysm	n. 动脉瘤
+aneurysms	n. 动脉瘤
 anew	adv. 重新
 angel	n. 天使
 angela	n. 安吉拉
@@ -1509,6 +1537,8 @@ anime	n. 动漫
 animosity	n. 敌意
 animus	n. 敌意
 anion	n. 阴离子
+anionic	adj. 阴离子的
+anions	n. 阴离子
 anise	n. 茴芹
 anita	n. 安妮塔
 anka	n. 安卡
@@ -1564,6 +1594,7 @@ annulled	v. 废除
 annulment	n. 废除
 annunciation	n. 天使报喜
 anode	n. 阳极
+anodes	n. 阳极
 anointed	v. 涂油
 anointing	v. 涂油
 anomalies	n. 异常
@@ -1660,6 +1691,7 @@ antimony	n. 锑
 antioch	n. 安提阿
 antioxidant	n. 抗氧化剂
 antioxidants	n. 抗氧化剂
+antipathies	n. 反感
 antipathy	n. 反感
 antiquarian	adj. 古物的
 antiquated	adj. 过时的
@@ -1909,6 +1941,7 @@ aquasecurity	n. Aqua安全
 aquatic	adj. 水生的
 aquatics	n. 水上运动
 aqueduct	n. 渡槽
+aqueducts	n. 渡槽
 aqueous	adj. 水性的
 aquifer	n. 含水层
 aquifers	n. 含水层
@@ -1956,6 +1989,7 @@ archbishops	n. 大主教
 archdeacon	n. 副主教
 archdiocese	n. 大主教区
 archduke	n. 大公
+archdukes	n. 大公
 arched	adj. 拱形的
 archer	n. 弓箭手
 archers	n. 弓箭手
@@ -2266,6 +2300,7 @@ aspired	v. 渴望
 aspires	v. 渴望
 aspirin	n. 阿司匹林
 aspiring	adj. 有抱负的
+aspirins	n. 阿司匹林
 asquith	n. 阿斯奎斯
 ass	n. 屁股
 assad	n. 阿萨德
@@ -2326,6 +2361,7 @@ assignments	n. 任务	n. 作业
 assigns	v. 分配
 assimilate	v. 同化
 assimilated	v. 同化
+assimilates	v. 同化
 assimilation	n. 同化	n. 吸收
 assisi	n. 阿西西
 assist	v. 帮助
@@ -2372,6 +2408,9 @@ asteroid	n. 小行星
 asteroids	n. 小行星
 asthma	n. 哮喘
 asthmatic	adj. 哮喘的
+astigmatic	adj. 散光的
+astigmatism	n. 散光
+astigmatisms	n. 散光
 aston	n. 阿斯顿
 astonished	adj. 惊讶的
 astonishing	adj. 惊人的
@@ -2447,6 +2486,7 @@ atmospheric	adj. 大气的
 atms	n. 自动取款机
 atob	v. base64解码
 atoll	n. 环礁
+atolls	n. 环礁
 atom	n. 原子
 atomic	adj. 原子的
 atoms	n. 原子
@@ -2707,6 +2747,7 @@ automatic	adj. 自动的
 automatically	adv. 自动地
 automating	v. 自动化
 automation	n. 自动化
+automations	n. 自动化
 automaton	n. 自动机
 automerge	v. 自动合并
 automobile	n. 汽车
@@ -2912,6 +2953,7 @@ backfire	v. 适得其反
 backfired	v. 适得其反
 backfires	v. 适得其反
 backflip	n. 后空翻
+backflips	n. 后空翻
 background	n. 背景
 backgrounds	n. 背景
 backhand	n. 反手
@@ -2991,6 +3033,7 @@ baghdad	n. 巴格达
 bagpipes	n. 风笛
 bags	n. 袋子
 baguette	n. 法棍
+baguettes	n. 法棍
 baguio	n. 碧瑶
 bah	int. 呸
 bahama	n. 巴哈马
@@ -3176,6 +3219,7 @@ barbecue	n. 烧烤
 barbecues	n. 烧烤
 barbed	adj. 带刺的
 barbell	n. 杠铃
+barbells	n. 杠铃
 barber	n. 理发师
 barbers	n. 理发师
 barbershop	n. 理发店
@@ -3187,6 +3231,7 @@ barcelona	n. 巴塞罗那
 barclay	n. 巴克莱
 barclays	n. 巴克莱
 barcode	n. 条形码
+barcodes	n. 条形码
 bard	n. 吟游诗人
 bards	n. 吟游诗人
 bare	adj. 赤裸的
@@ -3288,6 +3333,7 @@ basel	n. 巴塞尔
 baseless	adj. 无根据的
 baseline	n. 基线
 baseman	n. 垒手
+basemen	n. 垒手
 basement	n. 地下室
 basements	n. 地下室
 basename	n. 基名
@@ -3315,6 +3361,7 @@ basis	n. 基础
 bask	v. 晒太阳
 basket	n. 篮子
 basketball	n. 篮球
+basketballs	n. 篮球
 baskets	n. 篮子
 basking	v. 晒太阳
 basque	n. 巴斯克
@@ -3323,6 +3370,7 @@ bass	n. 贝斯
 basses	n. 低音部	n. 鲈鱼
 basset	n. 巴塞特犬
 bassist	n. 贝斯手
+bassists	n. 贝斯手
 bassoon	n. 巴松管
 bast	n. 韧皮
 bastard	n. 混蛋
@@ -3424,6 +3472,7 @@ beads	n. 珠子
 beagle	n. 小猎犬
 beak	n. 鸟喙
 beaker	n. 烧杯
+beakers	n. 烧杯
 beaks	n. 鸟喙
 beam	n. 光束
 beamed	v. 照射
@@ -3468,6 +3517,7 @@ beauregard	n. 博勒加德
 beaut	n. 美人	n. 好东西
 beauties	n. 美女
 beautification	n. 美化
+beautifies	v. 美化
 beautiful	adj. 美丽的
 beautifully	adv. 美丽地
 beautify	v. 美化
@@ -3490,6 +3540,7 @@ become	v. 成为
 becomes	v. 成为
 becoming	v. 成为
 bed	n. 床
+bedbug	n. 臭虫
 bedbugs	n. 臭虫
 bedded	v. 安置
 bedding	n. 床上用品
@@ -3507,6 +3558,7 @@ bee	n. 蜜蜂
 beebe	n. 毕比
 beech	n. 山毛榉
 beecher	n. 比彻
+beeches	n. 山毛榉
 beef	n. 牛肉
 beefbabe	n. 牛肉宝贝
 beefed	v. 加强
@@ -3574,6 +3626,7 @@ beheaded	v. 斩首
 beheading	n. 斩首
 beheld	v. 看见
 behemoth	n. 巨兽
+behemoths	n. 巨兽
 behest	n. 命令
 behind	prep. 在...后面
 behold	v. 看见
@@ -3939,10 +3992,12 @@ biometrics	n. 生物识别
 bionic	adj. 仿生的
 biophysics	n. 生物物理学
 biopic	n. 传记片
+biopics	n. 传记片
 biopsies	n. 活检
 biopsy	n. 活检
 bios	n. 基本输入输出系统
 biosphere	n. 生物圈
+biospheres	n. 生物圈
 biosynthesis	n. 生物合成
 biotech	n. 生物技术
 biotechnology	n. 生物技术
@@ -3971,6 +4026,8 @@ bis	adv. 两次
 biscayne	n. 比斯坎
 biscuit	n. 饼干
 biscuits	n. 饼干
+bisector	n. 平分线
+bisectors	n. 平分线
 bisexual	adj. 双性恋
 bisexuality	n. 双性恋
 bisexuals	n. 双性恋者
@@ -4024,6 +4081,7 @@ blackberries	n. 黑莓
 blackberry	n. 黑莓
 blackbird	n. 黑鸟
 blackboard	n. 黑板
+blackboards	n. 黑板
 blackburn	n. 布莱克本
 blackduck	n. 黑鸭
 blacked	v. 涂黑
@@ -4571,6 +4629,7 @@ bothering	v. 打扰
 bothers	v. 打扰
 bothersome	adj. 麻烦的
 botnet	n. 僵尸网络
+botnets	n. 僵尸网络
 botox	n. 肉毒杆菌
 bots	n. 机器人
 botswana	n. 博茨瓦纳
@@ -4687,6 +4746,7 @@ bradford	n. 布拉德福德
 bradley	n. 布拉德利
 bradshaw	n. 布拉德肖
 brady	n. 布雷迪
+bradycardia	n. 心动过缓
 brag	v. 吹嘘
 bragg	n. 布拉格
 bragged	v. 吹嘘
@@ -4792,6 +4852,7 @@ breakthroughs	n. 突破
 breakup	n. 分手	n. 解体
 breakups	n. 分手
 breakwater	n. 防波堤
+breakwaters	n. 防波堤
 bream	n. 鲷鱼
 breast	n. 乳房
 breasted	adj. 有胸的
@@ -4879,6 +4940,7 @@ bridle	n. 缰绳
 brie	n. 布里
 brief	adj. 简短的
 briefcase	n. 公文包
+briefcases	n. 公文包
 briefed	v. 简要介绍
 briefing	n. 简报
 briefings	n. 简报
@@ -4973,8 +5035,10 @@ brokered	v. 斡旋
 brokers	n. 经纪人
 bromance	n. 兄弟情
 bromide	n. 溴化物
+bronchi	n. 支气管
 bronchial	adj. 支气管的
 bronchitis	n. 支气管炎
+bronchus	n. 支气管
 bronco	n. 野马
 broncos	n. 野马
 bronson	n. 布朗森
@@ -5357,6 +5421,7 @@ butted	v. 顶撞
 butter	n. 黄油
 buttercream	n. 奶油霜
 buttercup	n. 毛茛
+buttercups	n. 毛茛
 buttered	adj. 涂黄油的
 butterflies	n. 蝴蝶
 butterfly	n. 蝴蝶
@@ -5497,6 +5562,7 @@ calculation	n. 计算
 calculations	n. 计算
 calculator	n. 计算器
 calculators	n. 计算器
+calculi	n. 结石	n. 演算体系
 calculus	n. 微积分
 calcutta	n. 加尔各答
 calder	n. 考尔德
@@ -5513,6 +5579,7 @@ calgary	n. 卡尔加里
 calhoun	n. 卡尔霍恩
 cali	n. 卡利
 caliber	n. 口径
+calibers	n. 口径
 calibrate	v. 校准
 calibrated	adj. 校准的
 calibration	n. 校准
@@ -5526,6 +5593,7 @@ caliper	n. 卡尺
 calipers	n. 卡尺
 caliph	n. 哈里发
 caliphate	n. 哈里发国
+caliphs	n. 哈里发
 call	v. 打电话	v. 称呼
 callables	n. 可调用对象
 callaghan	n. 卡拉汉
@@ -5671,6 +5739,7 @@ canines	n. 犬齿
 canister	n. 罐
 canisters	n. 罐
 cannabis	n. 大麻
+cannabises	n. 大麻
 canned	adj. 罐装的
 cannery	n. 罐头厂
 cannes	n. 戛纳
@@ -5834,6 +5903,7 @@ cardinals	n. 红衣主教	n. 基数
 cardio	n. 有氧运动
 cardiologist	n. 心脏病专家
 cardiology	n. 心脏病学
+cardiomyopathies	n. 心肌病
 cardiomyopathy	n. 心肌病
 cardiovascular	adj. 心血管的
 cards	n. 卡片
@@ -5905,6 +5975,8 @@ carotid	n. 颈动脉
 carousel	n. 旋转木马
 carp	n. 鲤鱼
 carpal	adj. 腕的
+carpel	n. 心皮
+carpels	n. 心皮
 carpenter	n. 木匠
 carpenters	n. 木匠
 carpentry	n. 木工
@@ -5941,6 +6013,7 @@ cartesian	adj. 笛卡尔的
 carthage	n. 迦太基
 cartier	n. 卡地亚
 cartilage	n. 软骨
+cartilages	n. 软骨
 cartography	n. 制图学
 carton	n. 纸箱	n. 纸盒
 cartons	n. 纸箱
@@ -5999,6 +6072,7 @@ casper	n. 卡斯珀
 caspian	n. 里海
 cassandra	n. 卡珊德拉
 cassava	n. 木薯
+cassavas	n. 木薯
 casserole	n. 砂锅菜
 cassette	n. 磁带
 cassettes	n. 磁带
@@ -6048,6 +6122,7 @@ catalysts	n. 催化剂
 catalytic	adj. 催化的
 catalyze	v. 催化
 catalyzed	v. 催化
+catalyzes	v. 催化
 catamaran	n. 双体船
 catapult	n. 弹弓
 catapulted	v. 弹射
@@ -6064,6 +6139,7 @@ catches	v. 抓住
 catching	v. 抓住
 catchment	n. 流域
 catchphrase	n. 口头禅
+catchphrases	n. 口头禅
 catchy	adj. 易记的
 catechism	n. 教理问答
 categorical	adj. 绝对的
@@ -6094,6 +6170,7 @@ catherine	n. 凯瑟琳
 catheter	n. 导管
 catheters	n. 导管
 cathode	n. 阴极
+cathodes	n. 阴极
 catholic	adj. 天主教的
 catholicism	n. 天主教
 catholics	n. 天主教徒
@@ -6117,6 +6194,7 @@ caught	v. 抓住
 cauldron	n. 大锅
 cauliflower	n. 花椰菜
 causal	adj. 因果的
+causalities	n. 因果性
 causality	n. 因果性
 causation	n. 因果关系
 causative	adj. 因果的
@@ -6219,6 +6297,7 @@ celled	adj. 细胞的
 cellist	n. 大提琴手
 cello	n. 大提琴
 cellophane	n. 玻璃纸
+cellos	n. 大提琴
 cellphone	n. 手机
 cellphones	n. 手机
 cells	n. 细胞
@@ -6287,7 +6366,9 @@ ceramics	n. 陶瓷
 cerberus	n. 刻耳柏洛斯
 cereal	n. 谷物
 cereals	n. 谷物
+cerebellar	adj. 小脑的
 cerebellum	n. 小脑
+cerebellums	n. 小脑
 cerebral	adj. 大脑的
 ceremonial	adj. 仪式的
 ceremonies	n. 典礼
@@ -6553,6 +6634,8 @@ checkpoint	n. 检查站
 checkpoints	n. 检查站
 checks	n. 检查	n. 支票
 checkstyle	n. 检查风格
+checksum	n. 校验和
+checksums	n. 校验和
 checkup	n. 体检
 cheddar	n. 切达奶酪
 cheek	n. 脸颊
@@ -6710,6 +6793,7 @@ chipping	n. 削片
 chippy	adj. 易怒的
 chips	n. 薯片	n. 芯片
 chipset	n. 芯片组
+chipsets	n. 芯片组
 chiropractic	n. 脊椎按摩
 chiropractor	n. 脊椎按摩师
 chiropractors	n. 脊椎按摩师
@@ -6719,18 +6803,22 @@ chisel	n. 凿子
 chiseled	adj. 轮廓分明的
 chisholm	n. 奇泽姆
 chit	n. 便条
+chitin	n. 几丁质
 chittagong	n. 吉大港
 chivalrous	adj. 侠义的
 chivalry	n. 骑士精神
 chivas	n. 芝华士
 chives	n. 细香葱
 chlamydia	n. 衣原体
+chlamydiae	n. 衣原体
 chloe	n. 克洛伊
 chloride	n. 氯化物
 chlorinated	adj. 氯化
 chlorine	n. 氯
 chloroform	n. 氯仿
 chlorophyll	n. 叶绿素
+chloroplast	n. 叶绿体
+chloroplasts	n. 叶绿体
 chmod	v. 修改权限
 choc	n. 巧克力
 chock	n. 楔块
@@ -6746,6 +6834,7 @@ choked	v. 窒息
 choker	n. 短项链
 chokes	v. 窒息
 choking	v. 窒息
+cholecystitis	n. 胆囊炎
 cholera	n. 霍乱
 cholesky	n. 乔列斯基
 cholesterol	n. 胆固醇
@@ -6859,6 +6948,7 @@ churning	adj. 翻腾的
 chute	n. 滑道	n. 降落伞
 chutes	n. 滑道
 chutney	n. 酸辣酱
+chyme	n. 食糜
 cia	n. 中央情报局
 ciao	int. 再见
 cicero	n. 西塞罗
@@ -6870,6 +6960,7 @@ cigarettes	n. 香烟
 cigars	n. 雪茄
 cilantro	n. 香菜
 cilia	n. 纤毛
+cilium	n. 纤毛
 cimc	n. CIMC
 cinch	n. 容易的事
 cincinnati	n. 辛辛那提
@@ -7099,6 +7190,7 @@ clenched	v. 握紧	v. 咬紧
 clenching	v. 紧握
 cleo	n. 克利奥
 cleopatra	n. 克利奥帕特拉
+clergies	n. 神职人员
 clergy	n. 神职人员
 clergyman	n. 牧师
 clergymen	n. 牧师
@@ -7166,6 +7258,7 @@ clique	n. 小圈子
 cliques	n. 小圈子
 clit	n. 阴蒂
 clitoris	n. 阴蒂
+clitorises	n. 阴蒂
 clive	n. 克莱夫
 cloak	n. 斗篷
 cloaked	v. 掩盖
@@ -7273,6 +7366,7 @@ coached	v. 指导
 coaches	n. 教练	n. 长途汽车
 coaching	n. 辅导
 coachman	n. 马车夫
+coachmen	n. 马车夫
 coagulation	n. 凝固
 coal	n. 煤
 coalesce	v. 合并
@@ -7309,12 +7403,15 @@ cobbled	adj. 铺鹅卵石的
 cobbler	n. 补鞋匠
 cobbles	n. 鹅卵石
 cobblestone	n. 鹅卵石
+cobblestones	n. 鹅卵石
 cobertura	n. 覆盖率
 cobra	n. 眼镜蛇
 cobras	n. 眼镜蛇
 cobwebs	n. 蜘蛛网
 coca	n. 古柯
 cocaine	n. 可卡因
+coccyges	n. 尾骨
+coccyx	n. 尾骨
 cochin	n. 科钦
 cochise	n. 科奇斯
 cochlear	adj. 耳蜗的
@@ -7335,6 +7432,7 @@ cocktails	n. 鸡尾酒
 cocky	adj. 自大
 coco	n. 椰子
 cocoa	n. 可可
+cocoas	n. 可可
 coconut	n. 椰子
 coconuts	n. 椰子
 cocoon	n. 茧
@@ -7379,6 +7477,8 @@ cody	n. 科迪
 coed	adj. 男女同校的
 coefficient	n. 系数
 coefficients	n. 系数
+coenzyme	n. 辅酶
+coenzymes	n. 辅酶
 coerce	v. 强迫
 coerced	v. 强迫
 coercion	n. 强迫
@@ -7473,6 +7573,7 @@ collapsible	adj. 可折叠的
 collapsing	v. 崩溃
 collar	n. 衣领
 collarbone	n. 锁骨
+collarbones	n. 锁骨
 collard	n. 羽衣甘蓝
 collared	adj. 有领的
 collars	n. 衣领
@@ -7546,7 +7647,9 @@ colonists	n. 殖民者
 colonization	n. 殖民
 colonize	v. 殖民
 colonized	v. 殖民
+colonizes	v. 殖民
 colonizing	v. 殖民
+colonoscopies	n. 结肠镜检查
 colonoscopy	n. 结肠镜检查
 colony	n. 殖民地
 color	n. 颜色
@@ -7566,6 +7669,7 @@ colors	n. 颜色
 colorscheme	n. 配色方案
 colossal	adj. 巨大的
 colosseum	n. 斗兽场
+colossi	n. 巨像
 colossus	n. 巨像
 colour	n. 颜色
 coloured	adj. 彩色的
@@ -7974,6 +8078,7 @@ concepts	n. 概念
 conceptual	adj. 概念的
 conceptualize	v. 概念化
 conceptualized	v. 概念化
+conceptualizes	v. 概念化
 conceptually	adv. 概念上
 concern	n. 关心	n. 担忧
 concerned	adj. 担心的	adj. 有关的
@@ -8032,6 +8137,7 @@ condensation	n. 冷凝	n. 凝结
 condense	v. 浓缩
 condensed	adj. 浓缩的
 condenser	n. 冷凝器
+condensers	n. 冷凝器
 condensing	v. 浓缩
 condescending	adj. 居高临下的
 condescension	n. 屈尊
@@ -8207,6 +8313,7 @@ conjugate	v. 结合
 conjugated	adj. 共轭的
 conjugation	n. 变位
 conjunction	n. 连词
+conjunctions	n. 连词
 conjure	v. 变魔术
 conjured	v. 变出
 conjures	v. 变魔术
@@ -8262,6 +8369,7 @@ consecutive	adj. 连续的
 consecutively	adv. 连续地
 consensual	adj. 双方同意的
 consensus	n. 共识
+consensuses	n. 共识
 consent	n. 同意
 consented	v. 同意	v. 准许
 consenting	v. 同意
@@ -8280,6 +8388,7 @@ conservative	adj. 保守的
 conservatively	adv. 保守地
 conservatives	n. 保守派
 conservator	n. 管理员
+conservatories	n. 音乐学院
 conservatory	n. 音乐学院
 conserve	v. 保护
 conserved	adj. 保守的
@@ -8539,6 +8648,7 @@ convective	adj. 对流的
 convene	v. 召集
 convened	v. 召集
 convener	n. 召集人
+conveners	n. 召集人
 convenience	n. 便利
 conveniences	n. 便利设施
 convenient	adj. 方便的
@@ -8611,8 +8721,10 @@ cookies	n. 饼干
 cooking	n. 烹饪
 cooks	n. 厨师
 cookware	n. 炊具
+cookwares	n. 炊具
 cool	adj. 凉爽	adj. 酷
 coolant	n. 冷却剂
+coolants	n. 冷却剂
 cooldown	n. 冷却
 cooled	adj. 冷却的
 cooler	n. 冷却器	n. 冰盒
@@ -8659,6 +8771,7 @@ copenhagen	n. 哥本哈根
 copernicus	n. 哥白尼
 copied	v. 复制
 copier	n. 复印机
+copiers	n. 复印机
 copies	n. 副本
 coping	n. 应对
 copious	adj. 丰富的
@@ -8727,6 +8840,7 @@ cornering	v. 转弯
 corners	n. 角落
 cornerstone	n. 基石
 cornet	n. 短号
+cornets	n. 短号
 cornfield	n. 玉米地
 cornice	n. 檐口
 corning	n. 康宁
@@ -8738,12 +8852,15 @@ cornwallis	n. 康沃利斯
 corny	adj. 老套的
 corolla	n. 花冠
 corollary	n. 推论
+corollas	n. 花冠
 corona	n. 日冕
 coronado	n. 科罗纳多
 coronal	adj. 冠状的
 coronary	adj. 冠状的
+coronas	n. 日冕
 coronation	n. 加冕
 coronavirus	n. 冠状病毒
+coronaviruses	n. 冠状病毒
 coroner	n. 验尸官
 coroners	n. 验尸官
 coronet	n. 冠冕
@@ -8824,6 +8941,7 @@ cosmetics	n. 化妆品
 cosmetology	n. 美容学
 cosmic	adj. 宇宙
 cosmological	adj. 宇宙学的
+cosmologies	n. 宇宙学
 cosmology	n. 宇宙学
 cosmonaut	n. 宇航员
 cosmopolitan	adj. 世界性的
@@ -8881,6 +8999,7 @@ counsels	n. 建议
 count	v. 计数	v. 重要
 countable	adj. 可数的
 countdown	n. 倒计时
+countdowns	n. 倒计时
 counted	v. 计数
 countenance	n. 面容	n. 表情
 counter	n. 柜台	n. 计数器
@@ -8896,6 +9015,7 @@ countering	v. 反驳
 counterinsurgency	n. 反叛乱
 counterintelligence	n. 反间谍
 counterintuitive	adj. 反直觉的
+countermeasure	n. 对策
 countermeasures	n. 对策
 counterpart	n. 对应
 counterparts	n. 对应物
@@ -8906,6 +9026,7 @@ counterterrorism	n. 反恐
 countertop	n. 台面
 counterweight	n. 平衡重
 countess	n. 伯爵夫人
+countesses	n. 伯爵夫人
 counties	n. 县
 counting	v. 计数
 countless	adj. 无数的
@@ -8922,6 +9043,7 @@ coupe	n. 轿跑车
 couple	n. 夫妇	n. 几个
 coupled	v. 耦合	v. 连接
 coupler	n. 耦合器
+couplers	n. 耦合器
 couples	n. 夫妇	n. 情侣
 couplet	n. 对句
 coupling	n. 耦合
@@ -9155,6 +9277,7 @@ creepy	adj. 令人毛骨悚然的
 creighton	n. 克赖顿
 cremated	v. 火化
 cremation	n. 火葬
+cremations	n. 火葬
 crematorium	n. 火葬场
 creme	n. 奶油
 creole	n. 克里奥尔语
@@ -9275,6 +9398,7 @@ crosby	n. 克罗斯比
 cross	v. 穿过
 crossbar	n. 横杆
 crossbow	n. 弩
+crossbows	n. 弩
 crossed	v. 穿过
 crosses	v. 穿过
 crossfire	n. 交叉火力
@@ -9287,6 +9411,7 @@ crossovers	n. 跨界	n. 交叉
 crossroads	n. 十字路口
 crosssite	n. 跨站
 crosswalk	n. 人行横道
+crosswalks	n. 人行横道
 crossword	n. 填字游戏
 crotch	n. 胯部
 crouch	v. 蹲下
@@ -9416,6 +9541,7 @@ cubes	n. 立方体
 cubic	adj. 立方的
 cubicle	n. 隔间
 cubicles	n. 隔间
+cuboid	n. 长方体	adj. 长方体形的
 cubs	n. 幼兽
 cuckold	n. 戴绿帽者
 cuckoo	n. 杜鹃
@@ -9469,6 +9595,7 @@ cumming	v. 射精
 cummings	n. 卡明斯
 cums	v. 射精
 cumulative	adj. 累积的
+cumuli	n. 积云
 cumulus	n. 积云
 cuneiform	n. 楔形文字
 cunning	adj. 狡猾的
@@ -9504,6 +9631,7 @@ cure	v. 治愈
 cured	v. 治愈
 cures	v. 治愈
 curfew	n. 宵禁
+curfews	n. 宵禁
 curia	n. 罗马教廷
 curie	n. 居里
 curing	n. 固化
@@ -9538,6 +9666,7 @@ curses	n. 诅咒
 cursing	v. 诅咒
 cursive	n. 草书
 cursor	n. 光标
+cursors	n. 光标
 cursory	adj. 粗略的
 curt	adj. 简短的
 curtail	v. 削减
@@ -9697,6 +9826,7 @@ dag	n. 匕首
 dagger	n. 匕首
 daggers	n. 匕首
 dahlia	n. 大丽花
+dahlias	n. 大丽花
 dailies	n. 日报
 daily	adj. 每日的
 daimler	n. 戴姆勒
@@ -10011,6 +10141,7 @@ debuggability	n. 可调试性
 debuggable	adj. 可调试的
 debugged	v. 调试
 debugger	n. 调试器
+debuggers	n. 调试器
 debugging	n. 调试
 debunk	v. 揭穿
 debunked	v. 揭穿
@@ -10074,6 +10205,7 @@ decimated	v. 大量毁灭
 decipher	v. 破译
 deciphered	v. 破译
 deciphering	v. 破译
+deciphers	v. 破译
 decision	n. 决定
 decisions	n. 决定
 decisive	adj. 果断的	adj. 决定性的
@@ -10115,6 +10247,7 @@ decompilers	n. 反编译器
 decompiling	v. 反编译
 decompose	v. 分解
 decomposed	v. 分解
+decomposes	v. 分解
 decomposing	v. 分解
 decomposition	n. 分解
 decompress	v. 解压
@@ -10126,6 +10259,7 @@ deconstruct	v. 解构
 deconstructed	v. 解构
 deconstructing	v. 解构
 deconstruction	n. 解构
+deconstructs	v. 解构
 decontamination	n. 净化
 decor	n. 装饰
 decorate	v. 装饰
@@ -10153,6 +10287,7 @@ decry	v. 谴责
 decrying	v. 谴责
 decrypt	v. 解密
 decryption	n. 解密
+decrypts	v. 解密
 dedent	v. 减少缩进
 dedicate	v. 奉献
 dedicated	adj. 专注的	adj. 专用的
@@ -10247,6 +10382,7 @@ defiance	n. 违抗
 defiant	adj. 挑衅的
 defiantly	adv. 挑衅地
 defibrillator	n. 除颤器
+defibrillators	n. 除颤器
 deficiencies	n. 缺陷	n. 不足
 deficiency	n. 缺乏
 deficient	adj. 不足的	adj. 有缺陷的
@@ -10467,6 +10603,8 @@ demure	adj. 端庄的
 den	n. 窝	n. 书房
 dena	n. 德娜
 denali	n. 德纳利
+dendrite	n. 树突
+dendrites	n. 树突
 deng	n. 邓
 dengue	n. 登革热
 denial	n. 否认
@@ -10489,6 +10627,7 @@ denomination	n. 面额	n. 教派
 denominational	adj. 教派的
 denominations	n. 面额
 denominator	n. 分母
+denominators	n. 分母
 denormalization	n. 反规范化
 denormalizations	n. 反规范化
 denormalize	v. 反规范化
@@ -10850,6 +10989,7 @@ detonated	v. 引爆	v. 起爆
 detonating	v. 引爆
 detonation	n. 爆炸
 detonator	n. 雷管
+detonators	n. 雷管
 detour	n. 绕行
 detours	n. 绕行
 detox	n. 排毒
@@ -10868,6 +11008,7 @@ dev	n. 开发
 devaluation	n. 贬值
 devalue	v. 贬值
 devalued	v. 贬值
+devalues	v. 贬值
 devastate	v. 摧毁
 devastated	adj. 毁灭性的	adj. 震惊的
 devastating	adj. 毁灭性的
@@ -10973,6 +11114,7 @@ dialog	n. 对话
 dialogue	n. 对话
 dialogues	n. 对话
 dials	n. 刻度盘	n. 拨号盘
+dialyses	n. 透析
 dialysis	n. 透析
 diameter	n. 直径
 diameters	n. 直径
@@ -11020,6 +11162,7 @@ dictated	v. 口述
 dictates	v. 规定	v. 支配
 dictating	v. 口述
 dictation	n. 听写
+dictations	n. 听写
 dictator	n. 独裁者
 dictatorial	adj. 独裁的	adj. 专横的
 dictators	n. 独裁者
@@ -11066,7 +11209,9 @@ differs	v. 不同
 difficult	adj. 困难的
 difficulties	n. 困难
 difficulty	n. 困难
+diffract	v. 发生衍射
 diffraction	n. 衍射
+diffracts	v. 发生衍射
 diffuse	v. 扩散	v. 传播
 diffused	v. 扩散
 diffuser	n. 扩散器
@@ -11090,6 +11235,7 @@ digitized	v. 数字化
 digits	n. 数字
 dignified	adj. 庄严的	adj. 有尊严的
 dignitaries	n. 要人	n. 显贵
+dignities	n. 尊严
 dignity	n. 尊严
 digress	v. 离题
 digs	n. 挖掘
@@ -11270,6 +11416,7 @@ disbanded	v. 解散
 disbarred	v. 取消律师资格
 disbelief	n. 怀疑
 disbelieve	v. 不信
+disbelieves	v. 不信
 disbursed	v. 支付
 disbursement	n. 支付
 disc	n. 光盘	n. 圆盘
@@ -11336,6 +11483,7 @@ discoverability	n. 可发现性
 discoverd	v. 发现
 discovered	v. 发现
 discoverer	n. 发现者
+discoverers	n. 发现者
 discoveries	n. 发现
 discovering	v. 发现
 discovers	v. 发现
@@ -11365,6 +11513,7 @@ discriminatory	adj. 歧视
 discs	n. 光盘
 discursive	adj. 散漫的
 discus	n. 铁饼
+discuses	n. 铁饼
 discuss	v. 讨论
 discussed	v. 讨论
 discusses	v. 讨论
@@ -11411,6 +11560,7 @@ dishonorable	adj. 不光彩的
 dishonored	v. 羞辱
 dishonour	n. 耻辱
 dishwasher	n. 洗碗机
+dishwashers	n. 洗碗机
 disillusioned	adj. 幻灭的
 disillusionment	n. 幻灭
 disinfect	v. 消毒
@@ -11680,10 +11830,12 @@ divers	n. 潜水员
 diverse	adj. 多样的
 diversification	n. 多样化
 diversified	adj. 多元化的
+diversifies	v. 多样化
 diversify	v. 多样化
 diversifying	v. 多样化
 diversion	n. 转移
 diversions	n. 转移	n. 消遣
+diversities	n. 多样性
 diversity	n. 多样性
 divert	v. 转移
 diverted	v. 转移
@@ -11805,7 +11957,9 @@ doggies	n. 小狗
 dogging	v. 跟踪	v. 困扰
 doggy	n. 小狗
 doghouse	n. 狗窝
+doghouses	n. 狗窝
 dogma	n. 教条
+dogmas	n. 教条
 dogmatic	adj. 教条的
 dogs	n. 狗
 dogwood	n. 山茱萸
@@ -11903,9 +12057,11 @@ doomed	adj. 注定失败的
 doomsday	n. 末日
 door	n. 门
 doorbell	n. 门铃
+doorbells	n. 门铃
 doorknob	n. 门把手
 doorman	n. 门卫
 doormat	n. 门垫
+doormen	n. 门卫
 doors	n. 门
 doorstep	n. 门口
 doorway	n. 门口
@@ -12169,6 +12325,7 @@ drifts	n. 漂流
 driftwood	n. 浮木
 drill	n. 钻头	n. 训练
 drilled	v. 钻孔
+driller	n. 钻工
 drillers	n. 钻工
 drilling	n. 钻孔
 drills	n. 钻头
@@ -12219,6 +12376,7 @@ dropouts	n. 辍学者
 droppable	adj. 可拖放
 dropped	v. 掉落	v. 下降
 dropper	n. 滴管
+droppers	n. 滴管
 dropping	v. 下降
 droppings	n. 粪便
 drops	v. 下降
@@ -12287,6 +12445,8 @@ dubuque	n. 迪比克
 ducats	n. 达克特
 duchamp	n. 杜尚
 duchess	n. 公爵夫人
+duchesses	n. 公爵夫人
+duchies	n. 公国
 duchy	n. 公国
 duck	n. 鸭子
 ducked	v. 躲避
@@ -12327,6 +12487,7 @@ dumas	n. 仲马
 dumb	adj. 愚蠢的
 dumbass	n. 笨蛋
 dumbbell	n. 哑铃
+dumbbells	n. 哑铃
 dumber	adj. 更笨的
 dumbest	adj. 最笨的
 dumbfounded	adj. 目瞪口呆的
@@ -12364,6 +12525,9 @@ dunne	n. 邓恩
 dunning	n. 催债
 dunno	phr. 不知道
 duo	n. 二人组
+duodena	n. 十二指肠
+duodenal	adj. 十二指肠的
+duodenum	n. 十二指肠
 duos	n. 二重奏
 dupe	v. 欺骗
 duped	v. 欺骗
@@ -12387,6 +12551,7 @@ durban	n. 德班
 duress	n. 胁迫
 durham	n. 达勒姆
 durian	n. 榴莲
+durians	n. 榴莲
 during	prep. 在...期间
 dusk	n. 黄昏
 dusky	adj. 昏暗的
@@ -12394,6 +12559,7 @@ dust	n. 灰尘
 dustbin	n. 垃圾箱
 dusted	v. 除尘
 duster	n. 掸子
+dusters	n. 掸子
 dustin	n. 达斯汀
 dusting	n. 除尘	n. 撒粉
 dusty	adj. 满是灰尘的
@@ -12451,9 +12617,11 @@ dyno	n. 测功机
 dysentery	n. 痢疾
 dysfunction	n. 功能障碍
 dysfunctional	adj. 功能失调的
+dysfunctions	n. 功能障碍
 dyslexia	n. 阅读障碍
 dyslexic	adj. 诵读困难的
 dyson	n. 戴森
+dysphagia	n. 吞咽困难
 dysphoria	n. 烦躁不安
 dystopia	n. 反乌托邦
 dystopian	adj. 反乌托邦的
@@ -12508,6 +12676,7 @@ earthy	adj. 泥土的
 ease	n. 容易	n. 轻松
 eased	v. 缓解
 easel	n. 画架
+easels	n. 画架
 easement	n. 地役权
 eases	v. 缓解
 easier	adj. 更容易
@@ -12699,7 +12868,10 @@ eh	int. 嗯
 ehrlich	n. 埃利希
 eichmann	n. 艾希曼
 eiffel	n. 埃菲尔
+eigenvalue	n. 特征值
 eigenvalues	n. 特征值
+eigenvector	n. 特征向量
+eigenvectors	n. 特征向量
 eight	num. 八
 eighteen	num. 十八
 eighteenth	num. 第十八
@@ -12865,6 +13037,7 @@ elongated	adj. 拉长的	adj. 细长的
 elongation	n. 伸长
 elope	v. 私奔
 eloped	v. 私奔
+elopes	v. 私奔
 eloquence	n. 口才
 eloquent	adj. 雄辩的
 eloquently	adv. 雄辩地	adv. 有说服力地
@@ -12942,6 +13115,7 @@ embody	v. 体现	v. 包含
 embodying	v. 体现
 emboldened	v. 鼓励
 embolism	n. 栓塞
+embolisms	n. 栓塞
 embossed	adj. 压花的	adj. 浮雕的
 embrace	v. 拥抱
 embraced	v. 拥抱
@@ -13066,6 +13240,7 @@ emulating	v. 模仿
 emulation	n. 仿真
 emulator	n. 模拟器
 emulsion	n. 乳剂
+emulsions	n. 乳剂
 en	n. 恩
 enable	v. 使能	v. 启用
 enabled	v. 启用
@@ -13111,6 +13286,7 @@ encode	v. 编码
 encoded	v. 编码
 encodedstring	n. 编码字符串
 encoder	n. 编码器
+encoders	n. 编码器
 encodes	v. 编码
 encoding	n. 编码
 encompass	v. 包含
@@ -13133,6 +13309,7 @@ encrusted	adj. 镶嵌的
 encrypt	v. 加密
 encrypted	adj. 加密的
 encryption	n. 加密
+encrypts	v. 加密
 encyclopedia	n. 百科全书
 encyclopedias	n. 百科全书
 encyclopedic	adj. 百科全书
@@ -13173,9 +13350,12 @@ endorsement	n. 背书	n. 支持
 endorsements	n. 背书
 endorses	v. 支持
 endorsing	v. 支持
+endoscope	n. 内窥镜
+endoscopes	n. 内窥镜
 endoscopic	adj. 内窥镜的
 endoscopy	n. 内窥镜检查
 endothelial	adj. 内皮的
+endothermic	adj. 吸热的
 endowed	v. 赋予
 endowment	n. 捐赠
 endowments	n. 捐赠
@@ -13193,6 +13373,7 @@ endures	v. 忍受
 enduring	adj. 持久的
 ene	n. 东东北
 enema	n. 灌肠剂
+enemas	n. 灌肠剂
 enemies	n. 敌人
 enemy	n. 敌人
 energetic	adj. 精力充沛
@@ -13326,7 +13507,9 @@ entanglements	n. 纠缠
 entente	n. 协约
 enter	v. 进入
 entered	v. 进入
+enteric	adj. 肠道的
 entering	v. 进入
+enteritis	n. 肠炎
 enterprise	n. 企业	n. 事业
 enterprises	n. 企业
 enterprising	adj. 有进取心的
@@ -13447,7 +13630,10 @@ epidemiological	adj. 流行病学的
 epidemiology	n. 流行病学
 epidermal	adj. 表皮的
 epidermis	n. 表皮
+epidermises	n. 表皮
 epidural	n. 硬膜外麻醉
+epiglottis	n. 会厌
+epiglottises	n. 会厌
 epilepsy	n. 癫痫
 epileptic	adj. 癫痫的
 epilogue	n. 后记
@@ -13463,6 +13649,7 @@ epistemology	n. 认识论
 epistle	n. 书信
 epistles	n. 书信
 epitaph	n. 墓志铭
+epithelia	n. 上皮
 epithelial	adj. 上皮的
 epithelium	n. 上皮
 epithet	n. 绰号	n. 称号
@@ -13486,6 +13673,7 @@ equalization	n. 均衡
 equalize	v. 使相等
 equalized	v. 使相等
 equalizer	n. 均衡器
+equalizers	n. 均衡器
 equalled	v. 等于
 equalling	v. 等于
 equally	adv. 同样地
@@ -13498,6 +13686,7 @@ equation	n. 方程
 equations	n. 方程
 equator	n. 赤道
 equatorial	adj. 赤道的
+equators	n. 赤道
 equestrian	adj. 骑马的
 equilibrium	n. 平衡
 equine	adj. 马的
@@ -13538,6 +13727,7 @@ erg	n. 尔格
 ergo	adv. 因此
 ergonomic	adj. 人体工学的
 ergonomics	n. 人体工学
+ergs	n. 尔格
 eric	n. 埃里克
 erica	n. 埃里卡
 erich	n. 埃里希
@@ -13594,6 +13784,8 @@ eruptions	n. 喷发	n. 爆发
 erupts	v. 爆发
 ervin	n. 欧文
 erwin	n. 欧文
+erythrocyte	n. 红细胞
+erythrocytes	n. 红细胞
 es	n. Es
 esa	n. 欧洲航天局
 esau	n. 以扫
@@ -13657,6 +13849,7 @@ esquire	n. 先生
 esr	n. 红细胞沉降率
 essay	n. 文章
 essayist	n. 散文家
+essayists	n. 散文家
 essays	n. 散文	n. 论文
 essen	n. 埃森
 essence	n. 本质
@@ -13697,6 +13890,7 @@ estradiol	n. 雌二醇
 estranged	adj. 疏远的
 estrangement	n. 疏远
 estrogen	n. 雌激素
+estrogens	n. 雌激素
 estuaries	n. 河口
 estuary	n. 河口
 esxi	n. ESXi
@@ -13708,6 +13902,7 @@ etc	n. 等等
 etcd	n. etcd
 etch	v. 蚀刻
 etched	adj. 蚀刻的
+etches	v. 蚀刻
 etching	n. 蚀刻
 etchings	n. 蚀刻
 eternal	adj. 永恒的
@@ -13739,6 +13934,7 @@ ethr	n. Ethr
 ethtool	n. 网络工具
 ethyl	n. 乙基
 ethylene	n. 乙烯
+etiologies	n. 病因
 etiology	n. 病因学
 etiquette	n. 礼仪
 etna	n. 埃特纳
@@ -14062,12 +14258,14 @@ exogenous	adj. 外生的
 exon	n. 外显子
 exonerate	v. 免除责任
 exonerated	v. 免除
+exons	n. 外显子
 exoplanet	n. 系外行星
 exoplanets	n. 系外行星
 exorbitant	adj. 过高的
 exorcism	n. 驱魔
 exorcist	n. 驱魔人
 exoskeleton	n. 外骨骼
+exothermic	adj. 放热的
 exotic	adj. 异国的
 exotics	n. 外来物
 expand	v. 扩张
@@ -14256,6 +14454,7 @@ extracts	n. 提取物
 extracurricular	adj. 课外的
 extradite	v. 引渡
 extradited	v. 引渡
+extradites	v. 引渡
 extradition	n. 引渡
 extrajudicial	adj. 法外的
 extramarital	adj. 婚外的
@@ -14497,6 +14696,7 @@ fanning	v. 扇动
 fanny	n. 臀部	n. 屁股
 fans	n. 粉丝	n. 风扇
 fantasia	n. 幻想曲
+fantasias	n. 幻想曲
 fantasies	n. 幻想
 fantasize	v. 幻想
 fantasizing	v. 幻想
@@ -14541,6 +14741,7 @@ farthing	n. 法新
 farting	v. 放屁
 farts	n. 屁
 fascia	n. 筋膜
+fascias	n. 筋膜
 fascinate	v. 迷住
 fascinated	adj. 着迷的
 fascinates	v. 迷住
@@ -14846,6 +15047,7 @@ fibromyalgia	n. 纤维肌痛
 fibrosis	n. 纤维化
 fibrous	adj. 纤维的
 fibula	n. 腓骨
+fibulae	n. 腓骨
 fickle	adj. 多变	adj. 易变
 fiction	n. 小说	n. 虚构
 fictional	adj. 虚构的
@@ -15070,6 +15272,7 @@ firing	n. 解雇
 firings	n. 解雇
 firm	n. 公司
 firmament	n. 苍穹
+firmaments	n. 苍穹
 firmer	adj. 更坚定的
 firmly	adv. 坚定地
 firmness	n. 坚固	n. 坚定
@@ -15152,6 +15355,7 @@ flagd	n. 标志d
 flagged	v. 标记	v. 旗
 flagging	adj. 衰弱的
 flagpole	n. 旗杆
+flagpoles	n. 旗杆
 flagrant	adj. 公然的
 flags	n. 旗帜
 flagship	n. 旗舰
@@ -15171,6 +15375,7 @@ flamed	v. 燃烧	v. 发火
 flamenco	n. 弗拉门戈
 flames	n. 火焰
 flamethrower	n. 火焰喷射器
+flamethrowers	n. 火焰喷射器
 flaming	adj. 燃烧的
 flamingo	n. 火烈鸟
 flamingos	n. 火烈鸟
@@ -15346,6 +15551,7 @@ flourishes	v. 繁荣
 flourishing	adj. 繁荣的
 flow	n. 流动
 flowchart	n. 流程图
+flowcharts	n. 流程图
 flowed	v. 流动
 flower	n. 花
 flowered	adj. 开花的	adj. 有花图案的
@@ -15368,6 +15574,7 @@ fluency	n. 流利
 fluent	adj. 流利的
 fluentd	n. Fluentd
 fluently	adv. 流利地
+flues	n. 烟道
 fluff	n. 绒毛
 fluffy	adj. 毛茸茸的
 fluid	n. 流体	n. 液体
@@ -15379,6 +15586,7 @@ flung	v. 扔
 fluorescence	n. 荧光
 fluorescent	adj. 荧光的
 fluoride	n. 氟化物
+fluorides	n. 氟化物
 fluorine	n. 氟
 flurry	n. 一阵
 flush	v. 冲洗	v. 脸红
@@ -15401,6 +15609,7 @@ flying	v. 飞行
 flynn	n. 弗林
 flyover	n. 立交桥	n. 天桥
 flywheel	n. 飞轮
+flywheels	n. 飞轮
 fm	n. 调频
 fmri	n. 功能性磁共振成像
 foal	n. 马驹
@@ -15498,6 +15707,7 @@ footpath	n. 人行道
 footpaths	n. 人行道
 footprint	n. 足迹	n. 脚印
 footprints	n. 足迹
+footstep	n. 脚步
 footsteps	n. 脚步
 footwear	n. 鞋类
 footwork	n. 步法
@@ -15567,6 +15777,7 @@ foreshadowing	n. 伏笔
 foreshore	n. 前滩
 foresight	n. 远见
 foreskin	n. 包皮
+foreskins	n. 包皮
 forest	n. 森林
 forestall	v. 预防	v. 阻止
 forested	adj. 森林覆盖的
@@ -15613,6 +15824,7 @@ form	n. 形式	n. 表格
 formal	adj. 正式的
 formaldehyde	n. 甲醛
 formalism	n. 形式主义
+formalisms	n. 形式主义
 formalities	n. 手续
 formality	n. 手续
 formalized	v. 正式化
@@ -15700,6 +15912,7 @@ founder	n. 创始人
 foundered	v. 沉没
 founders	n. 创始人
 founding	n. 创立
+foundries	n. 铸造厂
 foundry	n. 铸造厂
 fountain	n. 喷泉
 fountains	n. 喷泉
@@ -15938,6 +16151,7 @@ fringes	n. 边缘
 frisbee	n. 飞盘
 frisco	n. 旧金山
 frisk	v. 搜身
+frisks	v. 搜身
 frisky	adj. 活泼的
 fritters	n. 油煎饼
 fritz	n. 弗里茨
@@ -16128,6 +16342,7 @@ fury	n. 狂怒
 fuse	v. 融合
 fused	adj. 融合的
 fuselage	n. 机身
+fuselages	n. 机身
 fuses	n. 保险丝
 fusiliers	n. 燧发枪手
 fusing	v. 融合	v. 熔合
@@ -16232,6 +16447,8 @@ galore	adj. 丰富的
 gals	n. 女孩们
 galvanised	v. 镀锌	v. 激励
 galvanized	adj. 镀锌的
+galvanometer	n. 检流计
+galvanometers	n. 检流计
 galveston	n. 加尔维斯顿
 gama	n. 伽马
 gambia	n. 冈比亚
@@ -16334,6 +16551,7 @@ gasps	v. 喘气
 gassed	adj. 醉酒的
 gassing	n. 毒气	n. 吹牛
 gastric	adj. 胃的
+gastritis	n. 胃炎
 gastroenterology	n. 胃肠病学
 gastrointestinal	adj. 胃肠的
 gastronomy	n. 美食学
@@ -16403,6 +16621,7 @@ gdpr	n. 通用数据保护条例
 ge	n. 通用电气
 gear	n. 齿轮
 gearbox	n. 变速箱
+gearboxes	n. 变速箱
 geared	adj. 适应的
 gearing	n. 齿轮	n. 传动装置
 gears	n. 齿轮
@@ -16445,6 +16664,7 @@ genera	n. 属
 general	adj. 一般的
 generalised	adj. 广义的
 generalist	n. 通才
+generalists	n. 通才
 generality	n. 普遍性
 generalization	n. 概括
 generalizations	n. 概括
@@ -16480,6 +16700,7 @@ genevieve	n. 吉纳维芙
 genghis	n. 成吉思
 genial	adj. 亲切的
 genie	n. 精灵
+genii	n. 守护神
 genital	adj. 生殖器的
 genitalia	n. 生殖器
 genitals	n. 生殖器
@@ -16489,6 +16710,7 @@ geniuses	n. 天才
 genoa	n. 热那亚
 genocidal	adj. 种族灭绝的
 genocide	n. 种族灭绝
+genocides	n. 种族灭绝
 genome	n. 基因组
 genomes	n. 基因组
 genomics	n. 基因组学
@@ -16519,6 +16741,7 @@ genus	n. 属
 geo	n. 地理
 geocode	v. 地理编码
 geocoded	v. 地理编码
+geodesic	n. 测地线	adj. 测地的
 geodetic	adj. 大地测量学的
 geoffrey	n. 杰弗里
 geographer	n. 地理学家
@@ -16531,6 +16754,7 @@ geography	n. 地理
 geojson	n. 地理JSON
 geologic	adj. 地质的
 geological	adj. 地质的
+geologies	n. 地质特征
 geologist	n. 地质学家
 geologists	n. 地质学家
 geology	n. 地质学
@@ -16831,6 +17055,8 @@ glossary	n. 词汇表
 glossed	v. 上光	v. 注释
 glosses	n. 光泽
 glossy	adj. 光滑的	adj. 有光泽的
+glottis	n. 声门
+glottises	n. 声门
 gloucester	n. 格洛斯特
 glove	n. 手套
 gloved	adj. 戴手套
@@ -17205,6 +17431,7 @@ gravest	adj. 最严重的
 gravestone	n. 墓碑
 graveyard	n. 墓地
 graveyards	n. 墓地
+gravies	n. 肉汁
 gravitas	n. 庄重
 gravitate	v. 被吸引
 gravitated	v. 吸引
@@ -17354,6 +17581,7 @@ grocery	n. 杂货
 grog	n. 格罗格酒
 groggy	adj. 昏昏沉沉的
 groin	n. 腹股沟
+groins	n. 腹股沟
 groom	n. 新郎
 groomed	adj. 整洁的
 grooming	n. 梳理
@@ -17535,6 +17763,7 @@ gums	n. 牙龈
 gun	n. 枪
 gunboats	n. 炮艇
 gunfight	n. 枪战
+gunfights	n. 枪战
 gunfire	n. 炮火	n. 枪声
 gunman	n. 枪手
 gunmen	n. 枪手
@@ -17593,18 +17822,21 @@ gwendolyn	n. 格温多琳
 gwyn	n. 格温
 gym	n. 健身房
 gymnasium	n. 体育馆
+gymnasiums	n. 体育馆
 gymnast	n. 体操运动员
 gymnastic	adj. 体操的
 gymnastics	n. 体操
 gymnasts	n. 体操运动员
 gyms	n. 健身房
 gynecologist	n. 妇科医生
+gynecologists	n. 妇科医生
 gynecology	n. 妇科
 gypsies	n. 吉普赛人
 gypsum	n. 石膏
 gypsy	n. 吉普赛人
 gyro	n. 陀螺仪
 gyroscope	n. 陀螺仪
+gyroscopes	n. 陀螺仪
 gzfile	n. gz文件
 gzip	n. gzip
 gzipfile	n. gzip文件
@@ -17632,6 +17864,7 @@ hacking	n. 黑客行为
 hackney	n. 出租车
 hacks	n. 黑客行为
 hacksaw	n. 钢锯
+hacksaws	n. 钢锯
 hacky	adj. 粗糙的
 had	v. 有
 haddock	n. 黑线鳕
@@ -17670,6 +17903,7 @@ hairline	n. 发际线
 hairpin	n. 发夹
 hairs	n. 头发	n. 毛发
 hairspray	n. 发胶
+hairsprays	n. 发胶
 hairstyle	n. 发型
 hairstyles	n. 发型
 hairstylist	n. 发型师
@@ -17690,6 +17924,7 @@ half	n. 一半
 halfback	n. 前卫
 halfpenny	n. 半便士
 halftime	n. 中场休息
+halftimes	n. 中场休息
 halfway	adv. 半路
 halibut	n. 大比目鱼
 halifax	n. 哈利法克斯
@@ -17712,6 +17947,7 @@ hallway	n. 走廊
 hallways	n. 走廊
 halo	n. 光环
 halogen	n. 卤素
+halogens	n. 卤素
 halos	n. 光环
 halp	n. Halp
 halsey	n. 哈尔西
@@ -17763,6 +17999,7 @@ handball	n. 手球
 handbook	n. 手册
 handbooks	n. 手册
 handbrake	n. 手刹
+handbrakes	n. 手刹
 handcrafted	adj. 手工制作的
 handcuff	n. 手铐
 handcuffed	v. 铐住
@@ -17916,6 +18153,7 @@ harmless	adj. 无害的
 harmon	n. 哈蒙
 harmonic	adj. 和谐的
 harmonica	n. 口琴
+harmonicas	n. 口琴
 harmonics	n. 谐波	n. 和声学
 harmonies	n. 和声
 harmonious	adj. 和谐的
@@ -18010,6 +18248,7 @@ hath	v. 有
 hathaway	n. 海瑟薇
 hating	v. 憎恨
 hatred	n. 仇恨
+hatreds	n. 仇恨
 hats	n. 帽子
 hatter	n. 帽商
 hattie	n. 哈蒂
@@ -18059,6 +18298,7 @@ hazards	n. 危险
 haze	n. 薄雾
 hazel	n. 榛子	n. 淡褐色
 hazelnut	n. 榛子
+hazelnuts	n. 榛子
 hazing	n. 欺凌
 hazmat	n. 危险品
 hazy	adj. 朦胧的
@@ -18421,6 +18661,7 @@ hewitt	n. 休伊特
 hewlett	n. 休利特
 hewn	v. 砍
 hex	n. 十六进制
+hexadecimal	adj. 十六进制的
 hexagon	n. 六边形
 hexagonal	adj. 六边形的
 hey	int. 嘿
@@ -18554,6 +18795,7 @@ hippo	n. 河马
 hippocampus	n. 海马体
 hippocrates	n. 希波克拉底
 hippopotamus	n. 河马
+hippopotamuses	n. 河马
 hippos	n. 河马
 hippy	n. 嬉皮士
 hips	n. 臀部
@@ -18574,6 +18816,7 @@ hissing	n. 嘶嘶声
 hist	int. 嘘
 histamine	n. 组胺
 histogram	n. 直方图
+histograms	n. 直方图
 histology	n. 组织学
 historian	n. 历史学家
 historians	n. 历史学家
@@ -18698,6 +18941,7 @@ holster	n. 枪套
 holt	n. 霍尔特
 holy	adj. 神圣的
 homage	n. 敬意
+homages	n. 敬意
 hombre	n. 家伙
 home	n. 家
 homeboy	n. 老乡
@@ -18716,6 +18960,7 @@ homemaker	n. 家庭主妇
 homeopathic	adj. 顺势疗法的
 homeopathy	n. 顺势疗法
 homeostasis	n. 稳态
+homeostatic	adj. 维持稳态的
 homeowner	n. 房主
 homeowners	n. 房主
 homeownership	n. 自有住房
@@ -18916,6 +19161,7 @@ hostnamectl	n. 主机名控制
 hosts	n. 主人
 hot	adj. 热
 hotbed	n. 温床
+hotbeds	n. 温床
 hotel	n. 旅馆
 hotels	n. 旅馆
 hotfix	n. 热修复
@@ -19072,6 +19318,7 @@ humbly	adv. 谦卑地
 humboldt	n. 洪堡
 humbug	n. 骗局
 hume	n. 休谟
+humeri	n. 肱骨
 humerus	n. 肱骨
 humid	adj. 潮湿的
 humidity	n. 湿度
@@ -19176,6 +19423,7 @@ hvac	n. 暖通空调
 hwin	n. 窗口句柄
 hwnd	n. 窗口句柄
 hyacinth	n. 风信子
+hyacinths	n. 风信子
 hybrid	n. 混合	n. 杂交
 hybridization	n. 杂交
 hybrids	n. 杂交种	n. 混合动力车
@@ -19203,11 +19451,14 @@ hydrophobic	adj. 疏水的
 hydropower	n. 水力发电
 hydrothermal	adj. 热液的
 hydroxide	n. 氢氧化物
+hydroxides	n. 氢氧化物
 hyena	n. 鬣狗
 hyenas	n. 鬣狗
 hygiene	n. 卫生
 hygienic	adj. 卫生的
 hygienist	n. 卫生学家
+hygrometer	n. 湿度计
+hygrometers	n. 湿度计
 hymen	n. 处女膜
 hymn	n. 赞美诗
 hymns	n. 赞美诗
@@ -19216,10 +19467,13 @@ hyped	adj. 大肆宣传的
 hyper	adj. 亢奋的	adj. 过度的
 hyperactive	adj. 多动的
 hyperactivity	n. 多动症
+hyperbola	n. 双曲线
+hyperbolas	n. 双曲线
 hyperbole	n. 夸张
 hyperbolic	adj. 夸张的
 hyperdisk	n. 超级磁盘
 hyperdisks	n. 超级磁盘
+hyperglycemia	n. 高血糖
 hyperinflation	n. 恶性通货膨胀
 hyperion	n. 许珀里翁
 hyperparameter	n. 超参数
@@ -19239,12 +19493,14 @@ hypnotic	adj. 催眠的
 hypnotist	n. 催眠师
 hypnotize	v. 催眠
 hypnotized	adj. 被催眠的
+hypnotizes	v. 催眠
 hypo	n. 皮下注射
 hypocrisy	n. 虚伪
 hypocrite	n. 伪君子
 hypocrites	n. 伪君子
 hypocritical	adj. 虚伪的
 hypoglycemia	n. 低血糖
+hypothalami	n. 下丘脑
 hypothalamus	n. 下丘脑
 hypothermia	n. 低体温症
 hypotheses	n. 假设
@@ -19256,6 +19512,7 @@ hypothetically	adv. 假设地
 hypothyroidism	n. 甲状腺功能减退
 hyprland	n. Hyprland
 hysterectomy	n. 子宫切除
+hysteresis	n. 滞后现象
 hysteria	n. 歇斯底里
 hysterical	adj. 歇斯底里的
 hysterically	adv. 歇斯底里地
@@ -19287,6 +19544,7 @@ ice	n. 冰
 iceberg	n. 冰山
 icebergs	n. 冰山
 icebreaker	n. 破冰船
+icebreakers	n. 破冰船
 iced	adj. 冰的
 iceland	n. 冰岛
 icelandic	adj. 冰岛的
@@ -19403,6 +19661,9 @@ ike	n. 艾克
 ikea	n. 宜家
 il	n. 伊利诺伊州
 ila	n. 伊拉
+ilea	n. 回肠
+ileitis	n. 回肠炎
+ileum	n. 回肠
 iliad	n. 伊利亚特
 ilk	n. 同类
 ill	adj. 生病的
@@ -19514,6 +19775,7 @@ immunity	n. 免疫力
 immunization	n. 免疫
 immunodeficiency	n. 免疫缺陷
 immunoglobulin	n. 免疫球蛋白
+immunoglobulins	n. 免疫球蛋白
 immunological	adj. 免疫的
 immunology	n. 免疫学
 immutable	adj. 不可改变的
@@ -19721,6 +19983,7 @@ inbuffer	n. 输入缓冲区
 inca	n. 印加
 incandescent	adj. 白炽的
 incantation	n. 咒语
+incantations	n. 咒语
 incapable	adj. 无能
 incapacitated	adj. 无能力的
 incapacity	n. 无能力
@@ -19939,6 +20202,7 @@ induced	v. 诱导
 inducement	n. 诱因
 induces	v. 诱导
 inducing	v. 诱导
+inductance	n. 电感
 inducted	v. 引入
 inductees	n. 新成员
 induction	n. 感应
@@ -20002,7 +20266,9 @@ infamy	n. 臭名昭著
 infancy	n. 婴儿期	n. 初期
 infant	n. 婴儿
 infanticide	n. 杀婴
+infanticides	n. 杀婴
 infantile	adj. 幼稚的
+infantries	n. 步兵
 infantry	n. 步兵
 infants	n. 婴儿
 infarction	n. 梗死
@@ -20035,6 +20301,7 @@ infidelity	n. 不忠
 infidels	n. 异教徒
 infield	n. 内场
 infielder	n. 内野手
+infielders	n. 内野手
 infighting	n. 内斗	n. 暗斗
 infill	n. 填充
 infiltrate	v. 渗透
@@ -20048,10 +20315,12 @@ infinitesimal	adj. 极小的	adj. 无穷小的
 infinitive	n. 不定式
 infinity	n. 无限
 infirm	adj. 体弱的
+infirmaries	n. 医务室
 infirmary	n. 医务室
 inflame	v. 激怒
 inflamed	adj. 发炎的
 inflammation	n. 炎症
+inflammations	n. 炎症
 inflammatory	adj. 煽动
 inflatable	adj. 充气的
 inflate	v. 膨胀
@@ -20608,6 +20877,7 @@ interplanetary	adj. 行星际的
 interplay	n. 相互作用
 interpol	n. 国际刑警组织
 interpolation	n. 插值
+interpolations	n. 插值
 interpret	v. 解释	v. 口译
 interpretation	n. 解释	n. 口译
 interpretations	n. 解释
@@ -20764,6 +21034,7 @@ invertebrate	n. 无脊椎动物
 invertebrates	n. 无脊椎动物
 inverted	adj. 倒置的
 inverter	n. 逆变器
+inverters	n. 逆变器
 inverting	v. 倒置
 invest	v. 投资
 invested	v. 投资
@@ -20968,6 +21239,8 @@ ism	n. 主义
 ismael	n. 伊斯梅尔
 ismail	n. 伊斯梅尔
 iso	n. 国际标准化组织
+isobar	n. 等压线
+isobars	n. 等压线
 isobject	v. 是对象
 isolate	v. 隔离
 isolated	adj. 孤立的
@@ -20976,8 +21249,12 @@ isolating	v. 隔离
 isolation	n. 隔离
 isolationism	n. 孤立主义
 isolationist	n. 孤立主义者
+isomer	n. 异构体
+isomers	n. 异构体
 isometric	adj. 等距的
 isomorphic	adj. 同构的
+isotherm	n. 等温线
+isotherms	n. 等温线
 isotope	n. 同位素
 isotopes	n. 同位素
 isotopic	adj. 同位素的
@@ -21003,6 +21280,7 @@ issues	n. 问题
 issuing	v. 发行	v. 发布
 istanbul	n. 伊斯坦布尔
 isthmus	n. 地峡
+isthmuses	n. 地峡
 istio	n. Istio
 isundef	v. 未定义
 isuzu	n. 五十铃
@@ -21194,6 +21472,8 @@ jefferson	n. 杰斐逊
 jeffery	n. 杰弗里
 jeffrey	n. 杰弗里
 jehovah	n. 耶和华
+jejuna	n. 空肠
+jejunum	n. 空肠
 jekyll	n. 杰基尔
 jekylling	v. Jekyll构建
 jekyllrb	n. Jekyll
@@ -21439,6 +21719,7 @@ judgment	n. 判断
 judgmental	adj. 爱评判的
 judgments	n. 判断
 judicial	adj. 司法的
+judiciaries	n. 司法机构
 judiciary	n. 司法机构
 judicious	adj. 明智的
 judith	n. 朱迪思
@@ -21561,12 +21842,14 @@ kalahari	n. 卡拉哈里
 kalamazoo	n. 卡拉马祖
 kale	n. 羽衣甘蓝
 kaleidoscope	n. 万花筒
+kaleidoscopes	n. 万花筒
 kali	n. 卡莉
 kama	n. 伽摩
 kamehameha	n. 卡美哈梅哈
 kamikaze	n. 神风特攻队
 kampala	n. 坎帕拉
 kana	n. 假名
+kanas	n. 假名
 kanban	n. 看板
 kandahar	n. 坎大哈
 kane	n. 凯恩
@@ -21579,6 +21862,7 @@ kanpur	n. 坎普尔
 kansas	n. 堪萨斯
 kant	n. 康德
 kappa	n. 卡帕
+kappas	n. 卡帕
 kara	n. 卡拉
 karachi	n. 卡拉奇
 karaoke	n. 卡拉OK
@@ -21808,12 +22092,14 @@ kilometre	n. 千米
 kilometres	n. 公里
 kilos	n. 公斤
 kilowatt	n. 千瓦
+kilowatts	n. 千瓦
 kilt	n. 苏格兰裙
 kim	n. 金
 kimberley	n. 金伯利
 kimberly	n. 金伯利
 kimchi	n. 泡菜
 kimono	n. 和服
+kimonos	n. 和服
 kin	n. 亲属	n. 家人
 kinase	n. 激酶
 kind	n. 种类
@@ -22120,6 +22406,7 @@ lakefront	n. 湖滨
 lakeland	n. 莱克兰
 lakes	n. 湖泊
 lakeshore	n. 湖岸
+lakeshores	n. 湖岸
 lakeside	n. 湖边
 lakewood	n. 莱克伍德
 lakota	n. 拉科塔
@@ -22175,6 +22462,7 @@ landlords	n. 房东
 landmark	n. 地标
 landmarks	n. 地标	n. 里程碑
 landmass	n. 大陆
+landmine	n. 地雷
 landmines	n. 地雷
 landon	n. 兰登
 landowner	n. 地主
@@ -22228,6 +22516,7 @@ lara	n. 劳拉
 laramie	n. 拉勒米
 larceny	n. 盗窃罪
 larch	n. 落叶松
+larches	n. 落叶松
 lard	n. 猪油
 larder	n. 食品储藏室
 laredo	n. 拉雷多
@@ -22244,6 +22533,7 @@ larson	n. 拉森
 larva	n. 幼虫
 larvae	n. 幼虫
 larval	adj. 幼虫的
+laryngeal	adj. 喉部的
 larynx	n. 喉
 las	n. 拉斯
 lasagna	n. 千层面
@@ -22505,10 +22795,12 @@ legality	n. 合法性
 legalization	n. 合法化
 legalize	v. 合法化
 legalized	v. 合法化
+legalizes	v. 合法化
 legalizing	v. 合法化
 legally	adv. 合法地
 legate	n. 使节
 legation	n. 公使馆
+legations	n. 公使馆
 legend	n. 传说	n. 传奇
 legendary	adj. 传奇的
 legends	n. 传说	n. 传奇
@@ -22520,6 +22812,7 @@ legion	n. 军团
 legions	n. 军团
 legislate	v. 立法
 legislated	v. 立法
+legislates	v. 立法
 legislating	v. 立法
 legislation	n. 立法	n. 法规
 legislative	adj. 立法的
@@ -22556,6 +22849,7 @@ lemme	phr. 让我
 lemmings	n. 旅鼠
 lemon	n. 柠檬
 lemonade	n. 柠檬水
+lemonades	n. 柠檬水
 lemons	n. 柠檬
 lemur	n. 狐猴
 lemurs	n. 狐猴
@@ -22646,6 +22940,8 @@ letting	v. 让	v. 允许
 lettuce	n. 生菜
 leukaemia	n. 白血病
 leukemia	n. 白血病
+leukocyte	n. 白细胞
+leukocytes	n. 白细胞
 levant	n. 黎凡特
 levee	n. 堤坝
 levees	n. 堤坝
@@ -23175,6 +23471,7 @@ log	n. 日志	n. 原木
 logan	n. 洛根
 logarithm	n. 对数
 logarithmic	adj. 对数的
+logarithms	n. 对数
 logbook	n. 日志
 logged	v. 记录	v. 登录
 logger	n. 记录器
@@ -23231,6 +23528,7 @@ longhorns	n. 长角牛
 longing	n. 渴望
 longint	n. 长整型
 longitude	n. 经度
+longitudes	n. 经度
 longitudinal	adj. 纵向的
 longitudinally	adv. 纵向地
 longlong	n. 长长整型
@@ -23559,8 +23857,10 @@ lyman	n. 莱曼
 lyme	n. 莱姆
 lymph	n. 淋巴
 lymphatic	adj. 淋巴的
+lymphocyte	n. 淋巴细胞
 lymphocytes	n. 淋巴细胞
 lymphoma	n. 淋巴瘤
+lymphomas	n. 淋巴瘤
 lynch	v. 私刑处死
 lynchburg	n. 林奇堡
 lynched	v. 私刑处死
@@ -23590,6 +23890,7 @@ macabre	adj. 恐怖的
 macadamia	n. 澳洲坚果
 macao	n. 澳门
 macaroni	n. 通心粉
+macaronis	n. 通心粉
 macarthur	n. 麦克阿瑟
 macaulay	n. 麦考利
 macbeth	n. 麦克白
@@ -23600,6 +23901,7 @@ macedonia	n. 马其顿
 macedonian	adj. 马其顿的
 mach	n. 马赫
 machete	n. 砍刀
+machetes	n. 砍刀
 machiavelli	n. 马基雅维利
 machiavellian	adj. 马基雅维利式的
 machinations	n. 阴谋
@@ -23645,6 +23947,7 @@ mademoiselle	n. 小姐
 madera	n. 马德拉
 madge	n. 玛奇
 madhouse	n. 疯人院
+madhouses	n. 疯人院
 madison	n. 麦迪逊
 madly	adv. 疯狂地
 madman	n. 疯子
@@ -23699,6 +24002,7 @@ magnificence	n. 壮丽	n. 宏伟
 magnificent	adj. 壮丽的
 magnificently	adv. 壮丽地
 magnified	adj. 放大的
+magnifies	v. 放大
 magnify	v. 放大
 magnifying	v. 放大
 magnitude	n. 大小	n. 量级
@@ -23732,6 +24036,7 @@ mailhog	n. MailHog
 mailing	n. 邮寄
 mailman	n. 邮递员
 mailmap	n. 邮件映射
+mailmen	n. 邮递员
 mailparser	n. 邮件解析器
 mails	n. 邮件
 mailto	n. 邮件链接
@@ -23949,6 +24254,8 @@ manning	v. 配备人员
 manoeuvre	n. 演习	n. 策略
 manoeuvres	n. 演习
 manoeuvring	v. 操纵
+manometer	n. 压力计
+manometers	n. 压力计
 manor	n. 庄园
 manors	n. 庄园
 manpage	n. 手册页
@@ -24246,6 +24553,7 @@ masturbating	v. 手淫
 masturbation	n. 手淫
 mat	n. 垫子
 matador	n. 斗牛士
+matadors	n. 斗牛士
 match	n. 比赛	n. 匹配
 matchbox	n. 火柴盒
 matched	v. 匹配
@@ -24554,6 +24862,7 @@ meh	int. 哼
 meier	n. 迈耶
 meiji	n. 明治
 meiosis	n. 减数分裂
+meiotic	adj. 减数分裂的
 meir	n. 梅厄
 mekong	n. 湄公河
 mel	n. 梅尔
@@ -24562,6 +24871,7 @@ melancholy	n. 忧郁
 melanie	n. 梅兰妮
 melanin	n. 黑色素
 melanoma	n. 黑色素瘤
+melanomas	n. 黑色素瘤
 melatonin	n. 褪黑素
 melbourne	n. 墨尔本
 meld	v. 融合
@@ -24641,6 +24951,7 @@ mendocino	n. 门多西诺
 mendoza	n. 门多萨
 menial	adj. 卑微的
 meningitis	n. 脑膜炎
+menisci	n. 半月板
 meniscus	n. 半月板
 mennonite	n. 门诺派
 menopausal	adj. 更年期的
@@ -24836,6 +25147,7 @@ mexico	n. 墨西哥
 meyer	n. 迈耶
 meyers	n. 迈耶斯
 mezzanine	n. 夹层
+mezzanines	n. 夹层
 mezzo	adv. 适中
 mfa	n. 多因素认证
 mg	n. 毫克
@@ -24869,6 +25181,7 @@ microbiology	n. 微生物学
 microbiome	n. 微生物组
 microchip	n. 微芯片
 microcosm	n. 微观世界
+microcosms	n. 微观世界
 microfilm	n. 缩微胶卷
 microfinance	n. 小额信贷
 micrograms	n. 微克
@@ -24876,6 +25189,7 @@ micromatch	n. 微匹配
 micron	n. 微米
 micronesia	n. 密克罗尼西亚
 microns	n. 微米
+microorganism	n. 微生物
 microorganisms	n. 微生物
 microphone	n. 麦克风
 microphones	n. 麦克风
@@ -24970,6 +25284,7 @@ mildly	adv. 温和地	adv. 轻微地
 mildred	n. 米尔德丽德
 mile	n. 英里
 mileage	n. 里程
+mileages	n. 里程
 miler	n. 一英里赛跑选手
 miles	n. 英里
 milestone	n. 里程碑
@@ -25176,6 +25491,8 @@ miscellaneous	adj. 杂项的
 miscellany	n. 杂集
 mischief	n. 恶作剧
 mischievous	adj. 淘气
+miscibility	n. 混溶性
+miscible	adj. 可混溶的
 miscommunication	n. 沟通不畅
 misconception	n. 误解
 misconceptions	n. 误解
@@ -25216,6 +25533,7 @@ misinterpreted	v. 误解
 misjudged	v. 误判
 mislead	v. 误导
 misleading	adj. 误导的
+misleads	v. 误导
 misled	v. 误导
 mismanaged	v. 管理不善
 mismanagement	n. 管理不善
@@ -25294,7 +25612,9 @@ mitm	n. 中间人
 mitmproxy	n. 中间人代理
 mitochondria	n. 线粒体
 mitochondrial	adj. 线粒体的
+mitochondrion	n. 线粒体
 mitosis	n. 有丝分裂
+mitotic	adj. 有丝分裂的
 mitral	adj. 二尖瓣的
 mitre	n. 主教冠
 mitsubishi	n. 三菱
@@ -25470,6 +25790,7 @@ molina	n. 莫利纳
 moll	n. 莫尔
 mollie	n. 莫莉
 molluscs	n. 软体动物
+mollusk	n. 软体动物
 mollusks	n. 软体动物
 molly	n. 莫莉
 molotov	n. 莫洛托夫
@@ -25550,6 +25871,7 @@ monopolies	n. 垄断
 monopolistic	adj. 垄断的
 monopoly	n. 垄断
 monorail	n. 单轨
+monorails	n. 单轨
 monorepo	n. 单仓库
 monorepos	n. 单仓库
 monospace	adj. 等宽
@@ -25566,12 +25888,14 @@ monsanto	n. 孟山都
 monsieur	n. 先生
 monsignor	n. 阁下
 monsoon	n. 季风
+monsoons	n. 季风
 monster	n. 怪物
 monsters	n. 怪物
 monstrosity	n. 怪物
 monstrous	adj. 巨大的
 mont	n. 蒙特
 montage	n. 蒙太奇
+montages	n. 蒙太奇
 montague	n. 蒙塔古
 montaigne	n. 蒙田
 montana	n. 蒙大拿
@@ -25670,6 +25994,7 @@ morpheus	n. 摩耳甫斯
 morphine	n. 吗啡
 morphing	v. 变形
 morphological	adj. 形态
+morphologies	n. 形态
 morphology	n. 形态学
 morphs	v. 变形
 morris	n. 莫里斯
@@ -25725,6 +26050,7 @@ motherfucking	adj. 该死的
 motherhood	n. 母性
 mothering	n. 母亲般的照料
 motherland	n. 祖国
+motherlands	n. 祖国
 motherly	adj. 慈母般的
 mothers	n. 母亲
 moths	n. 蛾
@@ -25751,6 +26077,7 @@ motorbike	n. 摩托车
 motorbikes	n. 摩托车
 motorboat	n. 摩托艇
 motorcade	n. 车队
+motorcades	n. 车队
 motorcycle	n. 摩托车
 motorcycles	n. 摩托车
 motorcyclist	n. 摩托车手
@@ -25930,6 +26257,7 @@ multiple	adj. 多个的
 multiples	n. 倍数
 multiplex	n. 多厅影院
 multiplication	n. 乘法
+multiplications	n. 乘法
 multiplicative	adj. 乘法的
 multiplicity	n. 多样性
 multiplied	v. 倍增
@@ -26093,6 +26421,7 @@ myanmar	n. 缅甸
 myers	n. 迈尔斯
 myles	n. 迈尔斯
 myocardial	adj. 心肌的
+myocardium	n. 心肌
 myopia	n. 近视
 myopic	adj. 近视的
 myra	n. 迈拉
@@ -26124,6 +26453,7 @@ myvariable	n. 我的变量
 n	n. 北
 na	n. 钠
 naan	n. 馕
+naans	n. 馕
 nab	v. 逮捕
 nabbed	v. 抓住	v. 逮捕
 nabokov	n. 纳博科夫
@@ -26227,6 +26557,8 @@ narrowest	adj. 最窄的
 narrowing	v. 收窄
 narrowly	adv. 勉强地	adv. 狭窄地
 narrows	v. 变窄
+narwhal	n. 独角鲸
+narwhals	n. 独角鲸
 nary	adj. 一个也没有
 nasa	n. 美国宇航局
 nasal	adj. 鼻的
@@ -26349,6 +26681,7 @@ neatly	adv. 整洁地
 neb	n. 内布
 nebraska	n. 内布拉斯加
 nebula	n. 星云
+nebulae	n. 星云
 nebulous	adj. 模糊的
 necessarily	adv. 必然
 necessary	adj. 必要的
@@ -26365,6 +26698,7 @@ necklaces	n. 项链
 neckline	n. 领口
 necks	n. 脖子
 necktie	n. 领带
+neckties	n. 领带
 necromancer	n. 巫师
 necrosis	n. 坏死
 necrotic	adj. 坏死的
@@ -26518,6 +26852,7 @@ neutral	adj. 中立的
 neutrality	n. 中立
 neutralize	v. 中和
 neutralized	v. 中和	v. 使无效
+neutralizes	v. 中和
 neutralizing	v. 中和
 neutrals	n. 中立者
 neutrino	n. 中微子
@@ -26567,6 +26902,7 @@ newspapers	n. 报纸
 newsprint	n. 新闻纸
 newsreader	n. 新闻播音员
 newsreel	n. 新闻片
+newsreels	n. 新闻片
 newsroom	n. 新闻编辑室
 newsstand	n. 报摊
 newsstands	n. 报摊
@@ -26595,6 +26931,7 @@ nib	n. 笔尖
 nibble	v. 小口咬	v. 啃
 nibbles	n. 小口咬
 nibbling	v. 啃
+nibs	n. 笔尖
 nicaragua	n. 尼加拉瓜
 nicaraguan	adj. 尼加拉瓜的
 nice	adj. 好的
@@ -26653,6 +26990,7 @@ nightmarish	adj. 噩梦般的
 nights	n. 夜晚
 nightshade	n. 茄属植物
 nightstand	n. 床头柜
+nightstands	n. 床头柜
 nighttime	n. 夜间
 nihilism	n. 虚无主义
 nihilistic	adj. 虚无主义的
@@ -26725,6 +27063,7 @@ nocomma	n. 无逗号
 nocookie	n. 无Cookie
 nocturnal	adj. 夜间的
 nocturne	n. 夜曲
+nocturnes	n. 夜曲
 nod	v. 点头
 nodal	adj. 节点的
 nodded	v. 点头
@@ -26738,6 +27077,7 @@ nodep	n. 节点P
 nodeptr	n. 节点指针
 nodes	n. 节点
 nods	v. 点头
+nodule	n. 结节
 nodules	n. 结节
 noe	n. 诺厄
 noel	n. 诺埃尔
@@ -26878,6 +27218,7 @@ not	adv. 不
 notable	adj. 显著的
 notables	n. 名人
 notably	adv. 尤其
+notaries	n. 公证人
 notarray	adj. 非数组
 notary	n. 公证人
 notation	n. 记号	n. 符号
@@ -27012,6 +27353,8 @@ numbness	n. 麻木
 numeracy	n. 计算能力
 numeral	n. 数字
 numerals	n. 数字
+numerator	n. 分子
+numerators	n. 分子
 numeric	adj. 数字的
 numerical	adj. 数字的	adj. 数值的
 numerically	adv. 数值上	adv. 数字上
@@ -27073,6 +27416,7 @@ oaks	n. 橡树
 oar	n. 桨
 oars	n. 桨
 oas	n. 美洲国家组织
+oases	n. 绿洲
 oasis	n. 绿洲
 oat	n. 燕麦
 oates	n. 奥茨
@@ -27132,6 +27476,7 @@ oblivious	adj. 未察觉
 oblong	adj. 长方形的
 obnoxious	adj. 讨厌的	adj. 可憎的
 oboe	n. 双簧管
+oboes	n. 双簧管
 obscene	adj. 淫秽的
 obscenities	n. 淫秽
 obscenity	n. 淫秽
@@ -27230,6 +27575,7 @@ oct	n. 十月
 octagon	n. 八边形
 octagonal	adj. 八角形的
 octane	n. 辛烷
+octanes	n. 辛烷
 octave	n. 八度
 octaves	n. 八度
 octavia	n. 奥克塔维亚
@@ -27264,6 +27610,8 @@ odysseus	n. 奥德修斯
 odyssey	n. 奥德赛
 oe	n. 旧英语
 oedipus	n. 俄狄浦斯
+oesophagi	n. 食管
+oesophagus	n. 食管
 oeuvre	n. 作品
 oeuvres	n. 作品
 of	prep. 的
@@ -27444,6 +27792,7 @@ onkeyup	n. 松开键
 online	adj. 在线的
 onload	n. 加载时
 onloadend	n. 加载结束
+onlooker	n. 旁观者
 onlookers	n. 旁观者
 only	adv. 只
 onmessage	n. 消息事件
@@ -27525,6 +27874,8 @@ openvpn	n. OpenVPN
 openvz	n. OpenVZ
 opera	n. 歌剧
 operable	adj. 可操作的
+operand	n. 操作数
+operands	n. 操作数
 operas	n. 歌剧
 operate	v. 操作
 operated	v. 操作
@@ -27542,6 +27893,7 @@ operators	n. 操作员
 ophelia	n. 奥菲莉娅
 ophthalmic	adj. 眼科的
 ophthalmologist	n. 眼科医生
+ophthalmologists	n. 眼科医生
 ophthalmology	n. 眼科学
 opiate	n. 鸦片剂
 opiates	n. 鸦片制剂
@@ -27626,6 +27978,7 @@ orangutans	n. 猩猩
 oration	n. 演说
 orator	n. 演说家
 oratorio	n. 清唱剧
+orators	n. 演说家
 oratory	n. 演讲术
 orb	n. 球体
 orbit	n. 轨道
@@ -27787,6 +28140,7 @@ osman	n. 奥斯曼
 osmc	n. OSMC
 osmlab	n. OSM实验室
 osmosis	n. 渗透
+osmotic	adj. 渗透的
 ospf	n. OSPF
 osprey	n. 鱼鹰
 ospreys	n. 鱼鹰
@@ -28003,6 +28357,7 @@ overheard	v. 无意中听到
 overheat	v. 过热
 overheated	adj. 过热的
 overheating	n. 过热
+overheats	v. 过热
 overjoyed	adj. 欣喜若狂
 overkill	n. 过度
 overlaid	v. 覆盖
@@ -28153,6 +28508,7 @@ pac	n. 政治行动委员会
 pace	n. 步伐	n. 速度
 paced	adj. 步调的
 pacemaker	n. 起搏器
+pacemakers	n. 起搏器
 pacer	n. 领跑者
 pacers	n. 领跑者
 paces	v. 踱步
@@ -28234,6 +28590,7 @@ painstakingly	adv. 煞费苦心地
 paint	v. 绘画	v. 油漆
 paintball	n. 彩弹
 paintbrush	n. 画笔
+paintbrushes	n. 画笔
 painted	v. 画
 painter	n. 画家
 painters	n. 画家
@@ -28344,6 +28701,7 @@ panned	v. 严厉批评
 panner	n. 平移器
 panning	v. 摇摄
 panorama	n. 全景
+panoramas	n. 全景
 panoramic	adj. 全景的
 pans	n. 平底锅
 pansy	n. 三色堇
@@ -28363,6 +28721,7 @@ papacy	n. 教皇职位
 papal	adj. 教皇的
 paparazzi	n. 狗仔队
 papaya	n. 木瓜
+papayas	n. 木瓜
 paper	n. 纸	n. 报纸
 paperback	n. 平装书
 paperbacks	n. 平装书
@@ -28375,8 +28734,11 @@ par	n. 标准	n. 平价
 para	n. 段落
 parable	n. 寓言
 parables	n. 寓言
+parabola	n. 抛物线
+parabolas	n. 抛物线
 parabolic	adj. 抛物线的
 paracetamol	n. 扑热息痛
+paracetamols	n. 扑热息痛
 parachute	n. 降落伞
 parachutes	n. 降落伞
 parade	n. 游行
@@ -28397,6 +28759,7 @@ paragraphs	n. 段落
 paraguay	n. 巴拉圭
 paralegal	n. 律师助理
 parallax	n. 视差
+parallaxes	n. 视差
 parallel	adj. 平行的
 paralleled	v. 与…平行
 parallelism	n. 平行
@@ -28443,6 +28806,7 @@ parcel	n. 包裹
 parcels	n. 包裹
 parched	adj. 干渴的
 parchment	n. 羊皮纸
+parchments	n. 羊皮纸
 parco	n. PARCO
 pardon	v. 原谅
 pardoned	v. 原谅
@@ -28631,6 +28995,8 @@ patchwork	n. 拼布
 patchy	adj. 不完整的	adj. 斑驳的
 pate	n. 脑袋
 patel	n. 帕特尔
+patella	n. 髌骨
+patellas	n. 髌骨
 patent	n. 专利
 patented	adj. 专利的
 patently	adv. 显然
@@ -28642,6 +29008,7 @@ path	n. 路径
 pathetic	adj. 可怜的	adj. 可悲的
 pathetically	adv. 可怜地
 pathfinder	n. 探路者
+pathfinders	n. 探路者
 pathname	n. 路径名
 pathogen	n. 病原体
 pathogenic	adj. 致病的
@@ -28782,6 +29149,7 @@ peacekeeper	n. 维和人员
 peacekeepers	n. 维和人员
 peacekeeping	n. 维和
 peacemaker	n. 和事佬
+peacemakers	n. 和事佬
 peacetime	n. 和平时期
 peach	n. 桃子
 peaches	n. 桃子
@@ -28885,6 +29253,7 @@ pelted	v. 投掷
 pelts	n. 毛皮
 pelvic	adj. 骨盆的
 pelvis	n. 骨盆
+pelvises	n. 骨盆
 pembroke	n. 彭布罗克
 pen	n. 钢笔
 pena	n. 佩纳
@@ -28903,6 +29272,7 @@ pendant	n. 吊坠
 pendants	n. 吊坠
 pending	adj. 待定
 pendulum	n. 钟摆
+pendulums	n. 钟摆
 penelope	n. 佩内洛普
 penetrate	v. 穿透
 penetrated	v. 穿透
@@ -28915,6 +29285,7 @@ penicillin	n. 青霉素
 penile	adj. 阴茎的
 peninsula	n. 半岛
 peninsular	adj. 半岛的
+peninsulas	n. 半岛
 penis	n. 阴茎
 penises	n. 阴茎
 penitent	adj. 忏悔的
@@ -28958,6 +29329,8 @@ pepperoni	n. 辣香肠
 peppers	n. 辣椒
 peppy	adj. 精力充沛的
 pepsi	n. 百事
+pepsin	n. 胃蛋白酶
+peptic	adj. 消化的
 peptide	n. 肽
 peptides	n. 肽
 pepys	n. 佩皮斯
@@ -29032,10 +29405,15 @@ peripheral	adj. 外围的
 peripherals	n. 外设
 periphery	n. 外围	n. 边缘
 periscope	n. 潜望镜
+periscopes	n. 潜望镜
 perish	v. 死亡
 perishable	adj. 易腐的
 perished	v. 死亡	v. 毁灭
+peristalsis	n. 蠕动
+peristaltic	adj. 蠕动的
 peritoneal	adj. 腹膜的
+peritoneum	n. 腹膜
+peritoneums	n. 腹膜
 perjury	n. 伪证
 perk	n. 额外待遇
 perkins	n. 珀金斯
@@ -29086,6 +29464,7 @@ perplexing	adj. 令人困惑的
 perry	n. 佩里
 persecute	v. 迫害
 persecuted	v. 迫害
+persecutes	v. 迫害
 persecuting	v. 迫害
 persecution	n. 迫害
 persecutions	n. 迫害
@@ -29118,6 +29497,7 @@ personalization	n. 个性化
 personalizations	n. 个性化
 personalize	v. 个性化
 personalized	adj. 个性化的
+personalizes	v. 个性化
 personally	adv. 亲自	adv. 就个人而言
 personals	n. 征友启事
 personas	n. 角色
@@ -29195,6 +29575,7 @@ petrol	n. 汽油
 petroleum	n. 石油
 pets	n. 宠物
 petticoat	n. 衬裙
+petticoats	n. 衬裙
 pettiness	n. 琐碎
 petting	n. 抚摸
 petty	adj. 琐碎的
@@ -29227,6 +29608,9 @@ pharmacists	n. 药剂师
 pharmacological	adj. 药理学的
 pharmacology	n. 药理学
 pharmacy	n. 药房
+pharyngeal	adj. 咽部的
+pharynges	n. 咽
+pharynx	n. 咽
 phase	n. 阶段
 phased	adj. 分阶段的
 phaser	n. 相位器
@@ -29246,6 +29630,7 @@ phenomenally	adv. 惊人
 phenomenological	adj. 现象学的
 phenomenology	n. 现象学
 phenomenon	n. 现象
+phenomenons	n. 现象
 phenotype	n. 表型
 pheromone	n. 信息素
 pheromones	n. 信息素
@@ -29297,6 +29682,7 @@ phoney	adj. 假的
 phonics	n. 拼读
 phoning	v. 打电话
 phonograph	n. 留声机
+phonographs	n. 留声机
 phonological	adj. 音系的
 phonology	n. 音系学
 phony	adj. 假的
@@ -29309,6 +29695,7 @@ phosphorus	n. 磷
 phosphorylation	n. 磷酸化
 photo	n. 照片
 photocopy	v. 复印
+photoelectric	adj. 光电的
 photogenic	adj. 上镜的
 photograph	n. 照片
 photographed	v. 拍照
@@ -29319,6 +29706,7 @@ photographing	v. 拍照
 photographs	n. 照片
 photography	n. 摄影
 photojournalist	n. 摄影记者
+photojournalists	n. 摄影记者
 photon	n. 光子
 photons	n. 光子
 photos	n. 照片
@@ -29362,6 +29750,7 @@ pica	n. 异食癖
 picasso	n. 毕加索
 piccadilly	n. 皮卡迪利
 piccolo	n. 短笛
+piccolos	n. 短笛
 pick	v. 挑选	v. 拾起
 picked	v. 挑选
 picker	n. 采摘者
@@ -29448,6 +29837,7 @@ pillar	n. 柱子
 pillars	n. 柱子
 pillow	n. 枕头
 pillowcase	n. 枕套
+pillowcases	n. 枕套
 pillows	n. 枕头
 pills	n. 药丸
 pillsbury	n. 皮尔斯伯里
@@ -29507,6 +29897,8 @@ pipeline	n. 管道
 pipelines	n. 管道
 piper	n. 吹笛者
 pipes	n. 管道
+pipette	n. 移液管
+pipettes	n. 移液管
 piping	n. 管道
 pippin	n. 皮平
 pips	n. 果核	n. 点
@@ -29526,6 +29918,8 @@ pisses	v. 撒尿
 pissing	v. 撒尿
 pistachio	n. 开心果
 pistachios	n. 开心果
+pistil	n. 雌蕊
+pistils	n. 雌蕊
 pistol	n. 手枪
 pistols	n. 手枪
 piston	n. 活塞
@@ -29593,8 +29987,10 @@ placards	n. 标语牌
 placate	v. 安抚
 place	n. 地方
 placebo	n. 安慰剂
+placebos	n. 安慰剂
 placed	v. 放置
 placeholder	n. 占位符
+placeholders	n. 占位符
 placement	n. 安置
 placements	n. 安置
 placenta	n. 胎盘
@@ -29623,6 +30019,7 @@ plane	n. 飞机
 planes	n. 飞机
 planet	n. 行星
 planetarium	n. 天文馆
+planetariums	n. 天文馆
 planetary	adj. 行星的
 planets	n. 行星
 planing	v. 刨平
@@ -29679,6 +30076,7 @@ platte	n. 普拉特
 platter	n. 大盘
 platters	n. 大盘子
 platypus	n. 鸭嘴兽
+platypuses	n. 鸭嘴兽
 plausibility	n. 合理性
 plausible	adj. 貌似合理的
 plausibly	adv. 貌似合理地
@@ -29879,6 +30277,7 @@ pojos	n. POJO
 poke	v. 戳
 poked	v. 戳
 poker	n. 扑克
+pokers	n. 拨火棍
 pokes	v. 戳	v. 捅
 pokey	adj. 慢的
 poking	v. 戳
@@ -29890,6 +30289,7 @@ polarion	n. Polarion
 polaris	n. 北极星
 polarisation	n. 极化
 polarised	adj. 极化的
+polarities	n. 极性
 polarity	n. 极性
 polarization	n. 极化	n. 两极分化
 polarized	adj. 两极分化的
@@ -29913,6 +30313,7 @@ policyholders	n. 投保人
 policymakers	n. 决策者
 policymaking	n. 政策制定
 polio	n. 小儿麻痹症
+polios	n. 小儿麻痹症
 polish	v. 抛光
 polished	adj. 抛光的	adj. 优雅的
 polishes	v. 擦亮
@@ -29937,7 +30338,9 @@ pollack	n. 鳕鱼
 pollard	n. 波拉德
 polled	v. 投票
 pollen	n. 花粉
+pollinate	v. 授粉
 pollinated	v. 授粉
+pollinates	v. 授粉
 pollination	n. 授粉
 pollinators	n. 传粉者
 polling	n. 投票	n. 民意调查
@@ -29975,6 +30378,7 @@ polynesia	n. 波利尼西亚
 polynesian	adj. 波利尼西亚的
 polynomial	n. 多项式
 polynomials	n. 多项式
+polyp	n. 息肉
 polypropylene	n. 聚丙烯
 polyps	n. 息肉
 polystyrene	n. 聚苯乙烯
@@ -30059,6 +30463,7 @@ porcelain	n. 瓷器
 porch	n. 门廊
 porches	n. 门廊
 porcupine	n. 豪猪
+porcupines	n. 豪猪
 pore	n. 毛孔
 pores	n. 毛孔
 pork	n. 猪肉
@@ -30152,6 +30557,7 @@ postcolonial	adj. 后殖民的
 postcondition	n. 后置条件
 postcss	n. PostCSS
 postdoc	n. 博士后
+postdocs	n. 博士后
 postdoctoral	adj. 博士后
 posted	v. 发布
 poster	n. 海报
@@ -30218,6 +30624,7 @@ pots	n. 锅	n. 罐
 potsdam	n. 波茨坦
 potted	adj. 盆栽的
 potter	n. 陶工	n. 陶艺家
+potteries	n. 陶器厂
 potters	n. 陶工
 pottery	n. 陶器
 potting	v. 盆栽
@@ -30452,6 +30859,7 @@ pregnancies	n. 怀孕
 pregnancy	n. 怀孕
 pregnant	adj. 怀孕的
 preheat	v. 预热
+preheats	v. 预热
 prehistoric	adj. 史前的
 prehistory	n. 史前
 preinstall	v. 预安装
@@ -30487,6 +30895,7 @@ premises	n. 场所
 premium	n. 保费
 premiums	n. 保费	n. 溢价
 premonition	n. 预感
+premonitions	n. 预感
 premultiplied	v. 预乘
 prenatal	adj. 产前的
 prentice	n. 普伦蒂斯
@@ -30530,6 +30939,7 @@ preprocessor	n. 预处理器
 preprocessors	n. 预处理器
 prepublish	v. 预发布
 prequel	n. 前传
+prequels	n. 前传
 prerelease	n. 预发布
 prereleases	n. 预发布
 prerequisite	n. 前提
@@ -30723,6 +31133,7 @@ prioritise	v. 优先考虑
 prioritization	n. 优先排序
 prioritize	v. 优先
 prioritized	v. 优先
+prioritizes	v. 优先处理
 prioritizing	v. 优先
 priority	n. 优先
 priors	n. 前科
@@ -30747,6 +31158,7 @@ privatised	v. 私有化
 privatization	n. 私有化
 privatize	v. 私有化
 privatized	adj. 私有化的
+privatizes	v. 私有化
 privilege	n. 特权
 privileged	adj. 有特权的
 privileges	n. 特权
@@ -30815,6 +31227,7 @@ prod	v. 戳
 prodded	v. 催促
 prodding	n. 督促
 prodigal	adj. 挥霍的	adj. 浪费的
+prodigies	n. 神童
 prodigious	adj. 巨大的	adj. 惊人的
 prodigy	n. 神童
 produce	v. 生产	v. 产生
@@ -30878,6 +31291,7 @@ progenitor	n. 祖先
 progenitors	n. 祖先
 progeny	n. 后代
 progesterone	n. 孕酮
+prognoses	n. 预后
 prognosis	n. 预后
 prognostic	adj. 预后的
 program	n. 程序
@@ -31087,6 +31501,7 @@ protections	n. 保护
 protective	adj. 保护的
 protector	n. 保护者	n. 保护装置
 protectorate	n. 保护国
+protectorates	n. 保护国
 protectors	n. 保护者
 protects	v. 保护
 protein	n. 蛋白质
@@ -31196,6 +31611,7 @@ pseudonym	n. 笔名
 pseudonyms	n. 笔名
 pseudorandom	adj. 伪随机
 pseudoscience	n. 伪科学
+pseudosciences	n. 伪科学
 pseudoterminal	n. 伪终端
 psi	n. 普赛	n. Ψ
 psoriasis	n. 银屑病
@@ -31363,6 +31779,7 @@ puny	adj. 弱小的
 punycode	n. Punycode
 pup	n. 小狗
 pupa	n. 蛹
+pupae	n. 蛹
 pupil	n. 学生	n. 瞳孔
 pupils	n. 学生	n. 瞳孔
 puppet	n. 木偶
@@ -31385,6 +31802,7 @@ puree	n. 浓汤
 purely	adv. 纯粹地
 purer	adj. 更纯的
 purest	adj. 最纯的
+purgatories	n. 炼狱
 purgatory	n. 炼狱
 purge	v. 清除
 purged	v. 清除
@@ -31472,6 +31890,9 @@ pylance	n. Pylance
 pyle	n. 派尔
 pylon	n. 塔架
 pylons	n. 塔架
+pylori	n. 幽门
+pyloric	adj. 幽门的
+pylorus	n. 幽门
 pym	n. 皮姆
 pymdownx	n. PyMDownX
 pyongyang	n. 平壤
@@ -31540,6 +31961,7 @@ quant	n. 量化分析师
 quantifiable	adj. 可量化的
 quantification	n. 量化
 quantified	v. 量化
+quantifies	v. 量化
 quantify	v. 量化
 quantifying	v. 量化
 quantile	n. 分位数
@@ -31624,6 +32046,7 @@ quickie	n. 快餐
 quickly	adv. 快速地
 quickness	n. 敏捷
 quicksand	n. 流沙
+quicksands	n. 流沙
 quicksilver	n. 水银
 quicksort	n. 快速排序
 quickstart	n. 快速入门
@@ -31963,6 +32386,7 @@ rates	n. 费率	n. 价格
 rather	adv. 相当	adv. 宁愿
 ratification	n. 批准
 ratified	v. 批准
+ratifies	v. 批准
 ratify	v. 批准
 rating	n. 评级
 ratings	n. 评级
@@ -31976,6 +32400,7 @@ rationality	n. 理性
 rationalization	n. 合理化
 rationalize	v. 合理化
 rationalized	v. 合理化
+rationalizes	v. 合理化
 rationally	adv. 理性地
 rationing	n. 配给
 rations	n. 配给
@@ -31986,6 +32411,7 @@ rattle	v. 嘎嘎作响
 rattled	adj. 慌乱的
 rattles	v. 嘎嘎响
 rattlesnake	n. 响尾蛇
+rattlesnakes	n. 响尾蛇
 rattling	adj. 咔嗒响的
 raucous	adj. 喧闹的
 raul	n. 劳尔
@@ -32061,6 +32487,7 @@ reactor	n. 反应堆
 reactors	n. 反应堆
 reacts	v. 反应
 read	v. 读
+readabilities	n. 可读性
 readability	n. 可读性
 readable	adj. 易读的
 readdir	v. 读目录
@@ -32330,6 +32757,7 @@ reconstructing	v. 重建
 reconstruction	n. 重建
 reconstructions	n. 重建
 reconstructive	adj. 重建的
+reconstructs	v. 重建
 reconvene	v. 重新召集
 record	n. 记录	n. 唱片
 recorded	adj. 录制的
@@ -32372,10 +32800,12 @@ rectangular	adj. 矩形的
 rectification	n. 纠正
 rectified	v. 纠正	v. 整流
 rectifier	n. 整流器
+rectifiers	n. 整流器
 rectify	v. 纠正	v. 矫正
 rector	n. 校长
 rectory	n. 教区长住宅
 rectum	n. 直肠
+rectums	n. 直肠
 recuperate	v. 恢复	v. 康复
 recuperating	v. 恢复
 recuperation	n. 恢复
@@ -32419,6 +32849,7 @@ redemptive	adj. 救赎的
 redesign	v. 重新设计
 redesigned	v. 重新设计
 redesigning	v. 重新设计
+redesigns	v. 重新设计
 redetect	v. 重新检测
 redetected	v. 重新检测
 redetection	n. 重新检测
@@ -32509,6 +32940,7 @@ refactor	v. 重构
 refactored	v. 重构
 refactoring	n. 重构
 refactorings	n. 重构
+refactors	v. 重构
 refcount	n. 引用计数
 refcounting	n. 引用计数
 refer	v. 参考
@@ -32692,6 +33124,7 @@ regrouped	v. 重新集结
 regrouping	v. 重新组合
 regrowth	n. 再生
 regular	adj. 常规的	adj. 定期的
+regularities	n. 规律性
 regularity	n. 规律性
 regularly	adv. 定期地
 regulars	n. 常客	n. 正规军
@@ -33092,6 +33525,7 @@ repentance	n. 悔改
 repented	v. 后悔
 repercussions	n. 后果
 repertoire	n. 剧目
+repertoires	n. 剧目
 repertory	n. 剧目
 repetition	n. 重复
 repetitions	n. 重复
@@ -33289,6 +33723,7 @@ resettled	v. 重新安置
 resettlement	n. 重新安置
 reshape	v. 重塑
 reshaped	v. 重塑
+reshapes	v. 重塑
 reshaping	v. 重塑
 reshuffle	n. 改组
 reside	v. 居住
@@ -33406,6 +33841,7 @@ restless	adj. 不安的
 restlessness	n. 不安	n. 烦躁
 restock	v. 补货
 restocking	v. 补货
+restocks	v. 补货
 restoration	n. 恢复	n. 修复
 restorations	n. 修复
 restorative	adj. 恢复的
@@ -33507,6 +33943,7 @@ reticent	adj. 沉默的
 reticulum	n. 网状组织
 retina	n. 视网膜
 retinal	adj. 视网膜的
+retinas	n. 视网膜
 retinue	n. 随从
 retire	v. 退休
 retired	adj. 退休的
@@ -33836,6 +34273,7 @@ ringo	n. 林戈
 rings	n. 戒指
 ringside	n. 台边
 ringtone	n. 铃声
+ringtones	n. 铃声
 rink	n. 溜冰场
 rinks	n. 溜冰场
 rinse	v. 冲洗
@@ -33919,6 +34357,7 @@ roadmap	n. 路线图
 roadmaps	n. 路线图
 roads	n. 道路
 roadshow	n. 路演
+roadshows	n. 路演
 roadside	n. 路边
 roadster	n. 跑车
 roadway	n. 车道	n. 路面
@@ -33935,6 +34374,7 @@ roaring	adj. 咆哮的
 roars	v. 咆哮
 roast	v. 烤
 roasted	adj. 烤的
+roaster	n. 烤炉
 roasters	n. 烤炉
 roasting	v. 烤
 roasts	n. 烤肉
@@ -34430,6 +34870,7 @@ sacrifices	n. 牺牲
 sacrificial	adj. 牺牲的
 sacrificing	v. 牺牲
 sacrilege	n. 亵渎
+sacrum	n. 骶骨
 sacs	n. 囊
 sad	adj. 悲伤
 sadat	n. 萨达特
@@ -34572,6 +35013,7 @@ samoan	n. 萨摩亚人
 sample	n. 样本	n. 样品
 sampled	v. 采样
 sampler	n. 采样器
+samplers	n. 采样器
 samples	n. 样本
 sampling	n. 采样
 sampson	n. 桑普森
@@ -34583,6 +35025,7 @@ samurai	n. 武士
 san	n. 圣
 sana	n. 萨那
 sanatorium	n. 疗养院
+sanatoriums	n. 疗养院
 sanchez	n. 桑切斯
 sancho	n. 桑丘
 sanctification	n. 神圣化
@@ -34639,6 +35082,7 @@ santiago	n. 圣地亚哥
 santos	n. 桑托斯
 sap	n. 树液
 sapiens	n. 智人
+sapling	n. 树苗
 saplings	n. 树苗
 sapphire	n. 蓝宝石
 sapphires	n. 蓝宝石
@@ -34656,6 +35100,7 @@ sarcasm	n. 讽刺
 sarcastic	adj. 讽刺的
 sarcastically	adv. 讽刺地
 sarcoma	n. 肉瘤
+sarcomas	n. 肉瘤
 sarcophagus	n. 石棺
 sardine	n. 沙丁鱼
 sardines	n. 沙丁鱼
@@ -34701,6 +35146,7 @@ satisfying	adj. 令人满意的
 sats	n. 学术能力评估测试
 saturate	v. 饱和
 saturated	adj. 饱和的
+saturates	v. 饱和
 saturation	n. 饱和
 saturday	n. 星期六
 saturdays	n. 星期六
@@ -34772,6 +35218,7 @@ scabs	n. 痂
 scada	n. 数据采集与监控
 scaffold	n. 脚手架
 scaffolding	n. 脚手架
+scaffolds	n. 脚手架
 scala	n. Scala
 scalability	n. 可扩展性
 scalable	adj. 可扩展的
@@ -34786,6 +35233,7 @@ scalloped	adj. 扇形的
 scallops	n. 扇贝
 scalp	n. 头皮
 scalpel	n. 手术刀
+scalpels	n. 手术刀
 scalping	v. 倒卖
 scalps	n. 头皮
 scaly	adj. 鳞状的
@@ -34810,6 +35258,8 @@ scant	adj. 不足的
 scantily	adv. 不足地
 scapegoat	n. 替罪羊
 scapegoats	n. 替罪羊
+scapula	n. 肩胛骨
+scapulae	n. 肩胛骨
 scapy	n. Scapy
 scar	n. 疤痕
 scarab	n. 圣甲虫
@@ -34819,6 +35269,7 @@ scarcely	adv. 几乎不
 scarcity	n. 稀缺
 scare	v. 惊吓
 scarecrow	n. 稻草人
+scarecrows	n. 稻草人
 scared	adj. 害怕
 scares	v. 惊吓
 scarf	n. 围巾
@@ -34890,6 +35341,7 @@ scholastic	adj. 学术的
 school	n. 学校
 schoolboy	n. 男生	n. 学童
 schoolboys	n. 男生
+schoolchild	n. 学童
 schoolchildren	n. 学童
 schooled	v. 教育
 schooler	n. 学生
@@ -35065,6 +35517,7 @@ scrollinfo	n. 滚动信息
 scrolling	n. 滚动
 scrolls	n. 卷轴
 scrooge	n. 吝啬鬼
+scrota	n. 阴囊
 scrotum	n. 阴囊
 scrub	v. 擦洗	v. 取消
 scrubbable	adj. 可擦洗的
@@ -35114,6 +35567,7 @@ sdram	n. SDRAM
 se	n. 东南
 sea	n. 海
 seabed	n. 海床
+seabird	n. 海鸟
 seabirds	n. 海鸟
 seaboard	n. 沿海地区
 seafarers	n. 海员
@@ -35124,6 +35578,7 @@ seafront	n. 海滨
 seagull	n. 海鸥
 seagulls	n. 海鸥
 seahorse	n. 海马
+seahorses	n. 海马
 seal	n. 印章	n. 海豹
 sealant	n. 密封剂
 sealed	v. 密封
@@ -35140,6 +35595,7 @@ seams	n. 接缝
 seamstress	n. 女裁缝
 sean	n. 肖恩
 seaplane	n. 水上飞机
+seaplanes	n. 水上飞机
 seaport	n. 海港
 sear	v. 灼烧
 search	v. 搜索
@@ -35151,6 +35607,7 @@ searchers	n. 搜索者
 searches	v. 搜索
 searching	v. 搜索
 searchlight	n. 探照灯
+searchlights	n. 探照灯
 seared	adj. 烤焦
 searing	adj. 灼热的	adj. 剧痛的
 sears	v. 烧焦	v. 灼伤
@@ -35421,6 +35878,7 @@ sentries	n. 哨兵
 sentry	n. 哨兵
 seoul	n. 首尔
 sep	n. 九月
+sepal	n. 萼片
 sepals	n. 萼片
 separable	adj. 可分离的
 separate	adj. 分开的
@@ -35468,6 +35926,7 @@ serendipity	n. 机缘巧合
 serene	adj. 宁静的
 serengeti	n. 塞伦盖蒂
 serenity	n. 宁静
+serf	n. 农奴
 serfs	n. 农奴
 serge	n. 哔叽
 sergeant	n. 中士	n. 警官
@@ -35711,6 +36170,7 @@ sharply	adv. 急剧地	adv. 锐利地
 sharpness	n. 锋利
 sharps	n. 升号
 sharpshooter	n. 神枪手
+sharpshooters	n. 神枪手
 shas	n. SHA
 shasta	n. 沙斯塔
 shasum	n. SHA校验
@@ -35751,6 +36211,7 @@ sheen	n. 光泽
 sheena	n. 希娜
 sheep	n. 羊
 sheepskin	n. 羊皮
+sheepskins	n. 羊皮
 sheer	adj. 纯粹的
 sheet	n. 床单	n. 纸张
 sheeting	n. 板材	n. 薄膜
@@ -35880,8 +36341,10 @@ shocks	n. 震惊	n. 冲击
 shoddy	adj. 劣质的
 shoe	n. 鞋
 shoebox	n. 鞋盒
+shoelace	n. 鞋带
 shoelaces	n. 鞋带
 shoemaker	n. 鞋匠
+shoemakers	n. 鞋匠
 shoes	n. 鞋
 shoestring	n. 鞋带	n. 小额资金
 shogun	n. 将军
@@ -35940,6 +36403,7 @@ shortpress	n. 短按
 shorts	n. 短裤
 shortsighted	adj. 近视的
 shortstop	n. 游击手
+shortstops	n. 游击手
 shortwave	n. 短波
 shorty	n. 矮子
 shot	n. 射击	n. 照片
@@ -36168,6 +36632,7 @@ silhouette	n. 轮廓
 silhouettes	n. 剪影
 silica	n. 二氧化硅
 silicate	n. 硅酸盐
+silicates	n. 硅酸盐
 silicon	n. 硅
 silicone	n. 硅胶
 silk	n. 丝绸
@@ -36266,6 +36731,7 @@ sinister	adj. 邪恶的
 sink	v. 下沉
 sinker	n. 铅坠
 sinkhole	n. 天坑
+sinkholes	n. 天坑
 sinking	v. 下沉
 sinks	n. 水槽
 sinned	v. 犯罪
@@ -36425,6 +36891,7 @@ skunk	n. 臭鼬
 skunks	n. 臭鼬
 sky	n. 天空
 skydive	v. 跳伞
+skydives	v. 跳伞
 skydiving	n. 跳伞
 skye	n. 斯凯岛
 skylight	n. 天窗
@@ -36468,6 +36935,7 @@ slashed	v. 猛砍	v. 削减
 slasher	n. 砍杀者
 slashes	v. 削减
 slashing	v. 削减	v. 砍
+slat	n. 板条
 slate	n. 石板
 slated	adj. 预定
 slater	n. 斯莱特
@@ -36476,6 +36944,7 @@ slats	n. 板条
 slaughter	n. 屠杀
 slaughtered	v. 屠杀	v. 屠宰
 slaughterhouse	n. 屠宰场
+slaughterhouses	n. 屠宰场
 slaughtering	v. 屠杀
 slav	n. 斯拉夫人
 slave	n. 奴隶
@@ -36524,6 +36993,7 @@ sli	n. 可扩展链接接口
 slice	n. 切片	n. 薄片
 sliced	adj. 切片的
 slicer	n. 切片机
+slicers	n. 切片机
 slices	n. 切片	n. 部分
 slicing	v. 切片
 slick	adj. 光滑的	adj. 熟练的
@@ -36547,6 +37017,7 @@ sling	n. 吊索
 slinging	v. 投掷
 slings	n. 弹弓
 slingshot	n. 弹弓
+slingshots	n. 弹弓
 slinky	n. 弹簧玩具
 slip	v. 滑倒
 slipknot	n. 活结
@@ -36651,6 +37122,7 @@ smarts	n. 智慧	n. 聪明
 smartsymbols	n. 智能符号
 smarttabs	n. 智能制表符
 smartwatch	n. 智能手表
+smartwatches	n. 智能手表
 smash	v. 粉碎
 smashed	v. 粉碎
 smashes	v. 打碎	v. 猛击
@@ -36671,6 +37143,7 @@ smells	v. 闻
 smelly	adj. 臭的
 smelt	v. 熔炼
 smelter	n. 冶炼厂
+smelters	n. 冶炼厂
 smelting	n. 冶炼
 smile	v. 微笑
 smiled	v. 微笑
@@ -36781,6 +37254,7 @@ snider	adj. 挖苦的
 sniff	v. 嗅	v. 闻
 sniffed	v. 嗅
 sniffer	n. 嗅探器
+sniffers	n. 嗅探器
 sniffing	v. 嗅
 sniffs	v. 嗅	v. 闻
 snip	v. 剪	v. 剪断
@@ -36829,6 +37303,7 @@ snowflake	n. 雪花
 snowflakes	n. 雪花
 snowing	v. 下雪
 snowman	n. 雪人
+snowmen	n. 雪人
 snowmobile	n. 雪地摩托
 snows	n. 积雪
 snowstorm	n. 暴风雪
@@ -36909,6 +37384,7 @@ sofas	n. 沙发
 sofia	n. 索菲亚
 soft	adj. 软的
 softball	n. 垒球
+softballs	n. 垒球
 soften	v. 软化
 softened	v. 软化	v. 变软
 softener	n. 软化剂
@@ -36944,6 +37420,7 @@ solemn	adj. 庄严的
 solemnity	n. 庄严
 solemnly	adv. 庄严地
 solenoid	n. 螺线管
+solenoids	n. 螺线管
 soles	n. 鞋底	n. 脚底
 solicit	v. 征求
 solicitation	n. 请求	n. 征求
@@ -36976,6 +37453,7 @@ solstice	n. 至日
 solubility	n. 溶解度
 soluble	adj. 可溶的
 solute	n. 溶质
+solutes	n. 溶质
 solution	n. 解决方案
 solutions	n. 解决方案
 solvable	adj. 可解决的
@@ -37018,7 +37496,9 @@ sonatas	n. 奏鸣曲
 sondheim	n. 桑德海姆
 song	n. 歌曲
 songbird	n. 鸣禽
+songbirds	n. 鸣禽
 songbook	n. 歌本
+songbooks	n. 歌本
 songs	n. 歌曲
 songwriter	n. 词曲作者
 songwriters	n. 词曲作者
@@ -37148,6 +37628,7 @@ sp	n. 西班牙语
 spa	n. 水疗	n. 温泉
 space	n. 空间	n. 太空
 spacecraft	n. 航天器
+spacecrafts	n. 航天器
 spaced	adj. 间隔的	adj. 留空的
 spaceflight	n. 航天
 spaceport	n. 航天港
@@ -37180,6 +37661,7 @@ spanked	v. 打屁股
 spanking	n. 打屁股
 spanned	v. 跨越
 spanner	n. 扳手
+spanners	n. 扳手
 spanning	v. 跨越
 spans	v. 跨越
 spar	v. 争论
@@ -37300,6 +37782,7 @@ speeches	n. 演讲
 speechless	adj. 无语的
 speed	n. 速度
 speedboat	n. 快艇
+speedboats	n. 快艇
 speedily	adv. 迅速地
 speeding	n. 超速
 speedometer	n. 速度计
@@ -37326,6 +37809,7 @@ spends	v. 花费	v. 度过
 spenser	n. 斯宾塞
 spent	v. 花费
 sperm	n. 精子
+sperms	n. 精子
 sperry	n. 斯佩里
 spew	v. 喷出
 spewed	v. 喷出
@@ -37335,6 +37819,7 @@ sphere	n. 球体	n. 领域
 spheres	n. 球体
 spherical	adj. 球形的
 sphincter	n. 括约肌
+sphincters	n. 括约肌
 sphinx	n. 狮身人面像
 spice	n. 香料
 spiced	adj. 加香料的	adj. 五香的
@@ -37510,6 +37995,7 @@ spree	n. 狂欢
 sprees	n. 狂欢
 spring	n. 春天	n. 弹簧
 springboard	n. 跳板
+springboards	n. 跳板
 springbok	n. 跳羚
 springboks	n. 跳羚
 springfield	n. 斯普林菲尔德
@@ -37730,6 +38216,7 @@ stallone	n. 史泰龙
 stalls	n. stalls	n. 货摊
 stalwart	adj. 坚定的
 stalwarts	n. 骨干	n. 中坚
+stamen	n. 雄蕊
 stamens	n. 雄蕊
 stamford	n. 斯坦福
 stamina	n. 耐力
@@ -37766,10 +38253,12 @@ stanton	n. 斯坦顿
 stanza	n. 诗节
 stanzas	n. 诗节
 staph	n. 葡萄球菌
+staphylococci	n. 葡萄球菌
 staphylococcus	n. 葡萄球菌
 staple	n. 订书钉	n. 主食
 stapled	v. 装订
 stapler	n. 订书机
+staplers	n. 订书机
 staples	n. 订书钉
 star	n. 星星	n. 明星
 starboard	n. 右舷
@@ -37931,6 +38420,7 @@ stemmed	adj. 去梗的
 stemming	v. 阻止
 stems	n. 茎
 stench	n. 恶臭
+stenches	n. 恶臭
 stencil	n. 模板
 stenosis	n. 狭窄
 stent	n. 支架
@@ -37968,9 +38458,11 @@ stern	adj. 严厉的
 sterne	n. 斯特恩
 sternly	adv. 严厉地
 sternum	n. 胸骨
+sternums	n. 胸骨
 steroid	n. 类固醇
 steroids	n. 类固醇
 stethoscope	n. 听诊器
+stethoscopes	n. 听诊器
 stetson	n. 斯泰森
 steve	n. 史蒂夫
 steven	n. 史蒂文
@@ -38001,6 +38493,8 @@ stifle	v. 扼杀
 stifled	adj. 压抑的
 stifling	adj. 令人窒息的
 stigma	n. 污名
+stigmas	n. 污名
+stigmata	n. 圣痕	n. 特征性体征
 stigmatized	v. 污名化
 stiles	n. 阶梯
 stiletto	n. 细高跟鞋
@@ -38072,6 +38566,7 @@ stoicism	n. 斯多葛主义
 stoke	v. 煽动
 stoked	adj. 兴奋的	adj. 激动的
 stoker	n. 司炉
+stokers	n. 司炉
 stokes	v. 拨火
 stoking	v. 添加燃料
 stole	v. 偷
@@ -38110,6 +38605,7 @@ stoppers	n. 塞子
 stopping	v. 停止
 stops	v. 停止
 stopwatch	n. 秒表
+stopwatches	n. 秒表
 storage	n. 存储	n. 仓库
 storagectl	n. 存储控制器
 store	n. 商店
@@ -38239,6 +38735,7 @@ strengths	n. 优势
 strenuous	adj. 费力的
 strenuously	adv. 费力地
 strep	n. 链球菌
+streptococci	n. 链球菌
 streptococcus	n. 链球菌
 stress	n. 压力	n. 强调
 stressed	adj. 紧张的	adj. 焦虑的
@@ -38434,9 +38931,11 @@ subcodes	n. 子代码
 subcommand	n. 子命令
 subcommands	n. 子命令
 subcommittee	n. 小组委员会
+subcommittees	n. 小组委员会
 subconscious	adj. 潜意识的
 subconsciously	adv. 潜意识地
 subcontinent	n. 次大陆
+subcontinents	n. 次大陆
 subcontractor	n. 分包商
 subcontractors	n. 分包商
 subculture	n. 亚文化
@@ -38599,6 +39098,8 @@ subtract	v. 减去
 subtracted	v. 减去
 subtracting	v. 减去
 subtraction	n. 减法
+subtractions	n. 减法
+subtracts	v. 减去
 subtree	n. 子树
 subtrees	n. 子树
 subtropical	adj. 亚热带的
@@ -38675,6 +39176,7 @@ suffix	n. 后缀
 suffixes	n. 后缀
 suffocate	v. 窒息
 suffocated	v. 窒息
+suffocates	v. 窒息
 suffocating	adj. 令人窒息的
 suffocation	n. 窒息
 suffolk	n. 萨福克
@@ -38715,7 +39217,9 @@ suitors	n. 求婚者
 suits	n. 西装
 suleiman	n. 苏莱曼
 sulfate	n. 硫酸盐
+sulfates	n. 硫酸盐
 sulfide	n. 硫化物
+sulfides	n. 硫化物
 sulfur	n. 硫
 sulfuric	adj. 硫的
 sulk	v. 生气
@@ -38822,6 +39326,7 @@ supermodel	n. 超模
 supermodels	n. 超模
 supernatural	adj. 超自然的
 supernova	n. 超新星
+supernovas	n. 超新星
 superposition	n. 叠加
 superpower	n. 超级大国
 superpowers	n. 超级大国
@@ -39148,6 +39653,7 @@ swish	v. 嗖嗖
 swiss	adj. 瑞士的
 switch	n. 开关
 switchboard	n. 总机
+switchboards	n. 总机
 switched	v. 切换
 switcher	n. 切换器
 switches	n. 开关
@@ -39178,6 +39684,7 @@ sylvan	adj. 森林的	adj. 乡村的
 sylvester	n. 西尔维斯特
 sylvia	n. 西尔维娅
 sylvie	n. 西尔维
+symbioses	n. 共生
 symbiosis	n. 共生
 symbiotic	adj. 共生的
 symbol	n. 符号
@@ -39240,6 +39747,7 @@ synonym	n. 同义词
 synonymous	adj. 同义的
 synonyms	n. 同义词
 synopsis	n. 概要
+synovial	adj. 滑膜的
 syntactic	adj. 句法的
 syntax	n. 语法
 synth	n. 合成器
@@ -39412,6 +39920,8 @@ tallying	v. 符合
 talmud	n. 塔木德
 talon	n. 爪子
 talons	n. 利爪
+talus	n. 距骨
+taluses	n. 距骨
 tam	n. 无边帽
 tamales	n. 玉米粉蒸肉
 tamara	n. 塔玛拉
@@ -39504,8 +40014,10 @@ tarnish	v. 玷污
 tarnished	v. 玷污	v. 失去光泽
 taro	n. 芋头
 tarot	n. 塔罗牌
+tarots	n. 塔罗牌
 tarp	n. 防水布
 tarred	v. 涂焦油
+tarsal	adj. 跗骨的
 tarsus	n. 跗骨
 tart	adj. 酸的
 tartan	n. 格子呢
@@ -39574,6 +40086,7 @@ taxing	adj. 繁重的
 taxis	n. 出租车
 taxon	n. 分类单元
 taxonomic	adj. 分类学的
+taxonomies	n. 分类体系
 taxonomy	n. 分类学
 taxpayer	n. 纳税人
 taxpayers	n. 纳税人
@@ -39601,6 +40114,7 @@ teaching	n. 教学
 teachings	n. 教义
 teacup	n. 茶杯
 teak	n. 柚木
+teaks	n. 柚木
 teal	n. 蓝绿色
 team	n. 团队
 teamcity	n. TeamCity
@@ -39612,9 +40126,11 @@ teams	n. 团队
 teamsters	n. 卡车司机
 teamwork	n. 团队合作
 teapot	n. 茶壶
+teapots	n. 茶壶
 tear	v. 撕	v. 眼泪
 teardown	n. 拆卸
 teardrop	n. 泪珠
+teardrops	n. 泪珠
 teared	v. 流泪
 tearful	adj. 含泪的
 tearing	v. 撕
@@ -39687,6 +40203,7 @@ telegrams	n. 电报
 telegraph	n. 电报
 telegraphed	v. 电告	v. 流露
 telemedicine	n. 远程医疗
+telemetries	n. 遥测
 telemetry	n. 遥测
 telepathic	adj. 心灵感应的
 telepathy	n. 心灵感应
@@ -39768,6 +40285,7 @@ tenders	n. 投标
 tending	v. 倾向
 tendon	n. 肌腱
 tendons	n. 肌腱
+tendril	n. 卷须
 tendrils	n. 卷须
 tends	v. 倾向于
 tenement	n. 公寓
@@ -39893,6 +40411,7 @@ testimonials	n. 推荐信
 testimonies	n. 证词
 testimony	n. 证词
 testing	n. 测试
+testis	n. 睾丸
 testlog	n. 测试日志
 testlogs	n. 测试日志
 testmessage	n. 测试消息
@@ -39913,6 +40432,8 @@ tetanus	n. 破伤风
 tether	n. 系绳
 tethered	adj. 拴着的	adj. 束缚的
 tetra	n. 四环素
+tetrahedron	n. 四面体
+tetrahedrons	n. 四面体
 teutonic	adj. 条顿的
 tex	n. 特克斯
 texaco	n. 德士古
@@ -39953,6 +40474,8 @@ thaddeus	n. 撒迪厄斯
 thai	adj. 泰国的	adj. 泰国人
 thailand	n. 泰国
 thais	n. 泰伊丝
+thalami	n. 丘脑
+thalamus	n. 丘脑
 thales	n. 泰勒斯
 thalia	n. 塔利亚
 thames	n. 泰晤士河
@@ -40015,6 +40538,7 @@ theologian	n. 神学家
 theologians	n. 神学家
 theological	adj. 神学的
 theologically	adv. 神学上
+theologies	n. 神学
 theology	n. 神学
 theorem	n. 定理
 theorems	n. 定理
@@ -40086,6 +40610,7 @@ thieving	adj. 偷窃的
 thigh	n. 大腿
 thighs	n. 大腿
 thimble	n. 顶针
+thimbles	n. 顶针
 thin	adj. 薄	adj. 瘦
 thine	pron. 你的
 thing	n. 东西	n. 事情
@@ -40123,6 +40648,7 @@ thongs	n. 丁字裤
 thor	n. 索尔
 thoracic	adj. 胸的
 thorax	n. 胸廓
+thoraxes	n. 胸廓
 thoreau	n. 梭罗
 thorium	n. 钍
 thorn	n. 刺
@@ -40248,6 +40774,7 @@ thwarting	v. 阻挠
 thy	pron. 你的
 thyme	n. 百里香
 thymus	n. 胸腺
+thymuses	n. 胸腺
 thyroid	n. 甲状腺
 thyself	pron. 你自己
 ti	n. 钛
@@ -40329,6 +40856,7 @@ timber	n. 木材
 timberland	n. 林地
 timbers	n. 木材	n. 木料
 timbre	n. 音色
+timbres	n. 音色
 timbuktu	n. 廷巴克图
 time	n. 时间
 timed	v. 定时
@@ -40351,6 +40879,7 @@ timeseries	n. 时间序列
 timeshare	n. 分时度假
 timeslot	n. 时段
 timestamp	n. 时间戳
+timestamps	n. 时间戳
 timestep	n. 时间步长
 timesteps	n. 时间步长
 timetable	n. 时间表	n. 时刻表
@@ -40448,6 +40977,7 @@ toasting	v. 烤
 toasts	n. 吐司	n. 干杯
 toasty	adj. 暖烘烘的
 tobacco	n. 烟草
+tobaccos	n. 烟草
 tobago	n. 多巴哥
 toby	n. 托比
 tod	n. 托德
@@ -40517,6 +41047,7 @@ tombs	n. 坟墓
 tombstone	n. 墓碑
 tombstones	n. 墓碑
 tomcat	n. 公猫
+tomcats	n. 公猫
 tome	n. 巨著
 tomes	n. 巨著
 tomlin	n. 汤姆林
@@ -40574,12 +41105,15 @@ toothbrushes	n. 牙刷
 toothed	adj. 有齿的	adj. 锯齿状的
 toothless	adj. 无牙的
 toothpaste	n. 牙膏
+toothpastes	n. 牙膏
 toothpick	n. 牙签
+toothpicks	n. 牙签
 tooting	v. 吹喇叭
 toots	n. 嘟嘟声
 tootsie	n. 脚
 top	n. 顶部	n. 顶端
 topaz	n. 黄玉
+topazes	n. 黄玉
 topeka	n. 托皮卡
 topic	n. 话题
 topical	adj. 热门的
@@ -40664,6 +41198,7 @@ totally	adv. 完全
 totals	n. 总数
 tote	n. 手提袋
 totem	n. 图腾
+totems	n. 图腾
 totes	v. 携带	v. 手提
 toting	v. 携带
 toto	n. 托托
@@ -40676,7 +41211,9 @@ touches	v. 触摸
 touching	adj. 感人的
 touchpad	n. 触摸板
 touchscreen	n. 触摸屏
+touchscreens	n. 触摸屏
 touchstone	n. 试金石
+touchstones	n. 试金石
 touchy	adj. 敏感的
 tough	adj. 艰难
 toughen	v. 加强	v. 变硬
@@ -40696,6 +41233,7 @@ tournament	n. 锦标赛
 tournaments	n. 锦标赛
 tourney	n. 锦标赛
 tourniquet	n. 止血带
+tourniquets	n. 止血带
 tours	n. 旅游
 tout	v. 兜售
 touted	v. 吹捧
@@ -40721,6 +41259,7 @@ township	n. 镇区
 townships	n. 镇区
 townspeople	n. 市民
 toxic	adj. 有毒的
+toxicities	n. 毒性
 toxicity	n. 毒性
 toxicology	n. 毒理学
 toxin	n. 毒素
@@ -40747,6 +41286,8 @@ tracers	n. 示踪剂
 traces	n. 痕迹	n. 踪迹
 tracey	n. 特蕾西
 trachea	n. 气管
+tracheae	n. 气管
+tracheal	adj. 气管的
 traci	n. 特蕾西
 tracing	n. 追踪
 track	n. 轨道	n. 曲目
@@ -40932,6 +41473,7 @@ transpile	v. 转译
 transpiled	v. 转译
 transpiler	n. 转译器
 transpilers	n. 转译器
+transpiration	n. 蒸腾作用
 transpired	v. 发生
 transpires	v. 发生
 transplant	n. 移植
@@ -41001,6 +41543,7 @@ treachery	n. 背叛	n. 背信
 tread	v. 踩	v. 踏
 treading	v. 踩
 treadmill	n. 跑步机
+treadmills	n. 跑步机
 treads	v. 踩
 treason	n. 叛国
 treasonous	adj. 叛国的	adj. 叛逆的
@@ -41074,6 +41617,7 @@ triangular	adj. 三角形的
 triangulation	n. 三角测量
 triassic	adj. 三叠纪
 triathlon	n. 铁人三项
+triathlons	n. 铁人三项
 tribal	adj. 部落的
 tribalism	n. 部落主义	n. 宗族主义
 tribe	n. 部落
@@ -41121,6 +41665,7 @@ trigonometry	n. 三角学
 trill	n. 颤音
 trillion	num. 万亿
 trillions	n. 万亿
+trilogies	n. 三部曲
 trilogy	n. 三部曲
 trim	v. 修剪	v. 削减
 trimester	n. 三个月期
@@ -41181,6 +41726,7 @@ trolleys	n. 手推车	n. 电车
 trolling	v. 钓鱼	v. 挑衅
 trolls	n. 巨魔
 trombone	n. 长号
+trombones	n. 长号
 troop	n. 部队
 trooper	n. 骑兵
 troopers	n. 骑兵
@@ -41270,6 +41816,7 @@ tryouts	n. 选拔赛
 tryptophan	n. 色氨酸
 tryst	n. 幽会	n. 约会
 tsar	n. 沙皇
+tsars	n. 沙皇
 tsbs	n. TSBS
 tsbuild	n. TS构建
 tsbuildinfo	n. TS构建信息
@@ -41518,9 +42065,11 @@ typified	v. 代表
 typing	n. 打字
 typings	n. 类型定义
 typist	n. 打字员
+typists	n. 打字员
 typo	n. 错别字
 typographical	adj. 排印的
 typography	n. 排版
+typologies	n. 类型学
 typology	n. 类型学
 typos	n. 错别字
 typosquatted	v. 域名抢注
@@ -42031,6 +42580,7 @@ uninspiring	adj. 乏味的
 uninstall	v. 卸载
 uninstallation	n. 卸载
 uninstalling	v. 卸载
+uninstalls	v. 卸载
 uninstantiatable	adj. 不可实例化的
 uninstrumented	adj. 未插桩的
 uninsured	adj. 未投保的
@@ -42447,9 +42997,11 @@ unwritten	adj. 不成文的
 unyielding	adj. 不屈的
 unzip	v. 解压
 unzipped	v. 解压	v. 拉开拉链
+unzips	v. 解压
 up	adv. 向上
 upbeat	adj. 乐观的
 upbringing	n. 教养
+upbringings	n. 教养
 upc	n. 通用产品代码
 upcase	v. 大写
 upcased	v. 大写
@@ -42550,7 +43102,11 @@ urchin	n. 顽童
 urchins	n. 顽童
 urdu	n. 乌尔都语
 urea	n. 尿素
+ureter	n. 输尿管
+ureters	n. 输尿管
 urethra	n. 尿道
+urethrae	n. 尿道
+urethral	adj. 尿道的
 urge	v. 敦促
 urged	v. 敦促
 urgency	n. 紧迫	n. 紧急
@@ -42578,6 +43134,7 @@ urology	n. 泌尿学
 urquhart	n. 厄克特
 ursa	n. 大熊座
 ursula	n. 乌尔苏拉
+urticaria	n. 荨麻疹
 uruguay	n. 乌拉圭
 uruguayan	n. 乌拉圭人
 us	pron. 我们
@@ -42631,6 +43188,7 @@ utc	n. 协调世界时
 ute	n. 犹特
 utensil	n. 器具
 utensils	n. 器具	n. 用具
+uteri	n. 子宫
 uterine	adj. 子宫的
 uterus	n. 子宫
 utica	n. 尤蒂卡
@@ -42693,6 +43251,7 @@ vader	n. 维达
 vagabond	n. 流浪者
 vagaries	n. 变幻莫测
 vagina	n. 阴道
+vaginae	n. 阴道
 vaginal	adj. 阴道的
 vaginas	n. 阴道
 vagrant	n. 流浪者
@@ -42996,6 +43555,7 @@ vertebral	adj. 脊椎的
 vertebrate	n. 脊椎动物
 vertebrates	n. 脊椎动物
 vertex	n. 顶点
+vertexes	n. 顶点
 vertical	adj. 垂直的
 vertically	adv. 垂直地
 vertices	n. 顶点
@@ -43111,6 +43671,7 @@ viewer	n. 观众
 viewers	n. 观众
 viewership	n. 收视率	n. 观众群
 viewfinder	n. 取景器
+viewfinders	n. 取景器
 viewing	n. 观看
 viewings	n. 观看
 viewlet	n. 视图小部件
@@ -43145,6 +43706,8 @@ villains	n. 恶棍
 villainy	n. 恶行
 villarreal	n. 比利亚雷亚尔
 villas	n. 别墅
+villi	n. 绒毛
+villus	n. 绒毛
 vilnius	n. 维尔纽斯
 vim	n. 活力
 vinaigrette	n. 油醋汁
@@ -43218,6 +43781,7 @@ visas	n. 签证
 visceral	adj. 内脏的
 viscosity	n. 黏性	n. 黏度
 viscount	n. 子爵
+viscounts	n. 子爵
 viscous	adj. 黏稠的	adj. 粘性的
 vise	n. 虎钳
 vishing	n. 语音钓鱼
@@ -43306,6 +43870,7 @@ vocation	n. 职业	n. 天职
 vocational	adj. 职业的
 vocations	n. 职业
 vodka	n. 伏特加
+vodkas	n. 伏特加
 vogue	n. 时尚
 voice	n. 声音	n. 嗓音
 voiced	v. 表达
@@ -43325,12 +43890,14 @@ volcano	n. 火山
 volcanoes	n. 火山
 voldemort	n. 伏地魔
 vole	n. 田鼠
+voles	n. 田鼠
 volga	n. 伏尔加
 volgograd	n. 伏尔加格勒
 volition	n. 意志
 volkswagen	n. 大众
 volley	n. 齐射
 volleyball	n. 排球
+volleyballs	n. 排球
 volleys	n. 齐射
 vols	n. 卷
 volt	n. 伏特
@@ -43338,6 +43905,8 @@ volta	n. 伏打
 voltage	n. 电压
 voltages	n. 电压
 voltaire	n. 伏尔泰
+voltmeter	n. 电压表
+voltmeters	n. 电压表
 volts	n. 伏特
 volume	n. 音量
 volumes	n. 卷
@@ -43450,6 +44019,7 @@ waist	n. 腰	n. 腰部
 waistband	n. 腰带
 waistcoat	n. 马甲
 waistline	n. 腰围
+waistlines	n. 腰围
 wait	v. 等待
 waite	n. 韦特
 waited	v. 等待
@@ -43922,6 +44492,7 @@ whatwg	n. WHATWG
 wheat	n. 小麦
 wheel	n. 轮子
 wheelbarrow	n. 独轮车
+wheelbarrows	n. 独轮车
 wheelbase	n. 轴距
 wheelchair	n. 轮椅
 wheelchairs	n. 轮椅
@@ -43982,6 +44553,7 @@ whisked	v. 搅拌
 whisker	n. 胡须
 whiskers	n. 胡须
 whiskey	n. 威士忌
+whiskeys	n. 威士忌
 whiskies	n. 威士忌
 whisky	n. 威士忌
 whisper	v. 低语
@@ -43998,6 +44570,7 @@ whit	n. 一点点
 whitaker	n. 惠特克
 white	adj. 白色的
 whiteboard	n. 白板
+whiteboards	n. 白板
 whitefish	n. 白鱼
 whitehall	n. 白厅
 whitehead	n. 怀特海
@@ -44110,6 +44683,7 @@ wikidata	n. 维基数据
 wikileaks	n. 维基解密
 wikimedia	n. 维基媒体
 wikipedia	n. 维基百科
+wikis	n. 维基
 wiktionary	n. 维基词典
 wilberforce	n. 威尔伯福斯
 wilbur	n. 威尔伯
@@ -44210,8 +44784,10 @@ winger	n. 边锋
 wingers	n. 边锋
 winging	v. 飞行
 wingman	n. 僚机
+wingmen	n. 僚机
 wings	n. 翅膀
 wingspan	n. 翼展
+wingspans	n. 翼展
 winifred	n. 温妮弗雷德
 wining	v. 饮酒
 wink	v. 眨眼
@@ -44369,6 +44945,7 @@ woodard	n. 伍达德
 woodbine	n. 忍冬
 woodcock	n. 山鹬
 woodcut	n. 木刻
+woodcuts	n. 木刻
 wooded	adj. 树木繁茂的
 wooden	adj. 木制的
 woodland	n. 林地
@@ -44390,6 +44967,7 @@ woolen	adj. 羊毛的	adj. 毛织的
 woolf	n. 伍尔夫
 woollen	adj. 羊毛的
 woolly	adj. 羊毛的	adj. 模糊的
+wools	n. 羊毛
 wooster	n. 伍斯特
 wop	n. 意大利佬
 worcester	n. 伍斯特
@@ -44406,6 +44984,7 @@ wore	v. 穿
 work	n. 工作
 workable	adj. 可行的
 workaholic	n. 工作狂
+workaholics	n. 工作狂
 workarea	n. 工作区
 workaround	n. 变通方法
 workbench	n. 工作台
@@ -44418,6 +44997,7 @@ workers	n. 工人
 workflow	n. 工作流
 workfolder	n. 工作文件夹
 workforce	n. 劳动力
+workforces	n. 劳动力
 workgroup	n. 工作组
 workhorse	n. 主力
 workhouse	n. 济贫院
@@ -44730,6 +45310,7 @@ yesteryear	n. 去年	n. 过去
 yet	adv. 还	adv. 然而
 yeti	n. 雪人
 yew	n. 紫杉
+yews	n. 紫杉
 yiddish	n. 意第绪语
 yield	v. 产生
 yielded	v. 产生
@@ -44905,6 +45486,7 @@ zoning	n. 分区	n. 区划
 zoo	n. 动物园
 zoological	adj. 动物学的
 zoologist	n. 动物学家
+zoologists	n. 动物学家
 zoology	n. 动物学
 zoom	v. 缩放
 zoomed	v. 缩放
@@ -44919,6 +45501,7 @@ zpools	n. ZFS存储池
 zpos	n. 位置
 zsh	n. Zsh
 zucchini	n. 西葫芦
+zucchinis	n. 西葫芦
 zulu	n. 祖鲁
 zuul	n. Zuul
 zval	n. 值

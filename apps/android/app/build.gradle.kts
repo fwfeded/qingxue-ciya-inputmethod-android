@@ -16,8 +16,8 @@ android {
         applicationId = "dev.qingstudy.ime"
         minSdk = 26
         targetSdk = 35
-        versionCode = 48
-        versionName = "0.33.0-beta"
+        versionCode = 52
+        versionName = "0.37.0-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
@@ -61,7 +61,7 @@ val prepareAssets by tasks.registering(Sync::class) {
     from(upstream.resolve("assets/emoji/LICENSE-unicode.txt")) { into("licenses/emoji") }
     from(upstream.resolve("LICENSE")) { into("licenses") }
     from(upstream.resolve("assets/lexicon")) {
-        include("README.md", "QINGJIAN.md", "**/*LICENSE*", "**/*NOTICE*", "**/*license*", "**/*COPYING*")
+        include("README.md", "QINGJIAN.md", "**/*LICENSE*", "**/*NOTICE*", "**/*license*", "**/*COPYING*", "**/*Copyright*")
         into("licenses/lexicon")
     }
     from(upstream.resolve("assets/glossary/README.md")) { into("licenses/glossary") }

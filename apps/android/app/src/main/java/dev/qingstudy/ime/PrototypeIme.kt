@@ -91,14 +91,18 @@ class PrototypeIme : InputMethodService() {
             return super.onKeyDown(keyCode, event)
         }
         transfer.dismiss()
-        selectedText.dismiss()
+        val shortcut = event.isCtrlPressed || event.isAltPressed || event.isMetaPressed
+        val character = event.unicodeChar
+        val editsText = character >= ' '.code || keyCode == KeyEvent.KEYCODE_DEL || keyCode == KeyEvent.KEYCODE_FORWARD_DEL ||
+            keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT
+        if (!shortcut && editsText) {
+            selectedText.continueEditing()
+        } else selectedText.dismiss()
         // Worker 会把操作排在词库加载之后；启动期也消费硬件按键，避免原始拼音泄入编辑器。
         if ((!ready && !loading) || !active || direct) return super.onKeyDown(keyCode, event)
         val deferredDown=KeyEvent(event)
         if(voice.deferUntilFinal { onKeyDown(keyCode,deferredDown) })return true
         val identity = event.deviceId to keyCode
-        val shortcut = event.isCtrlPressed || event.isAltPressed || event.isMetaPressed
-        val character = event.unicodeChar
         if (!shortcut && (pending > 0 || composing.isNotEmpty())) {
             val digit = character - '0'.code
             if (digit in 1..9) {
@@ -249,7 +253,12 @@ class PrototypeIme : InputMethodService() {
         if (key != "displayed") transfer.dismiss()
         if (key == "text-organize") { selectedText.begin(); return }
         if (key == "text-undo") { selectedText.undo(); return }
-        if (key != "displayed") selectedText.dismiss()
+        when (key) {
+            "displayed" -> Unit
+            "letter", "touch-letter", "phonetic", "literal", "punctuate", "delete", "space",
+            "select", "translate", "panel-select", "panel-space", "panel-delete" -> selectedText.continueEditing()
+            else -> if (key.length == 1) selectedText.continueEditing() else selectedText.dismiss()
+        }
         if(key in listOf("hide","switch","voice-settings"))voice.settlePendingInput()
         if(key !in listOf("displayed","hide","switch","voice","voicehold")&&!key.startsWith("voice-")&&voice.deferUntilFinal { key(key,argument) })return
         if (key == "voice-settings") { KeyboardSettingsLauncher.open(this, Intent(this, VoiceSettingsActivity::class.java)); return }

@@ -21,6 +21,7 @@ class VoiceClient(context: Context, private var listener: Listener) : AutoClosea
         fun onResult(text: String, decodeMs: Long)
         fun onMetrics(loadMs: Long, reused: Boolean)
         fun onLevel(level: Float) = Unit
+        fun onLevel(level: Float, pitch: Float) = onLevel(level)
         fun onWarmReady(loadMs: Long) = Unit
     }
 
@@ -60,7 +61,9 @@ class VoiceClient(context: Context, private var listener: Listener) : AutoClosea
                 VoiceProtocol.PARTIAL -> eventListener.onPartial(data.getString("text").orEmpty())
                 VoiceProtocol.RESULT -> { session = 0L; eventListener.onLevel(0f); eventListener.onResult(data.getString("text").orEmpty(), data.getLong("decodeMs")) }
                 VoiceProtocol.METRICS -> eventListener.onMetrics(data.getLong("loadMs"), data.getBoolean("reused"))
-                VoiceProtocol.LEVEL -> if (!stopping) eventListener.onLevel(data.getFloat("level").coerceIn(0f, 1f))
+                VoiceProtocol.LEVEL -> if (!stopping) eventListener.onLevel(
+                    data.getFloat("level").coerceIn(0f, 1f), data.getFloat("pitch", Float.NaN)
+                )
             }
         }
         true

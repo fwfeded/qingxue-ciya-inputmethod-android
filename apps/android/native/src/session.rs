@@ -339,6 +339,14 @@ impl Session {
                 .unwrap_or_default()
         };
         self.engine.annotate(&mut self.candidates);
+        // 混输时同一页可以出现两种语言，直接传 Core 的候选类型，不从字形猜译向。
+        let english_candidates: Vec<usize> = self
+            .candidates
+            .items
+            .iter()
+            .enumerate()
+            .filter_map(|(i, c)| (c.kind == qingjian_core::CandidateKind::English).then_some(i))
+            .collect();
         let candidates: Vec<Value> = self
             .candidates
             .items
@@ -395,6 +403,7 @@ impl Session {
         Ok(
             json!({"input":self.engine.composition().text(), "preedit":preedit, "marked":marked,
             "candidates":candidates, "commit":committed, "delete":delete,
+            "englishCandidates":english_candidates, "englishGlossEnabled":self.engine.learning_language() == Language::English,
             "learnedVoiceWords":learned_voice_words,
             "continuation":self.engine.composition().is_empty() && self.engine.symbol_panel().is_none() && !self.candidates.items.is_empty(),
             "blockAllowed":!self.private_input,

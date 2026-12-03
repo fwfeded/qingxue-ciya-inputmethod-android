@@ -2,6 +2,7 @@
 #include "llama.h"
 #include "nlohmann/json.hpp"
 #include <jni.h>
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <string>
@@ -12,6 +13,17 @@
 static std::atomic<long long> active{0};
 static llama_model * model = nullptr;
 static bool initialized = false;
+struct PublicPrefix {
+    std::vector<llama_token> tokens;
+    std::vector<uint8_t> state;
+};
+static PublicPrefix cached_prefix;
+static constexpr size_t max_prefix_bytes = 8 * 1024 * 1024;
+static constexpr int max_prefix_tokens = 256;
+
+static void release_model() {
+    if (model) { llama_model_free(model); model = nullptr; }
+}
 static std::string bytes(JNIEnv *env, jbyteArray data) {
     std::string value(env->GetArrayLength(data), '\0');
     env->GetByteArrayRegion(data, 0, value.size(), reinterpret_cast<jbyte *>(value.data()));
@@ -22,9 +34,36 @@ static bool loading(float, void *id) { return !aborted(id); }
 static void quiet(enum ggml_log_level, const char *, void *) {}
 extern "C" JNIEXPORT void JNICALL Java_dev_qingstudy_ime_TextNative_select(JNIEnv *, jobject, jlong id) { active.store(id); }
 extern "C" JNIEXPORT void JNICALL Java_dev_qingstudy_ime_TextNative_release(JNIEnv *, jobject) {
-    if (model) { llama_model_free(model); model = nullptr; }
+    release_model();
+    cached_prefix = {};
 }
-static jbyteArray generate(JNIEnv *env, jbyteArray path, jbyteArray input, jbyteArray grammar, jlong request) {
+// 固定模板独立分词，再与本次整段分词核对。边界合并或模板改变时照常处理完整提示。
+static std::vector<llama_token> public_tokens(const llama_vocab *vocab, const std::string &header,
+        const std::string &prompt, const std::vector<llama_token> &tokens) {
+    if (header.empty() || header.size() > 4096 || prompt.compare(0, header.size(), header) != 0) return {};
+    std::vector<llama_token> ids(max_prefix_tokens);
+    int n = llama_tokenize(vocab, header.data(), header.size(), ids.data(), ids.size(), true, true);
+    if (n <= 0 || n > max_prefix_tokens || static_cast<size_t>(n) >= tokens.size()) return {};
+    ids.resize(n);
+    if (!std::equal(ids.begin(), ids.end(), tokens.begin())) return {};
+    return ids;
+}
+static void save_public_prefix(llama_context *ctx, const std::vector<llama_token> &ids) {
+    cached_prefix = {};
+    const size_t size = llama_state_seq_get_size(ctx, 0);
+    if (size == 0 || size > max_prefix_bytes) return;
+    try {
+        std::vector<uint8_t> state(size);
+        if (llama_state_seq_get_data(ctx, state.data(), size, 0) == size) {
+            cached_prefix.tokens = ids;
+            cached_prefix.state = std::move(state);
+        }
+    } catch (const std::bad_alloc &) {
+        cached_prefix = {};
+    }
+}
+static jbyteArray generate(JNIEnv *env, jbyteArray path, jbyteArray input, jbyteArray grammar, jlong request,
+        jbyteArray public_header = nullptr) {
     nlohmann::json result;
     const int64_t began = ggml_time_us();
     long long id = request;
@@ -51,6 +90,18 @@ static jbyteArray generate(JNIEnv *env, jbyteArray path, jbyteArray input, jbyte
         std::unique_ptr<llama_context, decltype(&llama_free)> ctx(llama_init_from_model(model, p), llama_free);
         if (!ctx) throw std::runtime_error("无法分配推理内存，请关闭其他应用后重试");
         result["loadMs"] = (ggml_time_us() - began) / 1000;
+        auto prefix = public_header ? public_tokens(vocab, bytes(env, public_header), prompt, tokens) : std::vector<llama_token>{};
+        bool restored = false;
+        if (!prefix.empty() && cached_prefix.tokens == prefix && !cached_prefix.state.empty()) {
+            restored = llama_state_seq_set_data(ctx.get(), cached_prefix.state.data(), cached_prefix.state.size(), 0)
+                == cached_prefix.state.size();
+            if (!restored) {
+                cached_prefix = {};
+                ctx.reset();
+                ctx.reset(llama_init_from_model(model, p));
+                if (!ctx) throw std::runtime_error("无法分配推理内存，请关闭其他应用后重试");
+            }
+        }
         std::unique_ptr<llama_batch_ext, decltype(&llama_batch_ext_free)> batch(llama_batch_ext_init(ctx.get()), llama_batch_ext_free);
         auto feed = [&](const llama_token *ids, int n, int pos) {
             if (aborted(&id)) throw std::runtime_error("已取消");
@@ -63,7 +114,19 @@ static jbyteArray generate(JNIEnv *env, jbyteArray path, jbyteArray input, jbyte
             llama_batch_ext_set_output_logits(batch.get(), n - 1, true);
             if (llama_process(ctx.get(), LLAMA_PROCESS_TYPE_DECODE, batch.get())) throw std::runtime_error("推理中断，已保留原文");
         };
-        for (int pos = 0; pos < count; pos += 128) feed(tokens.data() + pos, std::min(128, count - pos), pos);
+        const int prefix_count = static_cast<int>(prefix.size());
+        if (public_header) {
+            if (prefix.empty()) cached_prefix = {};
+            else if (!restored) {
+                for (int pos = 0; pos < prefix_count; pos += 128) feed(prefix.data() + pos, std::min(128, prefix_count - pos), pos);
+                // 此时本次刚创建的序列中只有公开系统段，随后才开始处理用户文字。
+                save_public_prefix(ctx.get(), prefix);
+            }
+            result["prefixReused"] = restored;
+            result["prefixBytes"] = cached_prefix.state.size();
+            result["prefixTokens"] = cached_prefix.tokens.size();
+        }
+        for (int pos = prefix_count; pos < count; pos += 128) feed(tokens.data() + pos, std::min(128, count - pos), pos);
         std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> sampler(llama_sampler_chain_init(llama_sampler_chain_default_params()), llama_sampler_free);
         if (grammar) {
             auto constrained = llama_sampler_init_grammar(vocab, bytes(env, grammar).c_str(), "root");
@@ -96,6 +159,12 @@ static jbyteArray generate(JNIEnv *env, jbyteArray path, jbyteArray input, jbyte
 extern "C" JNIEXPORT jbyteArray JNICALL Java_dev_qingstudy_ime_TextNative_generate(
     JNIEnv *env, jobject, jbyteArray path, jbyteArray input, jlong request) {
     return generate(env, path, input, nullptr, request);
+}
+extern "C" JNIEXPORT jbyteArray JNICALL Java_dev_qingstudy_ime_TextNative_generateCleanup(
+    JNIEnv *env, jobject, jbyteArray path, jbyteArray input, jbyteArray public_header, jlong request) {
+    auto answer = generate(env, path, input, nullptr, request, public_header);
+    release_model();
+    return answer;
 }
 extern "C" JNIEXPORT jbyteArray JNICALL Java_dev_qingstudy_ime_TextNative_generateConstrained(
     JNIEnv *env, jobject, jbyteArray path, jbyteArray input, jbyteArray grammar, jlong request) {

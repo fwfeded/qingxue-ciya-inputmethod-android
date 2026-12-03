@@ -15,7 +15,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 class CandidateView(context: Context, private val chinese: String, private val gloss: String,
     private val compact: Boolean = false, private val fresh: Boolean = false,
     private val appearance: KeyboardAppearance = KeyboardAppearance.read(context),
-    private val first: Boolean = false) : View(context) {
+    private val first: Boolean = false, missingGloss: String = "暂无释义") : View(context) {
     private val density = resources.displayMetrics.density
     internal var swipe: CandidateSwipe? = null
     private val palette = KeyboardPalette(context, appearance)
@@ -42,7 +42,7 @@ class CandidateView(context: Context, private val chinese: String, private val g
             invalidate()
         }
     init {
-        contentDescription = "候选 $chinese，${gloss.ifEmpty { "暂无英文释义" }}"
+        contentDescription = "候选 $chinese，${gloss.ifEmpty { missingGloss }}"
         isClickable = true
         isFocusable = true
         background = palette.surface(if (first) palette.accent else palette.background, true)

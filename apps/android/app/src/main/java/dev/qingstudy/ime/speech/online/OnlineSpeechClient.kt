@@ -78,6 +78,7 @@ internal class OnlineSpeechClient(private val context: Context, private val list
             val floats = FloatArray(640)
             val buffered = ByteArrayOutputStream(64000)
             var total = 0
+            var nextLevelAt = 0L
             while (!finished.get() && !stopping && total < 16000 * 30) {
                 val count = try { audio.read(floats) } catch (error: Exception) { if (stopping) -1 else throw error }
                 if (count <= 0) break
@@ -87,8 +88,13 @@ internal class OnlineSpeechClient(private val context: Context, private val list
                     pcm[i*2] = sample.toByte(); pcm[i*2+1] = (sample shr 8).toByte()
                 }
                 total += count
-                val level = VoiceLevel.fromPcm(floats, count)
-                post { listener.onLevel(level) }
+                val now = SystemClock.elapsedRealtime()
+                if (now >= nextLevelAt) {
+                    val level = VoiceLevel.fromPcm(floats, count)
+                    val pitch = VoiceLevel.pitchFromPcm(floats, count, level)
+                    post { if (!stopping) listener.onLevel(level, pitch) }
+                    nextLevelAt = now + VoiceLevel.DISPLAY_INTERVAL_MS
+                }
                 if (ready) {
                     flush(buffered)
                     send(pcm)

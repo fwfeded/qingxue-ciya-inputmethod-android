@@ -80,7 +80,7 @@ class VoiceReleaseEntryTest {
             for(i in 1..10) { x=ox+(px-ox)*i/10;y=oy+(py-oy)*i/10;event(MotionEvent.ACTION_MOVE);SystemClock.sleep(16) }
             SystemClock.sleep(240)
         }
-        fun side(name: String) { val b=key("语音 $name").visibleBounds;move(b.centerX().toFloat(),b.centerY().toFloat()) }
+        fun side(name: String) { val b=key(name).visibleBounds;move(b.centerX().toFloat(),b.centerY().toFloat()) }
         fun shot(name: String) { device.takeScreenshot(File(context.getExternalFilesDir(null),"release-voice-$name.png")) }
         try {
             VoiceSettings.save(context,"provider","offline")
@@ -95,11 +95,11 @@ class VoiceReleaseEntryTest {
             Configurator.getInstance().waitForIdleTimeout=0
             x=b.centerX().toFloat();y=b.centerY().toFloat();val sx=x;val sy=y
             down=SystemClock.uptimeMillis();event(MotionEvent.ACTION_DOWN)
-            key("语音 cancel");shot("entered")
-            side("cancel");shot("left")
+            key("撤回本次语音");shot("entered")
+            side("撤回本次语音");shot("left")
             move(sx,sy);shot("return")
-            side("newline");shot("right")
-            side("cancel");event(MotionEvent.ACTION_UP)
+            side("插入换行");shot("right")
+            side("撤回本次语音");event(MotionEvent.ACTION_UP)
             key("按键 空格")
             assertEquals("保留原文",device.findObject(By.res("dev.qingstudy.ime","test_input")).text)
             "nihao".forEach { key("按键 $it").click() }

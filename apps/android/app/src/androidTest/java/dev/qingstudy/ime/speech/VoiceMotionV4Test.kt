@@ -39,16 +39,24 @@ class VoiceMotionV4Test {
         File(context.filesDir, "debug-voice-enabled").delete()
         File(context.filesDir, "voice-settings.json").writeText(settings)
     }
-    @Test fun upperHalfRegionsAreActionsAndMovingBackCancelsThem() {
+    @Test fun leavingEitherWingClearsThePendingActionBeforeRelease() {
         inst.runOnMainSync {
-            val panel = VoicePanelView(context) { _, _ -> }
+            val commands = mutableListOf<String>()
+            var feedbackCount = 0
+            val panel = VoicePanelView(context) { command, _ -> commands.add(command) }
+            panel.zoneFeedback = { feedbackCount++ }
             panel.mode(true, "发送")
-            panel.measure(View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(420, View.MeasureSpec.EXACTLY))
-            panel.layout(0, 0, 540, 420)
-            assertEquals("cancel", panel.hover(40f, 50f))
-            assertEquals("finish", panel.hover(270f, 405f))
-            assertEquals("newline", panel.hover(500f, 50f))
-            assertEquals("finish", panel.hover(270f, 405f))
+            panel.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(235, View.MeasureSpec.EXACTLY))
+            panel.layout(0, 0, 360, 235)
+            assertEquals("finish", panel.hover(15f, 35f))
+            assertEquals("cancel", panel.hover(84f, 137f))
+            assertEquals("cancel", panel.hover(86f, 138f))
+            assertEquals("finish", panel.hover(130f, 121f))
+            assertEquals("newline", panel.hover(276f, 137f))
+            assertEquals("finish", panel.hover(180f, 224f))
+            assertEquals(4, feedbackCount)
+            assertTrue(commands.isEmpty())
         }
     }
     @Test fun releaseRestoresKeyboardBeforeFinalResultAndPreservesTail() {
@@ -64,7 +72,7 @@ class VoiceMotionV4Test {
             }
         }
         event(MotionEvent.ACTION_DOWN)
-        try { assertNotNull(device.wait(Until.findObject(By.desc("语音 cancel")), 5000)); SystemClock.sleep(1200) }
+        try { assertNotNull(device.wait(Until.findObject(By.desc("撤回本次语音")), 5000)); SystemClock.sleep(1200) }
         finally { androidx.test.uiautomator.Configurator.getInstance().waitForIdleTimeout=0;event(MotionEvent.ACTION_UP) }
         val released = SystemClock.uptimeMillis()
         val restored = device.wait(Until.hasObject(By.desc("按键 空格")), 350)

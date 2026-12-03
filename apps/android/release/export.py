@@ -30,7 +30,11 @@ def safe_path(name):
 def selected(name, tracked):
     if not safe_path(name):
         return False
-    if name in {"assets/mobile/mobile-common.tsv", "assets/mobile/README.md"}:
+    if name in {"assets/mobile/mobile-common.tsv", "assets/mobile/README.md",
+                "assets/glossary/chinese-phrases-en.tsv", "assets/glossary/english-terms.tsv",
+                "assets/glossary/chinese-extra-senses-en.tsv", "tools/corpus/test_chinese_phrase_glosses.py",
+                "tools/corpus/chinese_phrase_glosses.py", "tools/corpus/english_glosses.py",
+                "tools/corpus/test_english_glosses.py"}:
         return True
     if name in ROOT_FILES or name in ANDROID_FILES or name.startswith(ANDROID_DIRS):
         return True

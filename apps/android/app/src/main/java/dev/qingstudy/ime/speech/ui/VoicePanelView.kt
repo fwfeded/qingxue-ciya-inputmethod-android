@@ -104,8 +104,7 @@ class VoicePanelView(context: Context, private val action: (String, String) -> U
             controls.addView(button(label, command), LayoutParams(-1, dp(42)))
         }
     }
-    fun level(level: Float) { hold.level(level) }
-    fun onHoldZoneChanged(callback: (Boolean) -> Unit) { hold.zoneChanged = callback }
+    fun level(level: Float, pitch: Float = Float.NaN) { hold.level(level, pitch) }
     fun update(text: String, message: String, running: Boolean, processing: Boolean) {
         status.text = message
         hold.update(message,running,processing)

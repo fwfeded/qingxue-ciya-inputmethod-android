@@ -64,13 +64,13 @@ open class OnlineUiFixture {
     }
     protected fun hold(waitForPanel:Boolean=true) {
         val b=key("按键 空格").visibleBounds;x=b.centerX().toFloat();y=b.centerY().toFloat();sx=x;sy=y
-        down=SystemClock.uptimeMillis();event(MotionEvent.ACTION_DOWN);if(waitForPanel)key("语音 cancel")
+        down=SystemClock.uptimeMillis();event(MotionEvent.ACTION_DOWN);if(waitForPanel)key("撤回本次语音")
     }
     private fun move(tx:Float,ty:Float) {
         val ox=x;val oy=y
         for(i in 1..10) { x=ox+(tx-ox)*i/10;y=oy+(ty-oy)*i/10;event(MotionEvent.ACTION_MOVE);SystemClock.sleep(16) }
     }
-    protected fun side(name:String) { val b=key("语音 $name").visibleBounds;move(b.centerX().toFloat(),b.centerY().toFloat()) }
+    protected fun side(name:String) { val b=key(name).visibleBounds;move(b.centerX().toFloat(),b.centerY().toFloat()) }
     protected fun centre() = move(sx,sy)
     protected fun release() { event(MotionEvent.ACTION_UP);key("按键 空格") }
     protected fun text()=device.findObject(host).text.orEmpty()
