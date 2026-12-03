@@ -160,8 +160,8 @@
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/KeyboardAppearanceRefreshTest.kt",
-      "bytes": 6817,
-      "sha256": "577acf9f17ae1e4553854731beb7e37c426275e43e452a557226a391cfb0f34b"
+      "bytes": 8037,
+      "sha256": "03ac454c30cbff826739ad44a93048736f85d6526e61d1f8d29bf46421e37fbd"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/KeyboardFeedbackTest.kt",

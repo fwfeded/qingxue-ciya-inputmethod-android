@@ -4,6 +4,8 @@ package dev.qingstudy.ime
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -45,16 +47,33 @@ class KeyboardAppearanceRefreshTest {
         assertTrue("缺少释义时中文行应在同一基线",
             Bitmap.createBitmap(withGloss, 0, 0, withGloss.width, upperHeight)
                 .sameAs(Bitmap.createBitmap(withoutGloss, 0, 0, withoutGloss.width, upperHeight)))
-        fun armed(view: CandidateView, sense: String): Bitmap {
-            view.swipe = CandidateSwipe(view, sense, { _, _ -> }) {}
-            view.translationArmed = true
-            return draw(view)
+        val keyboard = KeyboardView(context) { _, _ -> }
+        fun armed(gloss: String, sense: String): Bitmap {
+            keyboard.render(Frame("dizhi", listOf("地址" to gloss), "", false, senses = listOf(listOf(sense))))
+            val view = visible(keyboard).filterIsInstance<CandidateView>().single()
+            // 首选会随摘要变宽；此处固定画布，单独比较下滑后绘制的译词。
+            view.measure(View.MeasureSpec.makeMeasureSpec((156 * density).toInt(), View.MeasureSpec.EXACTLY), 0)
+            val idle = draw(view)
+            val down = SystemClock.uptimeMillis()
+            fun touch(action: Int, distance: Int) {
+                val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action,
+                    view.width / 2f, (10 + distance) * density, 0)
+                try { assertTrue(view.dispatchTouchEvent(event)) } finally { event.recycle() }
+            }
+            touch(MotionEvent.ACTION_DOWN, 0)
+            touch(MotionEvent.ACTION_MOVE, 32)
+            assertTrue(visible(keyboard).filterIsInstance<TextView>().any { it.text.toString() == "松手输入「$sense」" })
+            val pressed = draw(view)
+            touch(MotionEvent.ACTION_MOVE, 0)
+            assertTrue("移回应恢复原释义", idle.sameAs(draw(view)))
+            touch(MotionEvent.ACTION_UP, 0)
+            return pressed
         }
+        val fullGloss = "shipping address; a postal address for deliveries"
+        val shipping = armed("address", "shipping address")
         assertTrue("不同摘要下滑后都应显示实际提交的第一义项",
-            armed(short, "shipping address").sameAs(armed(long, "shipping address")))
-        assertFalse("选择不同译词应立即改变键帽上的译词", armed(short, "shipping address").sameAs(armed(long, "address")))
-        short.translationArmed = false
-        assertTrue("移回应恢复原释义", withGloss.sameAs(draw(short)))
+            shipping.sameAs(armed(fullGloss, "shipping address")))
+        assertFalse("选择不同译词应立即改变键帽上的译词", shipping.sameAs(armed(fullGloss, "address")))
         assertEquals(7, KeyboardAppearance.fromJson(JSONObject()).keyRadius)
         assertEquals(8, KeyboardAppearance.fromJson(JSONObject().put("keyRadius", 8)).keyRadius)
     }
