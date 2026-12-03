@@ -34,7 +34,7 @@ class UpdateUiTest {
             assertTrue(device.wait(Until.hasObject(By.text("自动检查更新").checked(true)), 5000))
             assertTrue(prefs.getBoolean("auto", false))
             device.pressBack()
-            assertTrue(device.wait(Until.hasObject(By.text("关于青学")), 5000))
+            assertTrue(device.wait(Until.hasObject(By.text("关于青学词芽")), 5000))
             device.waitForIdle()
             device.wait(Until.findObject(By.text("检查更新")), 5000)!!.click()
             device.waitForIdle()

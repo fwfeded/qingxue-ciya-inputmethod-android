@@ -19,7 +19,7 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
     private var scroll = saved?.getInt("scroll") ?: 0
     private val history = saved?.getParcelableArrayList<Bundle>("settings_history") ?: arrayListOf()
     private lateinit var ui: SettingsUi
-    private val titles = mapOf("home" to "设置", "input" to "输入与候选", "dictionary" to "词库与短语", "learning" to "学习与隐私", "blocked" to "不再推荐的词", "fuzzy" to "模糊音", "about" to "关于青学")
+    private val titles = mapOf("home" to "设置", "input" to "输入与候选", "dictionary" to "词库与短语", "learning" to "学习与隐私", "blocked" to "不再推荐的词", "fuzzy" to "模糊音", "about" to "关于青学词芽")
     fun resume() { showRestored() }
     fun pause() { scroll = ui.scroll.scrollY }
     private fun snapshot() = Bundle().apply {
@@ -184,7 +184,7 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
         }
     }
     private fun about() {
-        ui.label("青学输入法", 22f, false)
+        ui.label(activity.getString(R.string.ime_name), 22f, false)
         ui.label("版本 ${activity.packageManager.getPackageInfo(activity.packageName, 0).versionName} · 基于青简引擎的独立安卓项目")
         ui.row("检查更新", "版本检查、更新渠道与下载安装", "↓") { navigate("updates") }
         ui.label("支持全拼、双拼、注音与英文。长按候选或点 Aa 查看完整释义；空格选词，回车原样提交。")

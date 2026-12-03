@@ -26,7 +26,7 @@ class UpdateActivity : Activity() {
         super.onCreate(savedInstanceState)
         ui = SettingsUi(this)
         val prefs = UpdatePreferences.store(this)
-        ui.label("青学 ${BuildConfig.VERSION_NAME}", 22f, false)
+        ui.label("${getString(R.string.ime_name)} ${BuildConfig.VERSION_NAME}", 22f, false)
         ui.label("只查询版本信息，不发送输入内容、录音或学习数据。", 13f)
         status = ui.label("", 19f, false).apply { contentDescription = "更新状态" }
         notes = ui.label("", 14f)

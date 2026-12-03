@@ -38,7 +38,7 @@ internal class SettingsHome(private val activity: Activity, private val ui: Sett
         }
         header.addView(ui.brandImage(16), LinearLayout.LayoutParams(dp(56), dp(56)))
         val heading = column()
-        heading.addView(text("青学输入法", 12f, ui.secondaryColor))
+        heading.addView(text(activity.getString(R.string.ime_name), 12f, ui.secondaryColor))
         heading.addView(text("设置", 27f, ui.textColor).apply {
             setTypeface(null, Typeface.BOLD)
             if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true

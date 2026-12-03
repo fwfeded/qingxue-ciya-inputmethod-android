@@ -36,10 +36,10 @@ class PhoneSystemUiTest {
 
     @Test fun subtypeNameIncludesBrandInChineseAndEnglishSystemLocales() {
         val ime = context.getSystemService(InputMethodManager::class.java).inputMethodList.first { it.packageName == context.packageName }
-        assertEquals("青学输入法", ime.loadLabel(context.packageManager).toString())
+        assertEquals("青学词芽输入法", ime.loadLabel(context.packageManager).toString())
         for (locale in listOf(Locale.SIMPLIFIED_CHINESE, Locale.US)) {
             val localized = context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
-            assertEquals("子项不能仅显示语言名：$locale", "青学输入法",
+            assertEquals("子项不能仅显示语言名：$locale", "青学词芽输入法",
                 ime.getSubtypeAt(0).getDisplayName(localized, context.packageName, context.applicationInfo).toString())
         }
     }

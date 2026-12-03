@@ -70,14 +70,14 @@ class SettingsBackStackTest {
     @Test fun internalCategoryRestoresScrollAndHeaderBack() {
         start(SettingsActivity::class.java)
         UiScrollable(UiSelector().scrollable(true)).scrollToEnd(5)
-        val before = device.stableSettingsRow("关于青学")
+        val before = device.stableSettingsRow("关于青学词芽")
         device.click(before.centerX(), before.centerY())
         assertTrue("应已进入关于详情", device.wait(Until.hasObject(By.text("检查更新")), 5000))
         device.findObject(By.desc("返回上一级")).click()
         assertTrue(device.wait(Until.gone(By.desc("返回上一级")), 5000))
         device.waitForIdle()
-        assertTrue(device.wait(Until.hasObject(By.text("关于青学")), 5000))
-        assertEquals("返回后分类列表保持原滚动位置", before, device.settingsRowBounds("关于青学"))
+        assertTrue(device.wait(Until.hasObject(By.text("关于青学词芽")), 5000))
+        assertEquals("返回后分类列表保持原滚动位置", before, device.settingsRowBounds("关于青学词芽"))
     }
     @Test fun nestedCategoryReturnsAlongVisitedPages() {
         start(SettingsActivity::class.java)

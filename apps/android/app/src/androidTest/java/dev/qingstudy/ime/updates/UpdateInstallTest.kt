@@ -27,7 +27,7 @@ class UpdateInstallTest {
         val hash = MessageDigest.getInstance("SHA-256")
         source.inputStream().use { input -> val buffer = ByteArray(65536); while(true) { val n = input.read(buffer); if(n < 0) break; hash.update(buffer, 0, n) } }
         val release = UpdateRelease(UpdateApkVerifier.code(info), info.versionName!!, "beta", "x86_64", 26,
-            "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/test/app.apk", source.length(),
+            "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/test/app.apk", source.length(),
             hash.digest().joinToString("") { "%02x".format(it) }, UpdateApkVerifier.certificates(info).single(), "仅本地安装验证")
         val target = UpdateManager.apk(context)
         target.parentFile!!.mkdirs(); source.copyTo(target, true)

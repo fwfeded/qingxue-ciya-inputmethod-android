@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 class UpdateDownloadTest {
     private val bytes = ByteArray(200000) { (it % 233).toByte() }
-    private val release = UpdateRelease(37, "test", "beta", "x86_64", 26, "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v1/app.apk",
+    private val release = UpdateRelease(37, "test", "beta", "x86_64", 26, "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v1/app.apk",
         bytes.size.toLong(), MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }, "b".repeat(64), "")
     private val file get() = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "download-test.partial")
     @Test fun copyValidAndRejectCorruptOrTruncated() {

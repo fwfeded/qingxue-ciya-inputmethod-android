@@ -68,7 +68,7 @@ class SettingsNavigationTest {
     @Test fun categoriesSearchRotationAndLearningGate() {
         context.startActivity(Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         assertTrue("应有分类入口", device.wait(Until.hasObject(By.text("输入与候选")), 10000))
-        for (name in listOf("键盘与外观", "词库与短语", "学习与隐私", "关于青学")) reveal(name)
+        for (name in listOf("键盘与外观", "词库与短语", "学习与隐私", "关于青学词芽")) reveal(name)
         if (!device.hasObject(By.desc("搜索设置"))) UiScrollable(UiSelector().scrollable(true)).scrollToBeginning(10)
         device.takeScreenshot(File(context.getExternalFilesDir(null), "r2-settings-home.png"))
         val search = device.findObject(By.desc("搜索设置"))

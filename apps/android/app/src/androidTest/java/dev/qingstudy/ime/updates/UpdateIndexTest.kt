@@ -33,7 +33,7 @@ class UpdateIndexTest {
     }
     @Test fun channelVersionAbiAndSdkFiltering() {
         val stable = UpdateRelease(36, "0.25", "stable", "arm64-v8a", 26,
-            "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.25/app.apk", 10, "a".repeat(64), "b".repeat(64), "说明")
+            "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v0.25/app.apk", 10, "a".repeat(64), "b".repeat(64), "说明")
         val beta = stable.copy(code = 37, channel = "beta")
         assertEquals(stable, UpdateIndex.choose(listOf(stable, beta), "stable", 35, listOf("arm64-v8a"), 35))
         assertEquals(beta, UpdateIndex.choose(listOf(stable, beta), "beta", 35, listOf("arm64-v8a"), 35))
@@ -42,7 +42,7 @@ class UpdateIndexTest {
         assertNull(UpdateIndex.choose(listOf(beta.copy(minSdk = 36)), "beta", 35, listOf("arm64-v8a"), 35))
     }
     @Test fun rejectUntrustedDownloadUrls() {
-        val good = "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v1/app.apk"
+        val good = "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v1/app.apk"
         assertTrue(UpdateIndex.packageUrl(good))
         for (bad in listOf(good.replace("https", "http"), good.replace("github.com", "github.com.example.org"),
             good.replace("fwfeded", "other"), good + "?redirect=1", good.replace("/v1/", "/../"),
@@ -50,7 +50,7 @@ class UpdateIndexTest {
     }
     @Test fun rejectsSignedInvalidManifestFields() {
         val entry = JSONObject().put("versionCode", 37).put("versionName", "test").put("channel", "beta").put("abi", "x86_64")
-            .put("minSdk", 26).put("url", "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v1/app.apk")
+            .put("minSdk", 26).put("url", "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v1/app.apk")
             .put("bytes", 123).put("sha256", "a".repeat(64)).put("certificateSha256", "b".repeat(64))
         assertEquals(1, UpdateIndex.verified(signed(payload().put("releases", JSONArray().put(entry))), key, 2000).size)
         for ((field, value) in listOf("bytes" to 0, "channel" to "nightly", "abi" to "arm", "sha256" to "abc", "versionCode" to -1)) {
@@ -60,7 +60,7 @@ class UpdateIndexTest {
     }
     @Test fun authenticatesLegacyCertificateMapping() {
         val entry = JSONObject().put("versionCode", 38).put("versionName", "test").put("channel", "beta").put("abi", "x86_64")
-            .put("minSdk", 26).put("url", "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v1/app.apk")
+            .put("minSdk", 26).put("url", "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v1/app.apk")
             .put("bytes", 123).put("sha256", "a".repeat(64)).put("certificateSha256", UpdateSigningPolicy.RELEASE)
             .put("legacyCertificateSha256", UpdateSigningPolicy.LEGACY)
         val release = UpdateIndex.verified(signed(payload().put("releases", JSONArray().put(entry))), key, 2000).single()

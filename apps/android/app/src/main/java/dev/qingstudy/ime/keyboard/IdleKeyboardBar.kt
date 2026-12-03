@@ -12,6 +12,8 @@ import android.widget.TextView
 class IdleKeyboardBar(context: Context, palette: KeyboardPalette, height: Int, action: (String, String) -> Unit) : LinearLayout(context) {
     private var voiceLabel: TextView? = null
     private var voiceButton: View? = null
+    private var clipboardButton: View? = null
+    fun allowClipboard(allowed: Boolean) { clipboardButton?.visibility = if (allowed) VISIBLE else GONE }
     private val punctuation = LinearLayout(context)
     private val quickRow = android.widget.FrameLayout(context)
     private val incoming = Button(context)
@@ -36,6 +38,7 @@ class IdleKeyboardBar(context: Context, palette: KeyboardPalette, height: Int, a
         orientation = VERTICAL
         val tools = LinearLayout(context).apply { setPadding(dp(5), 0, dp(5), 0); isBaselineAligned = false }
         val entries = listOf(Triple(R.drawable.ic_keyboard_menu, "工具", "menu"), Triple(R.drawable.ic_keyboard_book, "释义", "details"),
+            Triple(R.drawable.ic_keyboard_clipboard, "剪贴", "clipboard"),
             Triple(R.drawable.ic_keyboard_emoji, "表情", "emoji"), Triple(R.drawable.ic_keyboard_voice, "语音", "voice"),
             Triple(R.drawable.ic_keyboard_hide, "收起", "hide"))
         for ((icon, label, key) in entries) {
@@ -45,6 +48,7 @@ class IdleKeyboardBar(context: Context, palette: KeyboardPalette, height: Int, a
                 tooltipText = if (key == "details") "候选释义" else label
                 isFocusable = true; background = palette.surface(palette.background)
                 if (key == "voice") { voiceButton = this; tag = "voice-entry" }
+                if (key == "clipboard") clipboardButton = this
                 addView(ImageView(context).apply {
                     setImageResource(icon); setColorFilter(palette.ink)
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO

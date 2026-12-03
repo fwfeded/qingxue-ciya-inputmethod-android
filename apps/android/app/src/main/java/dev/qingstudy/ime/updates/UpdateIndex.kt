@@ -9,8 +9,9 @@ import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
 
 object UpdateIndex {
-    const val REPOSITORY = "https://github.com/fwfeded/qingxue-inputmethod-android"
-    const val URL = "https://raw.githubusercontent.com/fwfeded/qingxue-inputmethod-android/main/updates/index.json"
+    private const val REPOSITORY_PATH = "fwfeded/qingxue-ciya-inputmethod-android"
+    const val REPOSITORY = "https://github.com/$REPOSITORY_PATH"
+    const val URL = "https://raw.githubusercontent.com/$REPOSITORY_PATH/main/updates/ciya/index.json"
     const val MAX_INDEX = 256 * 1024
     const val MAX_APK = 200L * 1024 * 1024
     fun verified(bytes: ByteArray, publicKey: String, now: Long = System.currentTimeMillis() / 1000): List<UpdateRelease> {
@@ -50,7 +51,7 @@ object UpdateIndex {
     fun packageUrl(url: String): Boolean = runCatching {
         val uri = URI(url)
         uri.scheme == "https" && uri.host == "github.com" && uri.port == -1 && uri.userInfo == null && uri.fragment == null &&
-            uri.rawQuery == null && uri.rawPath.startsWith("/fwfeded/qingxue-inputmethod-android/releases/download/") &&
+            uri.rawQuery == null && uri.rawPath.startsWith("/$REPOSITORY_PATH/releases/download/") &&
             !uri.rawPath.contains("%") && !uri.rawPath.split('/').any { it == ".." || it == "." } && uri.rawPath.endsWith(".apk")
     }.getOrDefault(false)
 }

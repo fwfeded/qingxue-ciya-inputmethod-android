@@ -1,6 +1,6 @@
 # 公开测试版发布前核对
 
-公开源码仓库为 `fwfeded/qingxue-inputmethod-android`。应用内采用独立签名清单。先校验 Release 附件可公开下载，再将签名清单推送到 main。测试版使用 beta 渠道。
+公开源码仓库为 `fwfeded/qingxue-ciya-inputmethod-android`。应用内采用独立签名清单。先校验 Release 附件可公开下载，再将签名清单推送到 main。测试版使用 beta 渠道。新客户端读取 `updates/ciya/index.json`。旧客户端固定读取原仓库的 `updates/index.json`，只接受旧仓库路径的附件。两份清单分别签名，使用相同版本、附件散列和证书。
 
 1. 确认 GitHub 账号、仓库名、公开内容；使用青学自己的仓库，不推上游 origin。保留 GPL、来源与可复现的对应源码。源码快照不含历史，若导入历史需另做历史扫描。
 2. 人工审阅 SOURCE-MANIFEST、许可/素材和隐私说明；有限模式扫描不能证明没有任何秘密。依赖来源与构建输入哈希均需通过。

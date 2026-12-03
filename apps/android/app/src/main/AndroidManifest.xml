@@ -27,6 +27,7 @@
         <activity android:name=".DictionaryActivity" android:exported="false" />
         <activity android:name=".PhraseBackupActivity" android:exported="false" />
         <activity android:name=".PhraseActivity" android:exported="false" />
+        <activity android:name=".ClipboardShortcutActivity" android:process=":ime" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".DomainActivity" android:exported="false" />
         <activity android:name=".LearningBackupActivity" android:exported="false" />
         <activity android:name=".VoiceSettingsActivity" android:exported="false" />

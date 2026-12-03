@@ -17,6 +17,17 @@ public class EditorFixtureActivity extends Activity {
             if (intent.hasExtra("source64")) editor.setText(new String(android.util.Base64.decode(
                 intent.getStringExtra("source64"), android.util.Base64.DEFAULT), java.nio.charset.StandardCharsets.UTF_8));
             if (intent.hasExtra("start")) editor.setSelection(intent.getIntExtra("start", 0), intent.getIntExtra("end", 0));
+            if (intent.getBooleanExtra("showIme", false)) editor.post(() ->
+                getSystemService(android.view.inputmethod.InputMethodManager.class).showSoftInput(editor, 0));
+            if (intent.hasExtra("clipboardFixture")) {
+                android.content.ClipData clip = android.content.ClipData.newPlainText("QA", intent.getStringExtra("clipboardFixture"));
+                if (intent.getBooleanExtra("sensitive", false)) {
+                    android.os.PersistableBundle flags = new android.os.PersistableBundle();
+                    flags.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(flags);
+                }
+                getSystemService(android.content.ClipboardManager.class).setPrimaryClip(clip);
+            }
         }
     };
     @Override public void onCreate(Bundle savedInstanceState) {

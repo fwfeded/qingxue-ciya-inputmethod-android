@@ -41,7 +41,7 @@ internal class TransferController(private val ime: InputMethodService, private v
     }
     fun stop() { running = false; generation++; main.removeCallbacks(poll); network?.close(); network = null; dismiss() }
     fun editorChanged() { session++; dismiss(); refresh() }
-    fun dismiss() { if (panel) { panel = false; snapshot = null; keyboard()?.hideTransfer() } }
+    fun dismiss() { if (panel) { panel = false; snapshot = null; keyboard()?.hideUtilityPanel() } }
     fun refresh(reload: Boolean = false) {
         if (reload) {
             val inbox = TransferStore.inbox(ime)
@@ -87,7 +87,7 @@ internal class TransferController(private val ime: InputMethodService, private v
     }
     private fun showPanel(source: String, label: String) {
         panel = true
-        keyboard()?.showTransfer(TransferPanel(ime, TransferStore.inbox(ime).optJSONArray("items") ?: JSONArray(), source, label, enabled(config())) { key, value ->
+        keyboard()?.showUtilityPanel(TransferPanel(ime, TransferStore.inbox(ime).optJSONArray("items") ?: JSONArray(), source, label, enabled(config())) { key, value ->
             when (key) {
                 "close" -> dismiss()
                 "settings" -> settings()
@@ -114,7 +114,7 @@ internal class TransferController(private val ime: InputMethodService, private v
         val item = runCatching { TransferFiles.record(ime, id) }.getOrElse { message("图片已清理"); return }
         val mime = item.optString("mime")
         fun supported() = ime.currentInputEditorInfo?.contentMimeTypes.orEmpty().any { android.content.ClipDescription.compareMimeTypes(mime, it) }
-        keyboard()?.showTransfer(TransferImagePanel(ime, item, supported()) { action ->
+        keyboard()?.showUtilityPanel(TransferImagePanel(ime, item, supported()) { action ->
             when (action) {
                 "back" -> show()
                 "save" -> files(id)

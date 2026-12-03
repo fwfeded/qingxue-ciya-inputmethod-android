@@ -1,34 +1,34 @@
 {
   "schema": 1,
   "packageName": "dev.qingstudy.ime",
-  "issuedAt": 1796306878,
-  "expiresAt": 1804082878,
+  "issuedAt": 1796315432,
+  "expiresAt": 1804091432,
   "releases": [
     {
-      "versionCode": 52,
-      "versionName": "0.37.0-beta",
+      "versionCode": 54,
+      "versionName": "0.38.1-beta",
       "channel": "beta",
       "abi": "arm64-v8a",
       "minSdk": 26,
-      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.37.0-beta/qingxue-52-arm64-v8a.apk",
-      "bytes": 71184558,
-      "sha256": "6caaea4811b4131ce1b664fb1d84d85cbc835478c08a96119ce7ea6fe55147ed",
+      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.38.1-beta/qingxue-54-arm64-v8a.apk",
+      "bytes": 71200998,
+      "sha256": "5ccd683f1dc647c89c46d2a442f269cd42acb5db63a77265e1675448137c8702",
       "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
       "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
-      "notes": "换用书页与空格键图标，设置首页分四组展示十个入口。长按语音新增撤回、整理和换行扇面；中英候选补充短语、网语和术语释义；同一输入框内连续离线整理可复用固定指令。"
+      "notes": "青学输入法更名为青学词芽输入法。新增本机多条剪贴历史和拼音快捷粘贴。可将多条按顺序保存为简码，在候选栏一键粘贴；空格照常选词。"
     },
     {
-      "versionCode": 52,
-      "versionName": "0.37.0-beta",
+      "versionCode": 54,
+      "versionName": "0.38.1-beta",
       "channel": "beta",
       "abi": "x86_64",
       "minSdk": 26,
-      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.37.0-beta/qingxue-52-x86_64.apk",
-      "bytes": 76628124,
-      "sha256": "9156798b4eb69a1ca44bc94cfcb35182b04f0f053dae94d23c834d20f46e1c37",
+      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.38.1-beta/qingxue-54-x86_64.apk",
+      "bytes": 76644564,
+      "sha256": "0ffa46a47c5e64dd8bb21740e96ed512786a18936f59e1594378070ef2ea2a3f",
       "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
       "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
-      "notes": "换用书页与空格键图标，设置首页分四组展示十个入口。长按语音新增撤回、整理和换行扇面；中英候选补充短语、网语和术语释义；同一输入框内连续离线整理可复用固定指令。"
+      "notes": "青学输入法更名为青学词芽输入法。新增本机多条剪贴历史和拼音快捷粘贴。可将多条按顺序保存为简码，在候选栏一键粘贴；空格照常选词。"
     }
   ]
 }

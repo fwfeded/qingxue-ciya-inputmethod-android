@@ -38,7 +38,7 @@ def selected(name, tracked):
         return True
     if name in ROOT_FILES or name in ANDROID_FILES or name.startswith(ANDROID_DIRS):
         return True
-    if name in {"updates/index.json", "updates/payload.json", "updates/README.md"}:
+    if name in {"updates/index.json", "updates/payload.json", "updates/ciya/index.json", "updates/ciya/payload.json", "updates/README.md"}:
         return True
     if name.startswith("crates/"):
         return True

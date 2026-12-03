@@ -14,6 +14,11 @@ class PrototypeIme : InputMethodService() {
     private lateinit var voice: VoiceController
     private lateinit var selectedText: SelectedTextController
     private lateinit var transfer: TransferController
+    private lateinit var history: ClipboardHistory
+    private var clipboardPanel: ClipboardPanel? = null
+    private val privateClipboardEditor: Boolean get() = active && (direct ||
+        currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0)
+    private fun clipboardAllowed() = active && !privateClipboardEditor && history.unlocked
     private var textBack = false
     private var keyboard: KeyboardView? = null
     private var ready = false
@@ -34,6 +39,8 @@ class PrototypeIme : InputMethodService() {
 
     override fun onCreate() {
         super.onCreate()
+        history = ClipboardHistory(this, { privateClipboardEditor }) { clipboardPanel?.refresh() }
+        history.sync()
         voice = VoiceController(this, { keyboard }, { word, callback -> engine.voiceAlternatives(word, callback) }, ::enter,
             organize = { start, source -> selectedText.beginVoice(start, source) }) { id, original, edited ->
             engine.step("voice-learn", org.json.JSONObject().put("id", id).put("original", original).put("edited", edited).toString()) { result ->
@@ -58,6 +65,14 @@ class PrototypeIme : InputMethodService() {
     }
     override fun onCreateInputView(): View = KeyboardView(this, ::key).also {
         keyboard = it
+        it.allowClipboard(clipboardAllowed())
+        it.clipboardLabel = { code ->
+            if (!clipboardAllowed()) null
+            else if (ClipboardStore.opensHistory(code)) "打开剪贴栏"
+            else ClipboardStore.get(this).shortcuts()[code]?.let { rule ->
+                "粘贴 · " + rule.title + if (rule.count > 1) "（" + rule.count + " 条）" else ""
+            }
+        }
         it.editor(currentInputEditorInfo)
         it.setDirectLayout(direct)
         it.setNumberLayout(numberLayout)
@@ -76,7 +91,7 @@ class PrototypeIme : InputMethodService() {
         } }
     }
     override fun onEvaluateFullscreenMode() = false
-    override fun onWindowHidden() { transfer.stop(); selectedText.dismiss(); voice.cancel(false); keyboard?.cancelGestures(); super.onWindowHidden() }
+    override fun onWindowHidden() { closeClipboard(); transfer.stop(); selectedText.dismiss(); voice.cancel(false); keyboard?.cancelGestures(); super.onWindowHidden() }
     // 实体键盘连接时仍需让用户看到中文候选与英文释义。
     override fun onEvaluateInputViewShown(): Boolean {
         super.onEvaluateInputViewShown()
@@ -86,10 +101,12 @@ class PrototypeIme : InputMethodService() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // 返回键交给 InputMethodService 收起键盘，不能转发成目标 Activity 的返回操作。
         if (keyCode == KeyEvent.KEYCODE_BACK) {
+            clipboardPanel?.let { it.back(); textBack = true; return true }
             if (transfer.visible) { transfer.dismiss(); textBack = true; return true }
             if (selectedText.visible) { selectedText.cancel(); textBack = true; return true }
             return super.onKeyDown(keyCode, event)
         }
+        closeClipboard()
         transfer.dismiss()
         val shortcut = event.isCtrlPressed || event.isAltPressed || event.isMetaPressed
         val character = event.unicodeChar
@@ -161,6 +178,7 @@ class PrototypeIme : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        closeClipboard()
         transfer.editorChanged()
         selectedText.editorChanged()
         voice.cancel(false)
@@ -176,7 +194,9 @@ class PrototypeIme : InputMethodService() {
                 InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
                 InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD))
         numberLayout = kind == InputType.TYPE_CLASS_NUMBER || kind == InputType.TYPE_CLASS_PHONE
+        history.sync()
         keyboard?.reloadAppearance()
+        keyboard?.allowClipboard(clipboardAllowed())
         keyboard?.editor(attribute)
         keyboard?.setDirectLayout(direct)
         keyboard?.setNumberLayout(numberLayout)
@@ -186,6 +206,7 @@ class PrototypeIme : InputMethodService() {
         selectedText.selectionChanged(selectionStart, selectionEnd)
     }
     override fun onFinishInput() {
+        closeClipboard()
         transfer.editorChanged()
         selectedText.editorChanged()
         voice.cancel(false)
@@ -240,6 +261,34 @@ class PrototypeIme : InputMethodService() {
         engine.step("reset", if (preferChinese) "chinese" else "") { }
     }
     private fun key(key: String, argument: String) {
+        if (key == "clipboard" || key == "clipboard-code") {
+            if (!clipboardAllowed() || voice.busy) return
+            if (key == "clipboard" && (!ready || pending != 0)) {
+                if (ready || loading) {
+                    val token = epoch
+                    engine.step("query") { result ->
+                        if (result.isSuccess && token == epoch && clipboardAllowed() && !voice.busy &&
+                            keyboard?.isShown == true && isInputViewShown) {
+                            selectedText.dismiss()
+                            transfer.dismiss()
+                            openClipboard()
+                        }
+                    }
+                }
+                return
+            }
+            if (!ready || pending != 0) return
+            if (key == "clipboard-code" && (argument != composing || lastFrame.english)) return
+            selectedText.dismiss()
+            transfer.dismiss()
+            if (key == "clipboard-code" && !ClipboardStore.opensHistory(argument)) {
+                ClipboardStore.get(this).body(argument)?.let(::pasteClipboard)
+            } else if (key == "clipboard-code") {
+                submit("cancel", after = ::openClipboard)
+            } else openClipboard()
+            return
+        }
+        if (key != "displayed") closeClipboard()
         if (key == "transfer") {
             selectedText.dismiss()
             if (active && ready && !direct && pending > 0 && composing.isEmpty() && !voice.busy) {
@@ -346,6 +395,32 @@ class PrototypeIme : InputMethodService() {
         }
     }
     private fun showDetails(index: Int) { keyboard?.showDetails(index) }
+    private fun closeClipboard() {
+        if (clipboardPanel == null) return
+        clipboardPanel = null
+        keyboard?.hideUtilityPanel()
+    }
+    private fun openClipboard() {
+        if (!clipboardAllowed()) return
+        val view = keyboard ?: return
+        clipboardPanel = ClipboardPanel(this, history, ::pasteClipboard, { ids ->
+            closeClipboard()
+            KeyboardSettingsLauncher.open(this, Intent(this, ClipboardShortcutActivity::class.java)
+                .putExtra("ids", ids.toLongArray()))
+        }, ::closeClipboard).also { view.showUtilityPanel(it) }
+    }
+    private fun pasteClipboard(text: String) {
+        if (!clipboardAllowed() || pending != 0 || voice.busy) return
+        val connection = currentInputConnection ?: return
+        connection.beginBatchEdit()
+        try {
+            if (connection.commitText(text, 1)) {
+                closeClipboard()
+                reset()
+                submit("query")
+            } else android.widget.Toast.makeText(this, "当前输入框未接收粘贴", android.widget.Toast.LENGTH_SHORT).show()
+        } finally { connection.endBatchEdit() }
+    }
     private fun submit(action: String, argument: String = "", after: () -> Unit = {}) {
         val token = epoch
         val blockingWord = if (action == "block") lastFrame.candidates.getOrNull(argument.toIntOrNull() ?: -1)?.first else null
@@ -410,6 +485,8 @@ class PrototypeIme : InputMethodService() {
         }
     }
     override fun onDestroy() {
+        closeClipboard()
+        history.close()
         transfer.close()
         selectedText.dismiss()
         voice.close()

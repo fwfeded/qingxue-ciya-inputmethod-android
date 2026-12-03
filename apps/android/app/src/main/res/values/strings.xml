@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ime_name">青学输入法</string>
+    <string name="ime_name">青学词芽输入法</string>
+    <string name="brand_short">青学词芽</string>
     <string name="domain_summary">随包提供 11 本领域词库，默认仅启用成语。更改后重新进入输入框生效。部分词条没有英文释义。</string>
     <string name="domain_ready">共 %1$d 本内置词库，可分别启停。</string>
     <string name="domain_row">%1$s · %2$d 条</string>

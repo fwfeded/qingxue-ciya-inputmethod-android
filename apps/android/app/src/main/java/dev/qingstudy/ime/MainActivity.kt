@@ -53,10 +53,10 @@ class MainActivity : Activity() {
             })
         }
         cardText(when { !enabled -> "○ 尚未启用"; !selected -> "● 已启用 · 尚未选中"; else -> "● 已启用 · 当前输入法" }, 12f)
-        cardText(when { !enabled -> "先启用青学键盘"; !selected -> "还差一步，选中青学"; else -> "可以开始打字了" }, 21f, true)
+        cardText(when { !enabled -> "启用青学词芽输入法"; !selected -> "还差一步，选中青学词芽"; else -> "可以开始打字了" }, 21f, true)
         cardText(if (selected) "中文候选与英文释义\n试打一句，找到舒服的输入节奏。" else "跟随系统提示完成设置，随后即可试打。", 12f)
         card.addView(Button(this).apply {
-            text = when { !enabled -> "去启用"; !selected -> "选择青学"; else -> "试用键盘" }
+            text = when { !enabled -> "去启用"; !selected -> "选择青学词芽"; else -> "试用键盘" }
             textSize = 14f; typeface = Typeface.DEFAULT; isAllCaps = false; stateListAnimator = null; minHeight = ui.dp(48)
             setTextColor(palette.ink)
             background = palette.surface(palette.key)
@@ -89,7 +89,7 @@ class MainActivity : Activity() {
         val script = if (prefs.optString("traditional", "off") == "off") "简体" else "繁体"
         ui.row("输入方案", "${schemes[prefs.optString("scheme", "pinyin")] ?: "全拼"} · $script", compact = true) { settings("input") }
         val available = UpdateManager.state.release
-        ui.row("关于与帮助", if (available != null) "可更新至 ${available.name}" else "青学输入法 · 开源项目", compact = true) { settings("about") }
+        ui.row("关于与帮助", if (available != null) "可更新至 ${available.name}" else "${getString(R.string.ime_name)} · 开源项目", compact = true) { settings("about") }
         val links = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(ui.dp(12), 0, ui.dp(12), 0)
             background = GradientDrawable().apply { setColor(palette.key); cornerRadius = ui.dp(16).toFloat(); setStroke(ui.dp(1), palette.function) }
@@ -98,7 +98,7 @@ class MainActivity : Activity() {
         links.removeViewAt(links.childCount - 1)
         ui.box.addView(links)
         ui.label("离线输入 · 学习记录默认关闭", 11f).gravity = Gravity.CENTER
-        ui.show("青学")
+        ui.show(getString(R.string.brand_short))
     }
 }
 

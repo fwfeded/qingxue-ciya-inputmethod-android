@@ -35,7 +35,7 @@ class GroupedSettingsTest {
     @Test fun homeGroupsAndKeywordResults() {
         val activity = launch()
         val expected = listOf("键盘与输入", "键盘与外观", "输入与候选", "词库与短语", "释义与学习", "学习与隐私",
-            "语音与文字", "语音输入", "离线语音包", "智能文字整理", "离线文字包", "设备与应用", "手机电脑互传", "关于青学")
+            "语音与文字", "语音输入", "离线语音包", "智能文字整理", "离线文字包", "设备与应用", "手机电脑互传", "关于青学词芽")
         assertEquals(expected, labels(activity).filter { it in expected })
         fun search(query: String): List<String> {
             device.findObject(By.desc("搜索设置")).text = query
@@ -65,7 +65,7 @@ class GroupedSettingsTest {
             "智能文字整理" to By.desc("整理原文"),
             "离线文字包" to By.text("Qwen2.5 1.5B · Q4_K_M"),
             "手机电脑互传" to By.text("手机电脑，复制粘贴文字"),
-            "关于青学" to By.text("检查更新")
+            "关于青学词芽" to By.text("检查更新")
         )
         for ((title, control) in destinations) {
             val item = By.text(title).clazz("android.widget.TextView")

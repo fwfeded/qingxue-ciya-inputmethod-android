@@ -46,7 +46,7 @@ internal class SettingsCatalog(voiceReady: Boolean, habitState: String) {
         )),
         Group("设备与应用", listOf(
             Entry("devices", "手机电脑互传", "连接设备、收发文字与文件", R.drawable.settings_devices, "关联设备 文字收发 暂停"),
-            Entry("about", "关于青学", "检查更新、版本与开源许可", R.drawable.settings_about, "帮助 远程更新")
+            Entry("about", "关于青学词芽", "检查更新、版本与开源许可", R.drawable.settings_about, "帮助 远程更新")
         ))
     )
 }

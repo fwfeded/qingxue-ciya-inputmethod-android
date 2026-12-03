@@ -36,12 +36,19 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private var transferPanel: View? = null
     private var receivedText = ""
     internal fun transferNotice(text: String) { receivedText = text; idleBar?.received(text) }
-    internal fun showTransfer(view: View) {
-        closeOverlays(); hideTransfer(); transferPanel = view
+    internal var clipboardLabel: (String) -> String? = { null }
+    private var clipboardPermitted = false
+    internal fun allowClipboard(allowed: Boolean) {
+        clipboardPermitted = allowed
+        idleBar?.allowClipboard(allowed)
+        selectionBar?.findViewWithTag<View>("clipboard")?.visibility = if (allowed) VISIBLE else GONE
+    }
+    internal fun showUtilityPanel(view: View) {
+        closeOverlays(); hideUtilityPanel(); transferPanel = view
         addView(view, LayoutParams(-1, dp(32 + appearance.candidateHeight(context) + keyAreaHeight)))
         keys.visibility = GONE; updateTop()
     }
-    internal fun hideTransfer() {
+    internal fun hideUtilityPanel() {
         if (transferPanel == null) return
         transferPanel?.let { removeView(it) }; transferPanel = null
         keys.visibility = VISIBLE; updateTop()
@@ -72,6 +79,9 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
             }, LayoutParams(0, -1, 1f))
             addView(iconButton(R.drawable.ic_keyboard_settings, "工具 settings", "全部设置") { action("settings", "") }, LayoutParams(dp(40), -1))
             addView(toolButton("⇄", "transfer") { action("transfer", "") }, LayoutParams(dp(40), -1))
+            addView(toolButton("剪贴", "clipboard") { action("clipboard", "") }.apply {
+                tag = "clipboard"; visibility = if (clipboardPermitted) VISIBLE else GONE
+            }, LayoutParams(dp(48), -1))
         }
         addView(selectionBar, indexOfChild(keys).coerceAtLeast(0), LayoutParams(-1, dp(32 + appearance.candidateHeight(context))))
         updateTop()
@@ -254,6 +264,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private fun buildIdleBar() {
         idleBar?.let { removeView(it) }
         idleBar = IdleKeyboardBar(context, palette, 32 + appearance.candidateHeight(context), ::dispatch)
+        idleBar?.allowClipboard(clipboardPermitted)
         feedback.bind(idleBar!!)
         addView(idleBar, 2, LayoutParams(-1, dp(32 + appearance.candidateHeight(context))))
         updateTop()
@@ -424,7 +435,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     fun status(message: String, enabled: Boolean) {
         if (!enabled) cancelGestures()
         available = enabled
-        status.text = if (message.endsWith("本地运行")) "青学" else message
+        status.text = if (message.endsWith("本地运行")) context.getString(R.string.brand_short) else message
         status.contentDescription = message
         updateTop()
         descendants(keys).filterIsInstance<Button>().forEach {
@@ -485,6 +496,18 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
                     if (active() && translation != null) action("translate", "$index:0")
                 }
             })
+        }
+        if (!direct && !panelMode && !frame.expression && !frame.english && page == 0 && frame.input.isNotEmpty()) {
+            clipboardLabel(frame.input)?.let { label ->
+                val chip = toolButton(label, "clipboard-code") {
+                    if (!pending && current === frame) action("clipboard-code", frame.input)
+                }.apply {
+                    contentDescription = label; textSize = 14f; maxWidth = dp(175); maxLines = 2
+                    setPadding(dp(8),0,dp(8),0); background = palette.surface(palette.function, true)
+                    isEnabled = !pending
+                }
+                candidates.addView(chip, minOf(1, candidates.childCount), LayoutParams(-2,-1))
+            }
         }
         if (!direct && !panelMode && frame.english && frame.input.isNotEmpty() && frame.candidates.isEmpty()) {
             candidates.addView(Button(context).apply {
@@ -642,6 +665,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         val separator = if (current?.scheme in listOf("微软双拼", "搜狗双拼")) ";" else "'"
         val items = buildList {
             add("全部设置" to "settings"); add("手机电脑互传" to "transfer")
+            if (clipboardPermitted) add("剪贴栏" to "clipboard")
             add("数字键盘" to "numbers"); add("符号" to "symbols")
             add("表情" to "emoji")
             if (!direct && voiceSettings.optBoolean("entry", true)) add("语音输入" to "voice")
