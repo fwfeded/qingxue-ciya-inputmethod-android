@@ -37,7 +37,7 @@ class KeyboardSettingsReturnTest {
         context.startActivity(Intent().setComponent(ComponentName("dev.qingstudy.ime.test", "dev.qingstudy.ime.PhoneFixtureActivity"))
             .putExtra("mode", "text").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         device.wait(Until.findObject(By.desc("手机测试输入框")), 10000)!!.click()
-        assertTrue(device.wait(Until.hasObject(By.desc("工具 settings").enabled(true)), 20000))
+        assertTrue(device.wait(Until.hasObject(By.desc("按键 q").enabled(true)), 20000))
     }
     @After fun restoreIme() { device.executeShellCommand("ime set $originalIme") }
     private fun checkReturned() {
@@ -56,7 +56,7 @@ class KeyboardSettingsReturnTest {
         device.wait(Until.findObject(By.text(label)), 10000)!!.click()
     }
     @Test fun settingsBackReturnsToEditorWithExistingAppTask() {
-        device.findObject(By.desc("工具 settings")).click()
+        menu("全部设置")
         assertTrue(device.wait(Until.hasObject(By.desc("搜索设置")), 10000))
         device.pressBack()
         checkReturned()

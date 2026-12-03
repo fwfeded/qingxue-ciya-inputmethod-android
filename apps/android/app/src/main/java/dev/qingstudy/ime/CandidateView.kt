@@ -1,9 +1,10 @@
-// 自绘双行候选：中文决定宽度，完整释义保留给长按与无障碍节点。
+// 自绘双行候选共用基线，首选给英文留宽，下滑时显示即将上屏的译词。
 package dev.qingstudy.ime
 
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import android.os.Bundle
@@ -21,11 +22,25 @@ class CandidateView(context: Context, private val chinese: String, private val g
     private val title = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = appearance.textPixels(context, appearance.candidateSize)
         color = if (first) palette.onAccent else palette.ink
+        if (first) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
     private val subtitle = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = appearance.textPixels(context, appearance.glossSize)
         color = if (first) palette.onAccent else palette.muted
     }
+    private val desiredWidth = maxOf(title.measureText(chinese) + 20 * density,
+        if (first) subtitle.measureText(gloss) + 25 * density else 0f).coerceIn(68 * density, 168 * density).toInt()
+    internal var translationArmed = false
+        set(value) {
+            if (field == value) return
+            field = value
+            subtitle.typeface = if (value) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            title.color = if (first || value) palette.onAccent else palette.ink
+            subtitle.color = if (first || value) palette.onAccent else palette.muted
+            background = palette.surface(if (first || value) palette.accent else palette.background,
+                inset = true, outline = if (value) palette.onAccent else null)
+            invalidate()
+        }
     init {
         contentDescription = "候选 $chinese，${gloss.ifEmpty { "暂无英文释义" }}"
         isClickable = true
@@ -57,7 +72,6 @@ class CandidateView(context: Context, private val chinese: String, private val g
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val desiredWidth = (title.measureText(chinese) + 20 * density).coerceIn(68 * density, 168 * density).toInt()
         setMeasuredDimension(resolveSize(desiredWidth, widthMeasureSpec),
             resolveSize((appearance.candidateHeight(context) * density).toInt(), heightMeasureSpec))
     }
@@ -65,13 +79,14 @@ class CandidateView(context: Context, private val chinese: String, private val g
         super.onDraw(canvas)
         val top = title.fontMetrics
         val bottom = subtitle.fontMetrics
-        val linesHeight = top.bottom - top.top + if (gloss.isEmpty()) 0f else bottom.bottom - bottom.top + 2 * density
+        val linesHeight = top.bottom - top.top + bottom.bottom - bottom.top + density
         val firstBaseline = (height - linesHeight) / 2 - top.top
         val available = (width - 20 * density).coerceAtLeast(0f)
         canvas.drawText(TextUtils.ellipsize(chinese, title, available, TextUtils.TruncateAt.END).toString(),
             10 * density, firstBaseline, title)
-        if (gloss.isNotEmpty()) canvas.drawText(TextUtils.ellipsize(gloss, subtitle, available, TextUtils.TruncateAt.END).toString(),
-            10 * density, firstBaseline + top.bottom + 2 * density - bottom.top, subtitle)
+        val caption = if (translationArmed) swipe?.translation ?: gloss else gloss
+        if (caption.isNotEmpty()) canvas.drawText(TextUtils.ellipsize(caption, subtitle, available, TextUtils.TruncateAt.END).toString(),
+            10 * density, firstBaseline + top.bottom + density - bottom.top, subtitle)
         if (fresh) canvas.drawCircle(width - 5 * density, 5 * density, 2 * density, subtitle)
     }
 }

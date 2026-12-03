@@ -6,7 +6,7 @@ internal object KeyboardThemes {
         "macchiato" to "Macchiato · 暮色", "mocha" to "Mocha · 夜紫", "nord" to "Nord · 极地")
     // 顺序：背景、键帽、功能键、高亮底、正文、次要文字、高亮前景、按下态。
     private val tokens = mapOf(
-        "qing" to "E5E9E7 FFFFFF CFD8D3 D2E6D7 26362F 52665A 216A47 B7CEC0",
+        "qing" to "E9EDE8 FDFEFB DCE3DB D2E7D7 263A30 52665A 21573C BAD6C1",
         "latte" to "DCE0E8 EFF1F5 CCD0DA 8839EF 4C4F69 5C5F77 EFF1F5 BCC0CC",
         "frappe" to "232634 303446 414559 CA9EE6 C6D0F5 B5BFE2 232634 51576D",
         "macchiato" to "181926 24273A 363A4F C6A0F6 CAD3F5 B8C0E0 181926 494D64",

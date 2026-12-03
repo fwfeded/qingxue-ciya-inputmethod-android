@@ -59,6 +59,7 @@ class LearningLanguageTest {
         assertTrue("expected $value", device.wait(Until.hasObject(By.desc("手机测试输入框").text(value)), 10000))
     }
     private fun setLanguage(enabled: Boolean) {
+        device.wait(Until.findObject(By.desc("工具 menu").enabled(true)), 10000)!!.click()
         device.wait(Until.findObject(By.desc("工具 settings").enabled(true)), 10000)!!.click()
         assertTrue(device.wait(Until.hasObject(By.scrollable(true)),10000))
         if (!device.hasObject(By.text("学习与隐私"))) {

@@ -9,7 +9,7 @@ import kotlin.math.max
 internal class CandidateSwipe(
     private val view: CandidateView,
     val translation: String?,
-    private val hint: (String?) -> Unit,
+    private val hint: (String?, String?) -> Unit,
     val commit: () -> Unit
 ) {
     private enum class Phase { IDLE, TAP, MOVED, TRANSLATE, CANCELLED }
@@ -80,7 +80,7 @@ internal class CandidateSwipe(
         }
         if (phase == Phase.TRANSLATE) {
             armed = translation != null && dy >= 18 * density && dx < 60 * density
-            view.isPressed = armed
+            view.translationArmed = armed
             show(when {
                 armed -> "松手输入「$translation」"
                 translation == null -> "此候选暂无译词"
@@ -90,7 +90,7 @@ internal class CandidateSwipe(
     }
 
     private fun show(message: String?) {
-        if (shownHint != message) { shownHint = message; hint(message) }
+        if (shownHint != message) { shownHint = message; hint(message, if (armed) translation else null) }
     }
 
     fun cancel() {
@@ -99,6 +99,7 @@ internal class CandidateSwipe(
         view.removeCallbacks(hold)
         view.parent?.requestDisallowInterceptTouchEvent(false)
         view.isPressed = false
+        view.translationArmed = false
         held = false
         armed = false
         show(null)

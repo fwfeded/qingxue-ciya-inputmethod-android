@@ -115,6 +115,7 @@ class R3FlowTest {
         click("按键 123"); click("按键 1"); click("按键 2")
         expect("你好${value}你好？12")
         shot("numbers")
+        click("工具 menu")
         click("工具 symbols")
         // 数字区也有 ABC，先等符号分类出现，避免点到正在被替换的数字键。
         assertTrue(device.wait(Until.hasObject(By.desc("分类 常用")), 10000))

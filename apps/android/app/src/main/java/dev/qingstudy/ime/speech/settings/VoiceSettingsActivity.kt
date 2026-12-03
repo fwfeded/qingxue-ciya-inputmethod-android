@@ -89,7 +89,7 @@ class VoiceSettingsActivity : Activity() {
         punctuation(system)
         ui.toggle("激进口水词过滤", "开启后只过滤句首独立的“嗯、呃、额”，保留句内停顿词与原意。", s.optBoolean("aggressive")) { save("aggressive", it) }
         ui.section("语音输入")
-        ui.toggle("候选栏显示语音键", "关闭后仍可长按空格说话。", s.optBoolean("entry", true)) { save("entry", it) }
+        ui.toggle("键盘工具栏显示语音键", "关闭后仍可长按空格说话。", s.optBoolean("entry", true)) { save("entry", it) }
         ui.toggle("弱 Wi-Fi 时使用移动网络", "手机语音服务的网络策略由提供方控制；离线包管理支持单次选择 Wi-Fi 下载。", false, false) { }
         ui.toggle("使用蓝牙耳机麦克风", if (system) "手机语音服务管理音源，本开关控制电脑在线与本机离线录音。" else "需连接支持通话的耳机；连接失败会提示。", s.optBoolean("bluetooth"), !system) { enabled ->
             if (enabled && Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {

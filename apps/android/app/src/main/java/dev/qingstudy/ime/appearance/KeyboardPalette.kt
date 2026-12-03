@@ -30,9 +30,17 @@ class KeyboardPalette(context: Context, private val appearance: KeyboardAppearan
         else -> accent
     }
     private val density = context.resources.displayMetrics.density
-    fun surface(color: Int, inset: Boolean = false): android.graphics.drawable.Drawable {
+    fun keycap(color: Int): android.graphics.drawable.Drawable {
+        if (!appearance.keyBorders) return surface(color, inset = true)
+        return KeycapDrawable(color, pressed, if (color == accent) onAccent else ink,
+            density, (appearance.keyGap * density / 2).toInt(), appearance.keyRadius * density)
+    }
+    fun surface(color: Int, inset: Boolean = false, outline: Int? = null): android.graphics.drawable.Drawable {
         val fill = if (inset && !appearance.keyBorders && color == key) background else color
-        val shape = GradientDrawable().apply { setColor(fill); cornerRadius = (if (inset) appearance.keyRadius else 6) * density }
+        val shape = GradientDrawable().apply {
+            setColor(fill); cornerRadius = (if (inset) appearance.keyRadius else 6) * density
+            if (outline != null) setStroke((1.5f * density).toInt().coerceAtLeast(1), outline)
+        }
         val ripple = RippleDrawable(ColorStateList.valueOf((pressed and 0xFFFFFF) or 0x99000000.toInt()), shape, null)
         return if (inset) InsetDrawable(ripple, (appearance.keyGap * density / 2).toInt()) else ripple
     }

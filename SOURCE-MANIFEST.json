@@ -21,7 +21,7 @@
     {
       "path": "apps/android/app/build.gradle.kts",
       "bytes": 4038,
-      "sha256": "1b5d9ef77ff686f649100e49e12474edcaa7b26c8e0b966fd71a61d4a967ac46"
+      "sha256": "89a5789d88e6d6f3ef1d7232e3ac528f57b4460a3d158944fdbe6eb87220477e"
     },
     {
       "path": "apps/android/app/src/androidTest/AndroidManifest.xml",
@@ -90,8 +90,8 @@
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/EditorFixtureActivity.java",
-      "bytes": 2320,
-      "sha256": "28b46a106c5bf2e3d4dd919543fdc6387b32eaca5e4e25ef109e1a1a391bcc73"
+      "bytes": 2446,
+      "sha256": "0ea35a62f4071cfd6ef89c0b565b15579d64c2f78a450fae68e52b3e2b561928"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/EditorSelectionTest.kt",
@@ -159,19 +159,29 @@
       "sha256": "b72f9396f1101882246a8189993c9f73eab3ba060ea3fc6bc2e31349caad6003"
     },
     {
+      "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/KeyboardAppearanceRefreshTest.kt",
+      "bytes": 6817,
+      "sha256": "577acf9f17ae1e4553854731beb7e37c426275e43e452a557226a391cfb0f34b"
+    },
+    {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/KeyboardFeedbackTest.kt",
       "bytes": 3796,
       "sha256": "b3210a0121384af5c2eff3bb043b32ba343addc06a6639da4b6ddca96c6db5b8"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/KeyboardSettingsReturnTest.kt",
-      "bytes": 4512,
-      "sha256": "9f5c66913d1d5e2c1129f61b0076c76de6ef3c83cf5d09ff4d8d350bcc5a0730"
+      "bytes": 4472,
+      "sha256": "58f74bc9ebb34db6e7873d049afc0460108a423b9a5ed6ca5b0ad08c669e2173"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/KeyboardWindowReady.kt",
       "bytes": 1100,
       "sha256": "6df9bdafa2cc284533793f566e40cf28f4e70f79e65b71ba41f107dd2f5a4b73"
+    },
+    {
+      "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/KeycapRenderingTest.kt",
+      "bytes": 10964,
+      "sha256": "6c104dbc56e5438c8da5b67683526d9b5b66683e6a6f9f6a6faaf92119fe5383"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/KeyRolloverWindowTest.kt",
@@ -190,8 +200,8 @@
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/LearningLanguageTest.kt",
-      "bytes": 8851,
-      "sha256": "102680f6f807ae20223963c321eaeebef7cadae3f99a37c3a0f3e5e12d2d8b13"
+      "bytes": 8944,
+      "sha256": "89c3ece655ba119d14b06b2a85feab81aa19d499f26155439d0a43a40eb93772"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/ModeVoiceV6ViewTest.kt",
@@ -210,8 +220,8 @@
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/OfflineParityTest.kt",
-      "bytes": 6655,
-      "sha256": "2373f76eab7d11d7938527b46e25d7263312522958fa694cb494a7069f4d1bf6"
+      "bytes": 6739,
+      "sha256": "7d29c8ecea1be82c5dbfc19a66112e10414f2deebdf170ba4113ddedd6af58b4"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/PersonalLearningFlowTest.kt",
@@ -265,8 +275,8 @@
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/R3FlowTest.kt",
-      "bytes": 8091,
-      "sha256": "86e860db5c9c6fbfa1d49a0723818fd06924a24cf94b6cbab95033199b1ff463"
+      "bytes": 8120,
+      "sha256": "adeb7874d7d092c7bc4a5ba859c26f165efafb2cae8663dbeb168328d7adcc1c"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/R4AppearanceTest.kt",
@@ -620,8 +630,8 @@
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/VoiceFlowTest.kt",
-      "bytes": 16046,
-      "sha256": "300099c333532cc26509d6670b387ffec7e168317cc7867653f7f8896d8d0ba2"
+      "bytes": 16092,
+      "sha256": "6e29aeeaf2baaa8bdadcbd5af1ec29ed00bbc578e79bba25a3b4fef015ca3e84"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/ZhuyinFlowTest.kt",
@@ -690,23 +700,28 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/appearance/AppearancePreview.kt",
-      "bytes": 3006,
-      "sha256": "f508cf6c55276d121d67073e83917ba7e51b02076329fb6423fa4b70b476dabd"
+      "bytes": 3093,
+      "sha256": "2954b3d44e57a60361f0b70f03362c92bbf255ed8f8d2ba265e5d84e5a853c11"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/appearance/KeyboardAppearance.kt",
       "bytes": 4064,
-      "sha256": "f23b57467b9bea5f8928eb217f82f804c8902c3d877711befac4cf84742aa030"
+      "sha256": "d552bf9ccf27dec125e37890865806bcc2ee212075500c02500b32aca62709fe"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/appearance/KeyboardPalette.kt",
-      "bytes": 1907,
-      "sha256": "1dc613ab6633ac03acb938ad0e9a5f646407c7f82ef81862c4397bb0b10d5cf6"
+      "bytes": 2369,
+      "sha256": "76ad2bc072d9940d4ba74f18f42605e4c0842cff83f52bb83b10d023acd6ee12"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/appearance/KeyboardThemes.kt",
       "bytes": 1403,
-      "sha256": "00d65299e166ea53c962d6ec92d2eb47256864137d7300f5220d2ab9bbb76d08"
+      "sha256": "2ec85bcaf15a5fb5c11dd0bbf03fae22f997ecb7bd2cad1d222cd1b1adecccd0"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/appearance/KeycapDrawable.kt",
+      "bytes": 5104,
+      "sha256": "d3a5c0c43245aff92270d120f84d120f31cd6f6aadcb89469718b691c1a23ee0"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/appearance/ThemeCard.kt",
@@ -715,13 +730,13 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/CandidateSwipe.kt",
-      "bytes": 3820,
-      "sha256": "6ec82f811ced6d580f136c2185153b0a273a5af6092502af2a2a058c990b1644"
+      "bytes": 3908,
+      "sha256": "85f9699483012a4888ac08c07fac51795c0b2e7e3c97bae567dfae4e2343840e"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/CandidateView.kt",
-      "bytes": 3797,
-      "sha256": "913f51f82b77278d02c7ed6ed024a95db55a45dc84dbb94426a7f21736d0b094"
+      "bytes": 4645,
+      "sha256": "ba06f81ad2cb2f43233cfe9bd1dcfc5d701640b447270715de4316aee3502187"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/DictionaryActivity.kt",
@@ -794,11 +809,6 @@
       "sha256": "b94e322ca410ed98f469235fe7cbbf5b46b17e88672e7749b4f49a30e078c8f3"
     },
     {
-      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/keyboard/BookIcon.kt",
-      "bytes": 1429,
-      "sha256": "f41fea4db1f486e578c31dcee4aa36129b561552b540bac035487f7ab9771d7e"
-    },
-    {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/keyboard/EditorAction.kt",
       "bytes": 788,
       "sha256": "229898486c7740e1244b28562418cbcdf7a2dcb9601d1a8f2643897e0434df00"
@@ -810,8 +820,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/keyboard/IdleKeyboardBar.kt",
-      "bytes": 4988,
-      "sha256": "7fcf84bb65964a2e3aed331ddbaaa536c50014de092fef194a9a545e3ed51358"
+      "bytes": 5304,
+      "sha256": "fbb630d97f34429e66b0a8b8ead7b6be6f908e158fd953d6ad38ebd9ddceeb76"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/keyboard/KeyboardInsets.kt",
@@ -820,8 +830,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/keyboard/KeyboardKey.kt",
-      "bytes": 7419,
-      "sha256": "7b8fe3426d05153acf873e99a81e7855e7ed5b86e804747034b379f6f11abce2"
+      "bytes": 9348,
+      "sha256": "3d2f5343971dc5d09e85c127d40aa8d431cf7618754893eaade1325facd9f2fb"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/keyboard/KeySymbols.kt",
@@ -840,8 +850,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/keyboard/SymbolPanelView.kt",
-      "bytes": 3760,
-      "sha256": "1e8b5372940766880b70499683cbeb9a7bf0bf887d011781edd7505b9dd02cc0"
+      "bytes": 3859,
+      "sha256": "17612c34c88aef803f80b53392878a0f468a4a88b31d4c5d2b0cd6930cb5acc5"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/keyboard/TouchNeighbor.kt",
@@ -850,8 +860,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/KeyboardView.kt",
-      "bytes": 39107,
-      "sha256": "099a7f212b277a6ccf2536cb86da8488775166c0378baeb4dfc079e2ee192c35"
+      "bytes": 41010,
+      "sha256": "903f742456ee60bf14b09cd875925f45d95c0af82ac575f54d905d393b176c09"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/LearningBackupActivity.kt",
@@ -1035,8 +1045,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/speech/settings/VoiceSettingsActivity.kt",
-      "bytes": 11544,
-      "sha256": "4421019e18562d8875d4cedd12454788e22d2ee63135e48f7aa79d70c85d850e"
+      "bytes": 11550,
+      "sha256": "7cef7df1cfc9a9135e43b55c2fe4c2cd888a0017def4db6bc18268e8bdd9c560"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/speech/system/AndroidSpeechDriver.kt",
@@ -1332,6 +1342,56 @@
       "path": "apps/android/app/src/main/notices/themes.txt",
       "bytes": 2342,
       "sha256": "02c30f46a6316950ef0a90a3ce0065e04e704844010179aa6eb1b6d5befab95e"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_book.xml",
+      "bytes": 465,
+      "sha256": "6a8d17d489adafcb23261594ede2f637ccac48d6d5bde77afcbeba324e74769a"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_delete.xml",
+      "bytes": 440,
+      "sha256": "ba8264e14dfc69f941cf354081089c08014fb747060a7bfce89a6ccbf3aaab05"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_emoji.xml",
+      "bytes": 473,
+      "sha256": "947eae8385652f65b0e3a536fbc377d91cbe8ed0ed8a0baf12e60cbf6914198d"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_expand.xml",
+      "bytes": 428,
+      "sha256": "f4a988747cb58d424cf81cd270c627110c1d878562f8e5198ab2addc415fbce8"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_hide.xml",
+      "bytes": 538,
+      "sha256": "60fe984dc265c1af8e6e55e3c31af190f8187e4ee91e87abe61fd1e8197d9342"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_menu.xml",
+      "bytes": 703,
+      "sha256": "97760145b11603d5cdbceabab79ee53f18f0c4427f35dd7795283839d6354fec"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_settings.xml",
+      "bytes": 534,
+      "sha256": "d7a09865745644de54e870490e83082bd7ea91424ece48814f5e077f5cac65a0"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_shift.xml",
+      "bytes": 425,
+      "sha256": "520f9e966ce17ece91a0cf7db30c4fd62c1a4619c1d08fdcf4fbee6172235ece"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_shift_on.xml",
+      "bytes": 408,
+      "sha256": "ed1f3e4ec82ab012738b64001c5bfdec1998318856671948cd4bf264c45229ca"
+    },
+    {
+      "path": "apps/android/app/src/main/res/drawable/ic_keyboard_voice.xml",
+      "bytes": 492,
+      "sha256": "a6306b693ea4a6bc868de4eb3f7d15459772bfd21346def49011e80d49fb553a"
     },
     {
       "path": "apps/android/app/src/main/res/values/ids.xml",
@@ -1650,8 +1710,8 @@
     },
     {
       "path": "apps/android/release/docs/README.md",
-      "bytes": 1994,
-      "sha256": "c109e531247974f5dab0ce300c598f023aaa0dcaeaaf0d2b8f3240a63a6e67b2"
+      "bytes": 2125,
+      "sha256": "33bb0b3e8d905e56b4ce3e133e22c123902fb229af7fc06c84c08aa832546096"
     },
     {
       "path": "apps/android/release/docs/RELEASING.md",
@@ -1665,8 +1725,8 @@
     },
     {
       "path": "apps/android/release/docs/UPDATES.md",
-      "bytes": 2194,
-      "sha256": "d23f5316e922483432f19d93c9748beee7ec8b2ead70a090aa75fb983bb9d652"
+      "bytes": 2143,
+      "sha256": "87a9db7097db4ab35217ac8ddafc6411d5950a09fe23732a110f5dc01ed8f371"
     },
     {
       "path": "apps/android/release/export.py",
@@ -7660,8 +7720,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 1994,
-      "sha256": "c109e531247974f5dab0ce300c598f023aaa0dcaeaaf0d2b8f3240a63a6e67b2"
+      "bytes": 2125,
+      "sha256": "33bb0b3e8d905e56b4ce3e133e22c123902fb229af7fc06c84c08aa832546096"
     },
     {
       "path": "RELEASING.md",
@@ -8025,13 +8085,13 @@
     },
     {
       "path": "updates/index.json",
-      "bytes": 2294,
-      "sha256": "fad832eba096429b9dd898e22804e3a78c627514afb5ac1f25677f7e9c7c1c8a"
+      "bytes": 2382,
+      "sha256": "564e1a4722f237977850b4e6a95e008b83d8ebb0a8d8dc5e9dfefd2eaa38ed1e"
     },
     {
       "path": "updates/payload.json",
-      "bytes": 1625,
-      "sha256": "25157bed40043aad48c0142d2f8429ca5c45c96ca0cbccd3eefc7766b5146d72"
+      "bytes": 1691,
+      "sha256": "a39b642e52a55f8dfcd59a6112cf590703792a097cc8053be4fb60b157f9773d"
     },
     {
       "path": "updates/README.md",
@@ -8040,8 +8100,8 @@
     },
     {
       "path": "UPDATES.md",
-      "bytes": 2194,
-      "sha256": "d23f5316e922483432f19d93c9748beee7ec8b2ead70a090aa75fb983bb9d652"
+      "bytes": 2143,
+      "sha256": "87a9db7097db4ab35217ac8ddafc6411d5950a09fe23732a110f5dc01ed8f371"
     }
   ],
   "scope": "current source snapshot; no Git history or private artifacts"

@@ -34,8 +34,9 @@ public class EditorFixtureActivity extends Activity {
         }
         setContentView(panel);
         android.content.IntentFilter filter = new android.content.IntentFilter("dev.qingstudy.test.EDIT");
-        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(edits, filter, RECEIVER_EXPORTED);
-        else registerReceiver(edits, filter);
+        // 跨进程操作来自 UiDevice 的 shell 广播；仅允许持有 DUMP 权限的发送者。
+        int flags = android.os.Build.VERSION.SDK_INT >= 33 ? RECEIVER_EXPORTED : 0;
+        registerReceiver(edits, filter, android.Manifest.permission.DUMP, null, flags);
     }
     @Override public void onDestroy() { unregisterReceiver(edits); super.onDestroy(); }
 }

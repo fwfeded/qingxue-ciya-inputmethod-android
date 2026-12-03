@@ -116,7 +116,8 @@ class VoiceFlowTest {
         val editor = device.wait(Until.findObject(By.desc("手机测试输入框")), 10000)!!; editor.click()
         assertNotNull(key("按键 空格")); SystemClock.sleep(1500)
         assertEquals("", editor.text)
-        key("工具 voice").click(); assertFalse(device.hasObject(By.desc("语音状态")))
+        assertFalse(device.hasObject(By.desc("工具 voice")))
+        assertFalse(device.hasObject(By.desc("语音状态")))
     }
     @Test fun microphonePathWithoutFixtureReportsStateAndCanCancel() {
         File(context.filesDir, "debug-voice-enabled").delete()
@@ -239,7 +240,7 @@ class VoiceFlowTest {
             // The node can enter the viewport before the ScrollView finishes its fling.
             device.waitForIdle(); SystemClock.sleep(600); device.waitForIdle()
         }
-        scrollTo("候选栏显示语音键"); device.findObject(By.text("候选栏显示语音键")).click()
+        scrollTo("键盘工具栏显示语音键"); device.findObject(By.text("键盘工具栏显示语音键")).click()
         saved("entry", false)
         scrollTo("使用发送口令"); device.findObject(By.text("使用发送口令")).click()
         saved("send_command", true)

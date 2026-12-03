@@ -5,15 +5,20 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.PointF
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.PopupMenu
 import kotlin.math.abs
 
 class KeyboardKey(context: Context) : Button(context) {
     var secondary: String = ""
-    var secondaryColor: Int = 0
+        private set
+    private var secondaryColor: Int = 0
+    var faceIcon: android.graphics.drawable.Drawable? = null
+    var actionLabel: String? = null
     var onSwipe: (() -> Unit)? = null
     var repeatAction: (() -> Unit)? = null
     var canRepeat: () -> Boolean = { true }
@@ -28,7 +33,12 @@ class KeyboardKey(context: Context) : Button(context) {
     init { isSoundEffectsEnabled = false; isHapticFeedbackEnabled = false }
     private val density = resources.displayMetrics.density
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
-    private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        fontFeatureSettings = "tnum"
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, resources.displayMetrics)
+    }
+    private var secondaryBaseline = 0f
     private var originX = 0f
     private var originY = 0f
     private var pointer = -1
@@ -57,15 +67,48 @@ class KeyboardKey(context: Context) : Button(context) {
         }
     }
 
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        actionLabel?.let { info.addAction(AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, it)) }
+    }
+
+    internal fun showSecondary(symbol: String, color: Int, keyGap: Int) {
+        secondary = symbol
+        secondaryColor = color
+        val inset = (keyGap * density / 2).toInt()
+        val metrics = small.fontMetrics
+        val line = maxOf(11f * density, metrics.descent - metrics.ascent)
+        secondaryBaseline = inset + 3f * density + (line - metrics.descent - metrics.ascent) / 2
+        // 系统大字体占用更多副标行高，主字仍由 TextView 自动缩放。
+        setPadding(paddingLeft, inset + kotlin.math.ceil(line).toInt(), paddingRight, inset)
+    }
+
+    override fun draw(canvas: Canvas) {
+        val offset = (background as? KeycapDrawable)?.offsetY ?: 0f
+        if (offset == 0f) { super.draw(canvas); return }
+        val checkpoint = canvas.save()
+        canvas.translate(0f, offset)
+        super.draw(canvas)
+        canvas.restoreToCount(checkpoint)
+    }
+
     override fun onDraw(canvas: Canvas) {
         val checkpoint = canvas.save()
         super.onDraw(canvas)
         // TextView 会在绘制文字时裁剪到 padding 内；副标使用完整按键坐标。
         canvas.restoreToCount(checkpoint)
+        faceIcon?.let { icon ->
+            val size = minOf(icon.intrinsicWidth, width - paddingLeft - paddingRight, height - paddingTop - paddingBottom)
+            if (size > 0) {
+                val left = (width - size) / 2
+                val top = (height - size) / 2
+                icon.setBounds(left, top, left + size, top + size)
+                icon.draw(canvas)
+            }
+        }
         if (secondary.isEmpty()) return
         small.color = secondaryColor
-        small.textSize = minOf(10 * resources.displayMetrics.scaledDensity, height * .22f)
-        canvas.drawText(secondary, width / 2f, 4 * density - small.fontMetrics.top, small)
+        canvas.drawText(secondary, width / 2f, secondaryBaseline, small)
     }
 
     fun showChoices(values: List<String>, select: (String) -> Unit) {
@@ -136,7 +179,8 @@ class KeyboardKey(context: Context) : Button(context) {
     fun cancelInteraction() { cancelTouch(); popup?.dismiss(); popup = null }
     override fun onDetachedFromWindow() {
         // 整棵键盘拆除时子键先收到通知，留给根视图统一清空，避免中途提交等待的字母。
-        stopTouch(); popup?.dismiss(); popup = null
+        stopTouch(); (background as? KeycapDrawable)?.jumpToCurrentState()
+        popup?.dismiss(); popup = null
         super.onDetachedFromWindow()
     }
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {

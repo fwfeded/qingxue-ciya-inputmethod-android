@@ -16,7 +16,7 @@ data class KeyboardAppearance(
     val theme: String = "system",
     val autoHeight: Boolean = true,
     val keyGap: Int = 5,
-    val keyRadius: Int = 8,
+    val keyRadius: Int = 7,
     val bottomSpace: Int = 0,
     val splitBottom: Boolean = true,
     val auxiliary: Boolean = true,
@@ -63,7 +63,7 @@ data class KeyboardAppearance(
             // 升级时保留用户在 R2 明确保存过的行高；新安装默认自适应。
             json.optBoolean("autoHeight", !json.has("rowHeight")),
             json.optInt("keyGap", 5).coerceIn(3, 7),
-            json.optInt("keyRadius", 8).coerceIn(4, 12),
+            json.optInt("keyRadius", 7).coerceIn(4, 12),
             json.optInt("bottomSpace", 0).coerceIn(0, 36),
             json.optBoolean("splitBottom", true), json.optBoolean("auxiliary", true),
             json.optBoolean("swipeSymbols", true), json.optBoolean("longPressSymbols", true), json.optBoolean("numberRow", false),

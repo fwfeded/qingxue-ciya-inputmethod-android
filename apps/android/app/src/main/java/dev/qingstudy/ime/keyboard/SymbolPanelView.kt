@@ -11,11 +11,13 @@ import android.widget.ScrollView
 class SymbolPanelView(context: Context, frame: Frame, rowHeight: Int, private val palette: KeyboardPalette, private val pending: Boolean,
     private val action: (String, String) -> Unit, areaHeight: Int = rowHeight * 4) : LinearLayout(context) {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
-    private fun button(label: String, description: String, color: Int, size: Int = 18, click: () -> Unit) = KeyboardKey(context).apply {
+    private fun button(label: String, description: String, color: Int, size: Int = 18, category: Boolean = false, click: () -> Unit) = KeyboardKey(context).apply {
         text = label; contentDescription = description; isAllCaps = false; includeFontPadding = false
         minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0; setPadding(dp(4), 0, dp(4), 0)
         setAutoSizeTextTypeUniformWithConfiguration(10, size, 1, TypedValue.COMPLEX_UNIT_SP)
-        setTextColor(if (color == palette.accent) palette.onAccent else palette.ink); background = palette.surface(color, true); stateListAnimator = null
+        setTextColor(if (color == palette.accent) palette.onAccent else palette.ink)
+        background = if (category) palette.surface(color, true) else palette.keycap(color)
+        stateListAnimator = null
         feedbackKind = when (description) { "按键 ⌫" -> "delete"; "按键 空格", "按键 回车" -> "action"; else -> "letter" }
         isEnabled = !pending; setOnClickListener { click() }
         if (description == "按键 ⌫") { repeatAction = click; canRepeat = { isEnabled } }
@@ -24,7 +26,7 @@ class SymbolPanelView(context: Context, frame: Frame, rowHeight: Int, private va
         orientation = VERTICAL
         val categories = LinearLayout(context).apply { isBaselineAligned = false }
         frame.panelSections.forEachIndexed { index, name ->
-            categories.addView(button(name, "分类 $name", if (index == frame.panelCategory) palette.accent else palette.background, 14) {
+            categories.addView(button(name, "分类 $name", if (index == frame.panelCategory) palette.accent else palette.background, 14, category = true) {
                 action("panel-category", index.toString())
             }, LayoutParams(-2, dp(36)).apply { width = dp(maxOf(56, name.length * 15 + 16)) })
         }

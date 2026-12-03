@@ -26,12 +26,14 @@ internal class AppearancePreview(context: Context, private val feedback: Keyboar
         val row = LinearLayout(context).apply { isBaselineAligned = false }
         for (letter in "qwertyuiop") row.addView(KeyboardKey(context).apply {
             text = letter.uppercase(); contentDescription = "预览按键 ${letter.uppercase()}"; gravity = Gravity.CENTER
-            isSingleLine = true; includeFontPadding = false; isAllCaps = false
+            isSingleLine = true; setHorizontallyScrolling(false); includeFontPadding = false; isAllCaps = false
+            typeface = android.graphics.Typeface.DEFAULT
             minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0; stateListAnimator = null
             setAutoSizeTextTypeUniformWithConfiguration(10, appearance.keySize, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-            setTextColor(palette.ink); background = palette.surface(palette.key, true)
-            setPadding(0, if (appearance.auxiliary && !landscape) dp(12) else 0, 0, dp(2))
-            if (appearance.auxiliary && !landscape) { secondary = KeySymbols.primary(letter.toString()).orEmpty(); secondaryColor = palette.muted }
+            setTextColor(palette.ink); background = palette.keycap(palette.key)
+            val side = dp(appearance.keyGap / 2 + 1)
+            setPadding(side, 0, side, 0)
+            if (appearance.auxiliary && !landscape) showSecondary(KeySymbols.primary(letter.toString()).orEmpty(), palette.muted, appearance.keyGap)
             setOnClickListener { }
         }, LinearLayout.LayoutParams(0, dp(appearance.resolvedRowHeight(resources.configuration.screenWidthDp, landscape)), 1f))
         content.addView(row)
