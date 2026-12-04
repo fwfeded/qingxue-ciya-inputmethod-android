@@ -1,8 +1,6 @@
 //! 真实 IME 的主题、反馈开关与固定预览回归；保留并恢复用户配置。
 package dev.qingstudy.ime
 
-import android.content.ComponentName
-import android.content.Intent
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -26,12 +24,12 @@ class FeedbackThemeFlowTest {
     private lateinit var saved: JSONObject
     @Before fun setup() {
         saved = Preferences.read(context)
-        Preferences.save(context, JSONObject().put("mixed", false))
+        Preferences.save(context, JSONObject().put("mixed", false).put("editorMode", "chinese").put("learningLanguage", "en"))
         device.setOrientationNatural()
         device.executeShellCommand("ime enable dev.qingstudy.ime/.PrototypeIme")
         device.executeShellCommand("ime set dev.qingstudy.ime/.PrototypeIme")
         inst.uiAutomation.serviceInfo = inst.uiAutomation.serviceInfo.apply {
-            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or android.accessibilityservice.AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
         }
     }
     @After fun restore() {
@@ -39,7 +37,8 @@ class FeedbackThemeFlowTest {
     }
     private fun openSettings(tab: String = "主题") {
         // 同名页面重开时先等新 Activity 完成启动，避免误取旧窗口的标签。
-        inst.startActivitySync(Intent(context, AppearanceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        device.executeShellCommand("am start -W -f 0x10008000 -n dev.qingstudy.ime/.MainActivity")
+        click("键盘外观")
         inst.waitForIdleSync(); device.waitForIdle()
         assertTrue(device.wait(Until.hasObject(By.text("键盘与外观")), 10000))
         device.wait(Until.findObject(By.text(tab)), 5000)!!.click(); device.waitForIdle()
@@ -66,11 +65,47 @@ class FeedbackThemeFlowTest {
         error("控件布局未稳定：$selector")
     }
     private fun openEditor() {
-        context.startActivity(Intent().setComponent(ComponentName("dev.qingstudy.ime.test", "dev.qingstudy.ime.PhoneFixtureActivity"))
-            .putExtra("mode", "text").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        device.wait(Until.findObject(By.desc("手机测试输入框")), 10000)!!.click()
+        val editor = By.desc("手机测试输入框")
+        device.pressHome()
+        assertTrue(device.wait(Until.gone(editor), 10000))
+        device.executeShellCommand("am start -W -f 0x10008000 -n dev.qingstudy.ime.test/dev.qingstudy.ime.PhoneFixtureActivity --es mode text")
+        device.waitForIdle()
+        requireNotNull(device.wait(Until.findObject(editor), 15000)).click()
         assertTrue(device.wait(Until.hasObject(By.desc("按键 回车").enabled(true)), 30000))
         device.waitForKeyboardGeometry()
+    }
+    @Test fun materialChoicesPreserveTouchBoundsAndSwipeThroughActualIme() {
+        openEditor()
+        // 自定义按钮在部分系统上以 Button 类名暴露，直接使用键位描述比对。
+        fun letters() = device.findObjects(By.desc(Pattern.compile("按键 [a-z]"))).associate {
+            it.contentDescription to it.visibleBounds
+        }
+        val reference = letters()
+        assertEquals(26, reference.size)
+        val space = device.findObject(By.desc("按键 空格")).visibleBounds
+        for (material in KeyboardMaterial.entries) {
+            openSettings()
+            val desc = "主题 " + material.title
+            stableDescription(desc)
+            click(desc)
+            assertEquals(material.id, KeyboardAppearance.read(context).theme)
+            shot("new-" + material.id + "-settings")
+            openEditor()
+            assertEquals(material.id, reference, letters())
+            assertEquals(space, device.findObject(By.desc("按键 空格")).visibleBounds)
+            for (key in "nihao") click("按键 $key")
+            val word = By.desc(Pattern.compile("候选 你好，.*hello.*"))
+            val candidate = requireNotNull(device.wait(Until.findObject(word),10000))
+            shot("new-" + material.id + "-keyboard")
+            candidate.longClick()
+            assertTrue(device.wait(Until.hasObject(By.text("完整释义")),5000))
+            shot("new-" + material.id + "-gloss")
+            click("工具 close")
+            val pt = requireNotNull(device.wait(Until.findObject(word),5000)).visibleCenter
+            val travel = (32 * context.resources.displayMetrics.density).toInt()
+            assertTrue(device.swipe(pt.x,pt.y,pt.x,pt.y+travel,12))
+            assertTrue(material.id, device.wait(Until.hasObject(By.desc("手机测试输入框").text("hello")),5000))
+        }
     }
     @Test fun sixThemesSwitchAndKeepGlossNumericAndSymbols() {
         for ((id, name) in KeyboardThemes.names) {
@@ -118,7 +153,7 @@ class FeedbackThemeFlowTest {
         val result = FeedbackSettings.read(context)
         assertTrue(result.vibrate); assertFalse(result.followSystem); assertEquals(3, result.strength)
         assertTrue(result.sound); assertEquals(100, result.volume)
-        for (kind in listOf("letter", "delete", "action")) {
+        for (kind in listOf("letter", "delete", "space", "enter")) {
             UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().description("反馈试按 $kind"))
             click("反馈试按 $kind")
         }

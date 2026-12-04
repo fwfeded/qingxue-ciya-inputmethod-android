@@ -21,6 +21,7 @@ internal class ThemeCard(context: Context, id: String, selected: Boolean) : View
         val d = density
         paint.style = Paint.Style.FILL; paint.color = palette.background
         rect.set(4*d, 4*d, width-4*d, height-4*d); canvas.drawRoundRect(rect, 10*d, 10*d, paint)
+        palette.grain?.draw(canvas, rect, 10*d, palette.key, panel = true)
         if (isSelected) {
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 2*d; paint.color = palette.highlight
             canvas.drawRoundRect(rect, 10*d, 10*d, paint); paint.style = Paint.Style.FILL
@@ -32,7 +33,7 @@ internal class ThemeCard(context: Context, id: String, selected: Boolean) : View
             val x = 12*d + col*step + row*step/2
             paint.color = if (col == 9-row) palette.accent else palette.key
             rect.set(x, (33+row*18)*d, x+step-3*d, (47+row*18)*d)
-            canvas.drawRoundRect(rect, 3*d, 3*d, paint)
+            palette.grain?.draw(canvas, rect, 3*d, paint.color, shoulders = col == 9-row) ?: canvas.drawRoundRect(rect, 3*d, 3*d, paint)
         }
         paint.color = palette.ink; paint.textSize = 12*d
         canvas.drawText(name, 12*d, height-16*d, paint)

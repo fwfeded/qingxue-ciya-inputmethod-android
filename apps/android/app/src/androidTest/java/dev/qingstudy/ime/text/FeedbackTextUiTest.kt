@@ -44,7 +44,7 @@ class FeedbackTextUiTest {
             reveal("按键音色").click()
             device.wait(Until.findObject(By.text(title)), 3000)!!.click(); device.waitForIdle()
             assertEquals(tone, FeedbackSettings.read(context).tone)
-            for (kind in listOf("letter", "delete", "action")) reveal("反馈试按 $kind").click()
+            for (kind in listOf("letter", "delete", "space", "enter")) reveal("反馈试按 $kind").click()
         }
         open(AppearanceActivity::class.java)
         assertEquals("system", FeedbackSettings.read(context).tone)

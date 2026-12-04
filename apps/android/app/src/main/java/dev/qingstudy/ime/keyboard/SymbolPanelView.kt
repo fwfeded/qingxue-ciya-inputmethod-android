@@ -16,9 +16,9 @@ class SymbolPanelView(context: Context, frame: Frame, rowHeight: Int, private va
         minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0; setPadding(dp(4), 0, dp(4), 0)
         setAutoSizeTextTypeUniformWithConfiguration(10, size, 1, TypedValue.COMPLEX_UNIT_SP)
         setTextColor(if (color == palette.accent) palette.onAccent else palette.ink)
-        background = if (category) palette.surface(color, true) else palette.keycap(color)
+        background = if (category) palette.surface(color, true) else palette.keycap(color, space = description == "按键 空格")
         stateListAnimator = null
-        feedbackKind = when (description) { "按键 ⌫" -> "delete"; "按键 空格", "按键 回车" -> "action"; else -> "letter" }
+        feedbackKind = when (description) { "按键 ⌫" -> "delete"; "按键 空格" -> "space"; "按键 回车" -> "enter"; else -> "letter" }
         isEnabled = !pending; setOnClickListener { click() }
         if (description == "按键 ⌫") { repeatAction = click; canRepeat = { isEnabled } }
     }

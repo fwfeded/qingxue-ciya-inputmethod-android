@@ -16,7 +16,9 @@ data class FeedbackSettings(
         .put("strength", strength).put("sound", sound).put("volume", volume).put("tone", tone)
 
     companion object {
-        val tones = linkedMapOf("system" to "系统键音", "soft" to "轻触", "crisp" to "清脆", "low" to "低音")
+        val tones = linkedMapOf("system" to "系统键音", "soft" to "轻触", "crisp" to "清脆", "low" to "低音",
+            "switch_blue" to "青轴", "switch_brown" to "茶轴", "switch_red" to "红轴",
+            "switch_silent" to "静音红轴", "switch_low" to "矮轴", "switch_type" to "打字机")
         fun read(context: Context): FeedbackSettings {
             val json = Preferences.read(context).optJSONObject("feedback") ?: JSONObject()
             return FeedbackSettings(json.optBoolean("vibrate", false), json.optBoolean("followSystem", true),

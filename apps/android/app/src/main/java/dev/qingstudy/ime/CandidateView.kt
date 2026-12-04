@@ -21,12 +21,12 @@ class CandidateView(context: Context, private val chinese: String, private val g
     private val palette = KeyboardPalette(context, appearance)
     private val title = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = appearance.textPixels(context, appearance.candidateSize)
-        color = if (first) palette.onAccent else palette.ink
+        color = if (first) palette.candidateInk else palette.ink
         if (first) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
     private val subtitle = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = appearance.textPixels(context, appearance.glossSize)
-        color = if (first) palette.onAccent else palette.muted
+        color = if (first) palette.candidateInk else palette.muted
     }
     private val desiredWidth = maxOf(title.measureText(chinese) + 20 * density,
         if (first) subtitle.measureText(gloss) + 25 * density else 0f).coerceIn(68 * density, 168 * density).toInt()
@@ -35,9 +35,9 @@ class CandidateView(context: Context, private val chinese: String, private val g
             if (field == value) return
             field = value
             subtitle.typeface = if (value) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            title.color = if (first || value) palette.onAccent else palette.ink
-            subtitle.color = if (first || value) palette.onAccent else palette.muted
-            background = palette.surface(if (first || value) palette.accent else palette.background,
+            title.color = if (value) palette.onAccent else if (first) palette.candidateInk else palette.ink
+            subtitle.color = if (value) palette.onAccent else if (first) palette.candidateInk else palette.muted
+            background = palette.surface(if (value) palette.accent else if (first) palette.candidateColor else palette.background,
                 inset = true, outline = if (value) palette.onAccent else null)
             invalidate()
         }
@@ -45,7 +45,7 @@ class CandidateView(context: Context, private val chinese: String, private val g
         contentDescription = "候选 $chinese，${gloss.ifEmpty { missingGloss }}"
         isClickable = true
         isFocusable = true
-        background = palette.surface(if (first) palette.accent else palette.background, true)
+        background = palette.surface(if (first) palette.candidateColor else palette.background, true)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
     }
     override fun onTouchEvent(event: MotionEvent): Boolean = swipe?.touch(event) ?: super.onTouchEvent(event)

@@ -21,6 +21,9 @@ internal class KeycapDrawable(
     private val density: Float,
     private val gap: Int,
     private val radius: Float,
+    private val material: MaterialPainter? = null,
+    private val shoulders: Boolean = false,
+    private val space: Boolean = false,
     private val motionEnabled: () -> Boolean = ValueAnimator::areAnimatorsEnabled
 ) : Drawable() {
     private val face = RectF()
@@ -101,7 +104,8 @@ internal class KeycapDrawable(
             layer(1.5f * density, 0x32121813)
         }
         color(fill)
-        canvas.drawRoundRect(face, radius, radius, paint)
+        if (material == null) canvas.drawRoundRect(face, radius, radius, paint)
+        else material.draw(canvas, face, radius, fill, shoulders, space, depth = depth, alpha = opacity)
         if (atRest > 0f) {
             color(0x24ffffff, atRest)
             canvas.drawPath(topEdge, paint)

@@ -108,6 +108,7 @@ class SettingsUi(private val activity: Activity) {
             minimumHeight = dp(58)
             setPadding(dp(14), dp(4), dp(18), dp(4))
         }
+        palette.panelSurface(14)?.let { header.background = it }
         if (back != null) header.addView(ImageButton(activity).apply {
             contentDescription = "返回上一级"
             setImageResource(R.drawable.settings_back)
@@ -124,7 +125,7 @@ class SettingsUi(private val activity: Activity) {
         if (back != null && fixedPreview == null) {
             scroll.setPadding(dp(12), dp(4), dp(12), dp(12))
             box.setPadding(dp(12), dp(4), dp(12), dp(16))
-            box.background = rounded(cardColor, 17, edgeColor)
+            box.background = palette.panelSurface(17) ?: rounded(cardColor, 17, edgeColor)
         }
         present(header, if (back == null) paper else pageColor)
     }

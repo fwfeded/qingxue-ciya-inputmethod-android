@@ -46,7 +46,7 @@ class IdleKeyboardBar(context: Context, palette: KeyboardPalette, height: Int, a
                 orientation = VERTICAL; gravity = Gravity.CENTER
                 contentDescription = if (key == "hide") "收起键盘" else "工具 $key"
                 tooltipText = if (key == "details") "候选释义" else label
-                isFocusable = true; background = palette.surface(palette.background)
+                isFocusable = true; background = palette.toolSurface()
                 if (key == "voice") { voiceButton = this; tag = "voice-entry" }
                 if (key == "clipboard") clipboardButton = this
                 addView(ImageView(context).apply {

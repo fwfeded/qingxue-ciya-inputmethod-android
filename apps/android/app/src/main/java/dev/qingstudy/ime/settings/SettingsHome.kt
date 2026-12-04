@@ -36,6 +36,7 @@ internal class SettingsHome(private val activity: Activity, private val ui: Sett
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(2), dp(10), dp(2), dp(18))
         }
+        ui.palette.panelSurface(14)?.let { header.background = it; header.setPadding(dp(12), dp(12), dp(12), dp(12)) }
         header.addView(ui.brandImage(16), LinearLayout.LayoutParams(dp(56), dp(56)))
         val heading = column()
         heading.addView(text(activity.getString(R.string.ime_name), 12f, ui.secondaryColor))
@@ -107,7 +108,7 @@ internal class SettingsHome(private val activity: Activity, private val ui: Sett
             if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
         })
         val card = column().apply {
-            background = ui.rounded(ui.cardColor, 17, ui.edgeColor)
+            background = ui.palette.panelSurface(17) ?: ui.rounded(ui.cardColor, 17, ui.edgeColor)
             clipToOutline = true
         }
         parent.addView(card)

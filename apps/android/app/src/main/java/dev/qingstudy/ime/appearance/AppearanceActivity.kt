@@ -160,7 +160,7 @@ class AppearanceActivity : Activity() {
             picker("日间主题", choices(appearance.dayTheme), appearance.dayTheme) { appearance = appearance.copy(dayTheme = it); saveAppearance(true) }
             picker("夜间主题", choices(appearance.nightTheme), appearance.nightTheme) { appearance = appearance.copy(nightTheme = it); saveAppearance(true) }
         }
-        ui.label("Catppuccin for FlorisBoard / Nord：MIT 配色；键位沿用已确认方案。", 12f)
+        ui.label("六款材质主题使用原创纹理；Catppuccin 与 Nord 配色采用 MIT 许可。", 12f)
         ui.button("来源与许可") {
             val text = assets.open("licenses/themes.txt").bufferedReader().use { it.readText() }
             android.app.AlertDialog.Builder(this).setTitle("主题来源与许可").setMessage(text).setPositiveButton("关闭", null).show()
@@ -183,7 +183,7 @@ class AppearanceActivity : Activity() {
             else -> "强度已即时保存；切换时试振一次，也可轻点上方键帽试触感。"
         }, 12f)
         ui.section("声音")
-        ui.toggle("按键音效", "选择音色后，可分别试听字母、退格与操作键。", settings.sound) { feedback.settings = feedback.settings.copy(sound = it); saveFeedback(true) }
+        ui.toggle("按键音效", "选择音色后，可分别试听字母、退格、空格与回车。", settings.sound) { feedback.settings = feedback.settings.copy(sound = it); saveFeedback(true) }
         picker("按键音色", FeedbackSettings.tones, settings.tone, settings.sound) {
             feedback.settings = feedback.settings.copy(tone = it); saveFeedback()
             feedback.press(preview, "letter")
@@ -191,7 +191,7 @@ class AppearanceActivity : Activity() {
         slider("按键音量", "%", 0, 100, settings.volume, settings.sound) { feedback.settings = feedback.settings.copy(volume = it); saveFeedback() }
         ui.label(if (settings.sound) "此处调整应用键音；最终响度仍受手机系统音量控制。系统键音因手机而异。" else "开启按键音效后可调整音量并试听。", 12f)
         val samples = LinearLayout(this)
-        for ((label, kind) in listOf("字母" to "letter", "退格" to "delete", "操作" to "action")) samples.addView(KeyboardKey(this).apply {
+        for ((label, kind) in listOf("字母" to "letter", "退格" to "delete", "空格" to "space", "回车" to "enter")) samples.addView(KeyboardKey(this).apply {
             text = "试按$label"; textSize = 14f; contentDescription = "反馈试按 $kind"; feedbackKind = kind
             minWidth = 0; minimumWidth = 0; setPadding(0, 0, 0, 0); setTextColor(ui.palette.ink)
             background = ui.palette.surface(ui.palette.function, true); setOnClickListener { }

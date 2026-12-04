@@ -66,7 +66,7 @@ internal class AndroidFeedbackOutput(context: Context) : FeedbackOutput {
                 if (audio.mode != AudioManager.MODE_NORMAL || audio.activeRecordingConfigurations.isNotEmpty()) return@post
                 val system = audio.getStreamVolume(AudioManager.STREAM_SYSTEM)
                 if (system == 0) return@post
-                val effect = when (kind) { "delete" -> AudioManager.FX_KEYPRESS_DELETE; "action" -> AudioManager.FX_KEYPRESS_RETURN; else -> AudioManager.FX_KEYPRESS_STANDARD }
+                val effect = when (kind) { "delete" -> AudioManager.FX_KEYPRESS_DELETE; "space" -> AudioManager.FX_KEYPRESS_SPACEBAR; "action", "enter" -> AudioManager.FX_KEYPRESS_RETURN; else -> AudioManager.FX_KEYPRESS_STANDARD }
                 // SoundEffectsHelper / STREAM_SYSTEM 已应用系统音量，不能在应用端重复衰减。
                 val gain = volume.coerceIn(0, 100) / 100f
                 if (tone == "system") audio.playSoundEffect(effect, gain)

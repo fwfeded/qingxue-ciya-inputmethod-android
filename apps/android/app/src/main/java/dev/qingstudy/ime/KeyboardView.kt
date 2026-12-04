@@ -212,7 +212,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         modeLabel.apply {
             textSize = 11f; isAllCaps = false; minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
             setPadding(0, 0, 0, 0); stateListAnimator = null; includeFontPadding = false
-            setTextColor(palette.highlight); background = palette.surface(palette.background)
+            setTextColor(palette.highlight); background = palette.toolSurface()
             setOnClickListener { if (available && !pending && !direct) action("english", "") }
         }
         composition.addView(modeLabel, LayoutParams(dp(62), dp(28)))
@@ -352,7 +352,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
             KeyboardKey(context).apply {
                 pressOrder = letterPressOrder
                 isLetterKey = key == "letter"
-                feedbackKind = when (key) { "delete" -> "delete"; "space", "enter" -> "action"; else -> "letter" }
+                feedbackKind = when (key) { "delete", "space", "enter" -> key; else -> "letter" }
                 text = when (key) { "enter" -> enterLabel; "letter" -> label.uppercase(); "emoji" -> "☺︎"; "shift", "delete" -> ""; else -> label }
                 val icon = when (key) {
                     "shift" -> if (shifted) R.drawable.ic_keyboard_shift_on else R.drawable.ic_keyboard_shift
@@ -377,8 +377,9 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
                 background = palette.keycap(when {
                     key == "enter" -> palette.accent
                     key in listOf("shift", "delete", "switch", "layout", "symbols", "emoji") -> palette.function
+                    key == "english" && palette.material != null -> palette.function
                     else -> palette.key
-                })
+                }, space = key == "space")
                 isAllCaps = false
                 minWidth = 0
                 minimumWidth = 0
@@ -546,11 +547,11 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         selectionActions(selectionState.first, selectionState.second)
         setBackgroundColor(palette.background)
         status.setTextColor(palette.muted)
-        modeLabel.setTextColor(palette.highlight); modeLabel.background = palette.surface(palette.background)
+        modeLabel.setTextColor(palette.highlight); modeLabel.background = palette.toolSurface()
         for (i in 0 until toolbar.childCount) (toolbar.getChildAt(i) as? ImageButton)?.apply {
-            setColorFilter(palette.muted); background = palette.surface(palette.background)
+            setColorFilter(palette.muted); background = palette.toolSurface()
         }
-        expand.setColorFilter(palette.muted); expand.background = palette.surface(palette.background)
+        expand.setColorFilter(palette.muted); expand.background = palette.toolSurface()
         candidateStrip.layoutParams.height = dp(appearance.candidateHeight(context))
         buildIdleBar()
         buildKeys()
@@ -601,7 +602,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private fun iconButton(icon: Int, description: String, label: String, click: () -> Unit): ImageButton = ImageButton(context).apply {
         contentDescription = description; tooltipText = label
         setImageResource(icon); scaleType = ImageView.ScaleType.CENTER; setPadding(0, 0, 0, 0)
-        setColorFilter(palette.muted); background = palette.surface(palette.background)
+        setColorFilter(palette.muted); background = palette.toolSurface()
         stateListAnimator = null
         setOnClickListener { click() }
     }
@@ -610,7 +611,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
         setPadding(0, 0, 0, 0); isAllCaps = false; includeFontPadding = false
         stateListAnimator = null; elevation = 0f
-        setTextColor(palette.muted); background = palette.surface(palette.background)
+        setTextColor(palette.muted); background = palette.toolSurface()
         setOnClickListener { click() }
     }
     private fun descendants(view: View): List<View> = listOf(view) + if (view is android.view.ViewGroup)
@@ -698,13 +699,24 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         val frame = current ?: return
         val candidate = frame.candidates.getOrNull(index) ?: return
         val content = overlay("完整释义")
-        content.addView(TextView(context).apply { text = candidate.first; textSize = 22f; setTextColor(palette.ink); setPadding(0, dp(6), 0, dp(6)) })
+        val word = LinearLayout(context).apply {
+            orientation = VERTICAL
+            palette.panelSurface(12)?.let {
+                background = it
+                setPadding(dp(16), dp(10), dp(14), dp(14))
+            }
+        }
+        content.addView(word)
+        word.addView(TextView(context).apply { text = candidate.first; textSize = 22f; setTextColor(palette.ink); setPadding(0, dp(6), 0, dp(6)) })
         val senses = frame.senses.getOrElse(index) { emptyList() }
-        content.addView(TextView(context).apply { text = senses.joinToString("; ").ifEmpty { candidate.second.ifEmpty { frame.missingGloss(index) } }; textSize = 15f; setTextColor(palette.muted) })
+        word.addView(TextView(context).apply { text = senses.joinToString("; ").ifEmpty { candidate.second.ifEmpty { frame.missingGloss(index) } }; textSize = 15f; setTextColor(palette.muted) })
         fun command(label: String, key: String, value: String) {
             content.addView(toolButton(label, key) {
                 if (!pending && current === frame) action(key, value)
-            }.apply { contentDescription = label; isEnabled = !pending; minHeight = dp(44) }, LayoutParams(-1, -2))
+            }.apply { contentDescription = label; isEnabled = !pending; minHeight = dp(44)
+                if (key == "translate" && value == "$index:0" && palette.material != null) {
+                    background = palette.keycap(palette.accent); setTextColor(palette.onAccent)
+                } }, LayoutParams(-1, -2))
         }
         command(when {
             frame.custom.getOrElse(index) { false } -> "输入短语"

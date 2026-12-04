@@ -13,7 +13,9 @@ class KeyboardPalette(context: Context, private val appearance: KeyboardAppearan
         if (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
             appearance.nightTheme else appearance.dayTheme
     } else appearance.theme
-    val dark = themeId !in listOf("qing", "light", "latte")
+    internal val material = KeyboardMaterial.byId[themeId]
+    internal val grain by lazy(LazyThreadSafetyMode.NONE) { material?.painter(context) }
+    val dark = if (material != null) material == KeyboardMaterial.LACQUER else themeId !in listOf("qing", "light", "latte")
     private val colors = KeyboardThemes.colors(themeId)
     val background = colors[0]
     val key = colors[1]
@@ -30,10 +32,21 @@ class KeyboardPalette(context: Context, private val appearance: KeyboardAppearan
         else -> accent
     }
     private val density = context.resources.displayMetrics.density
-    fun keycap(color: Int): android.graphics.drawable.Drawable {
+    internal fun toolSurface() = surface(if (material != null) function else background, inset = material != null)
+    internal fun panelSurface(radius: Int) = grain?.panel(key, radius*density)
+    internal val candidateColor get() = if (material == null) accent else run {
+        android.graphics.Color.rgb(
+            (android.graphics.Color.red(key)*2 + android.graphics.Color.red(function))/3,
+            (android.graphics.Color.green(key)*2 + android.graphics.Color.green(function))/3,
+            (android.graphics.Color.blue(key)*2 + android.graphics.Color.blue(function))/3)
+    }
+    internal val candidateInk get() = if (material == null) onAccent else ink
+
+    fun keycap(color: Int, space: Boolean = false): android.graphics.drawable.Drawable {
         if (!appearance.keyBorders) return surface(color, inset = true)
         return KeycapDrawable(color, pressed, if (color == accent) onAccent else ink,
-            density, (appearance.keyGap * density / 2).toInt(), appearance.keyRadius * density)
+            density, (appearance.keyGap * density / 2).toInt(), ((appearance.keyRadius + (material?.corner ?: 7) - 7).coerceAtLeast(2)) * density,
+            material = grain, shoulders = color == function || color == accent, space = space)
     }
     fun surface(color: Int, inset: Boolean = false, outline: Int? = null): android.graphics.drawable.Drawable {
         val fill = if (inset && !appearance.keyBorders && color == key) background else color
