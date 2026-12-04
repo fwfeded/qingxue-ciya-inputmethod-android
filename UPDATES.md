@@ -14,4 +14,4 @@ Android 13 及以上通过签名轮换迁移到正式证书；Android 8–12L �
 
 迁移后不能再用旧开发签名包降回去。如提示签名不一致或安装失败，保留当前应用和数据，把错误提示反馈给维护者。不要用卸载重装解决。功能回退需要维护者用正式证书提供版本号更高的修复包。
 
-0.39.0-beta（55）通过测试版渠道提供。在「更新渠道」选择「测试版（含稳定版）」，依次点「检查更新」「下载更新」「前往安装」。一加等 ARM64 手机手动升级请选择 `qingxue-55-arm64-v8a.apk`，x86_64 模拟器请选择 `qingxue-55-x86_64.apk`。直接覆盖安装即可保留现有设置、词库、学习记录和已下载模型。[0.39.0-beta 安装包与变更说明](https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/tag/v0.39.0-beta)
+0.40.0-beta（56）通过测试版渠道提供。在「更新渠道」选择「测试版（含稳定版）」，依次点「检查更新」「下载更新」「前往安装」。一加等 ARM64 手机手动升级请选择 `qingxue-56-arm64-v8a.apk`，x86_64 模拟器请选择 `qingxue-56-x86_64.apk`。直接覆盖安装即可保留现有设置、词库、学习记录和已下载模型。[0.40.0-beta 安装包与变更说明](https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/tag/v0.40.0-beta)

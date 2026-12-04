@@ -1,0 +1,6 @@
+English–Chinese FreeDict+WikDict 2026.11.26. Karl Bartel / WikDict.
+Base data: Wiktionary contributors (https://www.wiktionary.org/) via DBnary (https://kaiko.getalp.org/about-dbnary/).
+https://github.com/karlb/wikdict-gen
+https://download.wikdict.com/dictionaries/tei/recommended/eng-zho.tei
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+青学按义项提取英汉对译并转换格式，词包沿用同一许可。

@@ -14,6 +14,7 @@ internal class CandidateSwipe(
 ) {
     private enum class Phase { IDLE, TAP, MOVED, TRANSLATE, CANCELLED }
     private var phase = Phase.IDLE
+    val tracking: Boolean get() = phase != Phase.IDLE
     private var originX = 0f
     private var originY = 0f
     private val density = view.resources.displayMetrics.density

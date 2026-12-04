@@ -1,5 +1,7 @@
 # 公开测试版发布前核对
 
+发行可选释义词包时，按 [词典来源与构建方法](docs/design/previews/reference-dictionaries-v1/sources.md) 获取同一版本输入，核对转换后的条目数、gzip 大小和 SHA-256。将五个 `<id>.json.gz` 与含原始授权文件的 `reference-notices.zip` 附在对应 Release，并将它们列入 `SHA256SUMS`。APK 内 `assets/reference/catalog.json` 保留相对路径。把同一目录的各个 URL 换成对应的 HTTPS Release 附件地址后，按 `updates/README.md` 的字段生成、签署 `updates/reference/index.json`。公开下载校验全部通过后再更新 main。
+
 公开源码仓库为 `fwfeded/qingxue-ciya-inputmethod-android`。应用内采用独立签名清单。先校验 Release 附件可公开下载，再将签名清单推送到 main。测试版使用 beta 渠道。新客户端读取 `updates/ciya/index.json`。旧客户端固定读取原仓库的 `updates/index.json`，只接受旧仓库路径的附件。两份清单分别签名，使用相同版本、附件散列和证书。
 
 1. 确认 GitHub 账号、仓库名、公开内容；使用青学自己的仓库，不推上游 origin。保留 GPL、来源与可复现的对应源码。源码快照不含历史，若导入历史需另做历史扫描。

@@ -26,6 +26,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private var voiceSettings = VoiceSettings.read(context)
     private val feedback = KeyboardFeedback(context)
     private val letterPressOrder = LetterPressOrder()
+    private val references = CandidateReferences(context)
     private var usableWidth = resources.configuration.screenWidthDp
     private val rowHeight: Int get() = appearance.resolvedRowHeight(usableWidth, compact)
     private val keyAreaHeight: Int get() = if (phoneticMode) (rowHeight * 4 / 5).coerceAtLeast(if (compact) 27 else 36) * 5
@@ -180,6 +181,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         if (indexes != visibleIndexes && !pending && !panelMode) {
             visibleIndexes = indexes
             action("displayed", JSONArray(indexes).toString())
+            current?.let { supplementCandidates(it, indexes) }
         }
     }
     fun candidateIndex(digit: Int): Int? = current?.let { frame ->
@@ -536,6 +538,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         } else message
     }
     fun reloadAppearance() {
+        references.invalidate()
         feedback.settings = FeedbackSettings.read(context)
         voiceSettings = VoiceSettings.read(context)
         val next = KeyboardAppearance.read(context)
@@ -628,7 +631,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         if (!isVisible) letterPressOrder.clear()
         super.onVisibilityAggregated(isVisible)
     }
-    override fun onDetachedFromWindow() { feedback.close(); cancelGestures(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { references.invalidate(); feedback.close(); cancelGestures(); super.onDetachedFromWindow() }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); feedback.prepare() }
     private fun applySafePadding() {
         setPadding(dp(5) + safeInsets.left, dp(3), dp(5) + safeInsets.right, dp(4 + appearance.bottomSpace) + safeInsets.bottom)
@@ -694,6 +697,7 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
                 textSize = 15f; setTextColor(palette.muted); setPadding(0, dp(8), 0, dp(8))
             })
             guide.addView(toolButton("管理个人学习", "learning-settings") { action("learning-settings", "") }, LayoutParams(-1, dp(44)))
+            guide.addView(toolButton("管理释义词典", "reference-books") { action("reference-books", "") }, LayoutParams(-1, dp(44)))
             return
         }
         val frame = current ?: return
@@ -735,6 +739,48 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         content.addView(management)
         command("管理个人学习", "learning-settings", "")
         senses.forEachIndexed { sense, text -> command("输入译词：$text", "translate", "$index:$sense") }
+        if (!direct && !frame.custom.getOrElse(index) { false }) {
+            references.lookup(listOf(candidate.first), false) { results ->
+                if (!content.isAttachedToWindow || current !== frame) return@lookup
+                results[candidate.first].orEmpty().groupBy { it.bookName }.forEach { (name, hits) ->
+                    content.addView(TextView(context).apply {
+                        text = name; textSize = 15f; setTextColor(palette.ink); setPadding(dp(6),dp(12),dp(6),0)
+                    })
+                    for (hit in hits) content.addView(TextView(context).apply {
+                        text = listOf(hit.label, hit.senses.joinToString("；")).filter { it.isNotBlank() }.joinToString("\n")
+                        textSize = 14f; setTextColor(palette.muted); setPadding(dp(6),dp(4),dp(6),dp(4))
+                    })
+                    val short = CandidateReferences.shortTranslation(hits, frame.isEnglishCandidate(index))
+                    if (short != null && (frame.isEnglishCandidate(index) || frame.englishGlossEnabled)) {
+                        command("输入译词：$short", "reference-translate", CandidateReferences.selection(frame, index, short))
+                    }
+                }
+            }
+        }
+        content.addView(toolButton("管理释义词典", "reference-books") { action("reference-books", "") }, LayoutParams(-1, dp(44)))
+    }
+
+    private fun supplementCandidates(frame: Frame, indexes: List<Int>) {
+        if (direct || frame.expression || frame.panel.isNotEmpty()) return
+        val missing = indexes.filter { index ->
+            frame.candidates.getOrNull(index)?.second?.isBlank() == true &&
+                frame.senses.getOrNull(index).isNullOrEmpty() && !frame.custom.getOrElse(index) { false } &&
+                (frame.isEnglishCandidate(index) || frame.englishGlossEnabled)
+        }
+        references.lookup(missing.map { frame.candidates[it].first }, true) { result ->
+            if (current !== frame || !isAttachedToWindow || pending) return@lookup
+            for (view in candidateViews(if (expanded) keys else candidates)) {
+                val index = view.tag as? Int ?: continue
+                if (index !in missing) continue
+                val text = CandidateReferences.shortTranslation(result[frame.candidates[index].first].orEmpty(),
+                    frame.isEnglishCandidate(index)) ?: continue
+                view.supplement(text, CandidateSwipe(view, text, ::showSwipeHint) {
+                    if (current === frame && view.isShown && view.isAttachedToWindow && !pending) {
+                        action("reference-translate", CandidateReferences.selection(frame, index, text))
+                    }
+                })
+            }
+        }
     }
     private fun buildPanel() {
         val frame = current ?: return

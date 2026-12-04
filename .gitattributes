@@ -1,1 +1,2 @@
 * text=auto eol=lf
+apps/android/app/src/main/assets/reference/* -text -whitespace

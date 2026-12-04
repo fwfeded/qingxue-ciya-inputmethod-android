@@ -52,6 +52,7 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
             "appearance", "feedback", "appearanceSize" -> AppearanceActivity::class.java
             "domains" -> DomainActivity::class.java
             "transfer" -> DictionaryActivity::class.java
+            "reference" -> ReferenceActivity::class.java
             "phrases" -> PhraseActivity::class.java
             "backup" -> LearningBackupActivity::class.java
             else -> null
@@ -92,6 +93,7 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
                 ui.label("管理输入所需的词，不与学习数据混放。")
                 ui.row("内置领域词库", "11 类领域，按需启用", "▤") { navigate("domains") }
                 ui.row("词库导入与导出", "多选文件、查看结果与导出", "⇄") { navigate("transfer") }
+                ui.row("释义词典", "下载离线词典、导入词表与查词", "释") { navigate("reference") }
                 ui.row("自定义短语", "编码、内容、位置与文件导入导出", "文") { navigate("phrases") }
             }
             "learning" -> learning()

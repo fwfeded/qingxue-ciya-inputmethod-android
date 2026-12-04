@@ -23,6 +23,21 @@ class ReleaseBoundaryTests(unittest.TestCase):
         self.assertTrue(export.selected("updates/index.json", set()))
         self.assertFalse(export.selected("updates/private.pk8", set()))
         self.assertFalse(export.selected("apps/android/release/private.pk8", set()))
+        for filename in ("index.json", "payload.json"):
+            self.assertTrue(export.selected("updates/reference/" + filename, set()))
+        self.assertFalse(export.selected("updates/reference/private.pk8", set()))
+
+    def test_optional_dictionary_snapshot_keeps_original_metadata_and_notices(self):
+        for name in export.REFERENCE_FILES:
+            self.assertTrue(export.selected(export.REFERENCE_ASSETS + name, set()))
+        self.assertFalse(export.selected(export.REFERENCE_ASSETS + "cedict.json.gz", set()))
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / export.REFERENCE_ASSETS / "cedict-notice.txt"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"attribution\r\n")
+            target = Path(directory) / "copy"
+            export.copy_source(source, target)
+            self.assertEqual(target.read_bytes(), source.read_bytes())
 
     def test_build_entry_files_are_kept_without_git_tracking(self):
         for name in ("app/build.gradle.kts", "build.gradle.kts", "settings.gradle.kts", "gradlew", "gradle/wrapper/gradle-wrapper.jar", "native/Cargo.toml", "native/Cargo.lock"):

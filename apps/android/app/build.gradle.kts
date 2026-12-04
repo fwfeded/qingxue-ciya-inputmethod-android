@@ -8,6 +8,7 @@ val toolsRoot = providers.environmentVariable("QINGSTUDY_TOOLS")
 
 android {
     namespace = "dev.qingstudy.ime"
+    testBuildType = providers.gradleProperty("instrumentationBuildType").orElse("debug").get()
     compileSdk = 35
     ndkVersion = "27.3.13750724"
     ndkPath = providers.environmentVariable("ANDROID_NDK_HOME")
@@ -16,8 +17,8 @@ android {
         applicationId = "dev.qingstudy.ime"
         minSdk = 26
         targetSdk = 35
-        versionCode = 55
-        versionName = "0.39.0-beta"
+        versionCode = 56
+        versionName = "0.40.0-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {

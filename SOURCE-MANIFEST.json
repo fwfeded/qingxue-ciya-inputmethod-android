@@ -5,8 +5,8 @@
   "files": [
     {
       "path": ".gitattributes",
-      "bytes": 19,
-      "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c"
+      "bytes": 82,
+      "sha256": "f7905e5f4f619efa9ef264c8551baf3a02ccf1b8994e9a73dbbb625f602fe547"
     },
     {
       "path": ".github/workflows/android.yml",
@@ -20,8 +20,8 @@
     },
     {
       "path": "apps/android/app/build.gradle.kts",
-      "bytes": 4056,
-      "sha256": "08204a546a744fadd78fa49aeeb96d553729e4f32f46e9f4518af26c81e51253"
+      "bytes": 4151,
+      "sha256": "ca662530084f162645f46bf9d16b06b7eefed951e2aa99d24234978374e8e646"
     },
     {
       "path": "apps/android/app/src/androidTest/AndroidManifest.xml",
@@ -70,8 +70,8 @@
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/CandidateSwipeTest.kt",
-      "bytes": 10270,
-      "sha256": "9ed8ed823cb46dca28e3a4f52e7db3fb976ecef7b62215f98f60f2fe2d616a50"
+      "bytes": 11753,
+      "sha256": "08ae04cdda1300cb3038666b384874c2dda6cf2d986e9c21e00cf4cbfbbf856c"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/ClipboardKeyboardTest.kt",
@@ -312,6 +312,26 @@
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/R5ReleaseTest.kt",
       "bytes": 3569,
       "sha256": "a2fdd3f780e5035bda750060dcae3d2344a734b2fe2f76d757ee80e54ef04e56"
+    },
+    {
+      "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/reference/ReferenceCatalogTest.kt",
+      "bytes": 5199,
+      "sha256": "0d61c545049e0f01130cf8e7d10e7933143c608d63be8e6b93dcc402dd8ba066"
+    },
+    {
+      "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/reference/ReferencePackTest.kt",
+      "bytes": 5290,
+      "sha256": "fa55b4e0151ed1ab3c50ad1b65bbbe9a83e03ad6ee83977b7a4e97a2482d30b2"
+    },
+    {
+      "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/reference/ReferenceStoreTest.kt",
+      "bytes": 5196,
+      "sha256": "935f9a832a0d484c39b64878b7f21e1ad8689795118f739203245709933f17e0"
+    },
+    {
+      "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/ReferenceActivityTest.kt",
+      "bytes": 7791,
+      "sha256": "db07e16de72442e347bd1130a7e96244285b0e18a0715117bf7fdd1e60747ec5"
     },
     {
       "path": "apps/android/app/src/androidTest/java/dev/qingstudy/ime/SentenceInputTest.kt",
@@ -670,8 +690,8 @@
     },
     {
       "path": "apps/android/app/src/main/AndroidManifest.xml",
-      "bytes": 3976,
-      "sha256": "33c5f370b55787f1002bec1b85762e9f82e10308cb6ce9a08bff3946d66816ea"
+      "bytes": 4117,
+      "sha256": "5ed998fa5356330ce8c15cb3ec0d4e9e94650531b59168ce691d15413d1e521d"
     },
     {
       "path": "apps/android/app/src/main/assets/feedback/crisp_action.wav",
@@ -839,6 +859,46 @@
       "sha256": "f8fdbc64829906fe092ccaba1e469fc25a0551508debcfe6adc2fbea05b5899f"
     },
     {
+      "path": "apps/android/app/src/main/assets/reference/catalog.json",
+      "bytes": 1145,
+      "sha256": "26160ae81982c4d3407f7f460732d846f2316bc50c804e5057d3878a8a5863a0"
+    },
+    {
+      "path": "apps/android/app/src/main/assets/reference/cedict-notice.txt",
+      "bytes": 665,
+      "sha256": "3a828618fc4943ad24255b7ba67aae998fbcb42a0eb178914871556231f167bf"
+    },
+    {
+      "path": "apps/android/app/src/main/assets/reference/cmudict-notice.txt",
+      "bytes": 1999,
+      "sha256": "2494302acce0af86cae6856784e52945b775f058497b4a6d4ee34cf8838165a8"
+    },
+    {
+      "path": "apps/android/app/src/main/assets/reference/cow-notice.txt",
+      "bytes": 2031,
+      "sha256": "c8a51f828692993c56df06b5eb457a9bb192c783142f2e341723c10181f93783"
+    },
+    {
+      "path": "apps/android/app/src/main/assets/reference/example.tsv",
+      "bytes": 68,
+      "sha256": "0b686ee90e00164f42fba6d687fcaa5f7437c248390f0dac5228ddee9792bf3b"
+    },
+    {
+      "path": "apps/android/app/src/main/assets/reference/LICENSE.md",
+      "bytes": 19863,
+      "sha256": "672cc8b5663e8dc74c4b07a9dcf477193853575b119908fd3dc0aeeb60a9dbbb"
+    },
+    {
+      "path": "apps/android/app/src/main/assets/reference/wikdict-notice.txt",
+      "bytes": 451,
+      "sha256": "359a30348a23f82ded86d263dffaad59a7e53dc133c685284d6eb862d7c72df3"
+    },
+    {
+      "path": "apps/android/app/src/main/assets/reference/WNDB_License.txt",
+      "bytes": 1740,
+      "sha256": "df30ec18fbabcdaf031b79ea026d3e6b959010cffe6dd7be9ac137822175b904"
+    },
+    {
       "path": "apps/android/app/src/main/assets/updates/public-key.txt",
       "bytes": 125,
       "sha256": "29072ead8769fefe8b7b772a1c869aed26693f7e8e618e5ed4e188e7b81137d1"
@@ -884,14 +944,19 @@
       "sha256": "4a11e481a41ac7528766099827e9c3ce87794be19a27dd645003c0e59921fb4b"
     },
     {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/CandidateReferences.kt",
+      "bytes": 2567,
+      "sha256": "9b30e60f4f38a01c988f0631abd8840b4a621e967f63287faf4e389672c342a7"
+    },
+    {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/CandidateSwipe.kt",
-      "bytes": 3908,
-      "sha256": "85f9699483012a4888ac08c07fac51795c0b2e7e3c97bae567dfae4e2343840e"
+      "bytes": 3962,
+      "sha256": "a474aaae7bded893ceca2d15c7b9e41daf30dacac5928c1c24c3c8e216772674"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/CandidateView.kt",
-      "bytes": 4778,
-      "sha256": "1d33bf638b959809aa4ae152c3b22e8925b2baa237de1e239e12121e3d2f5be0"
+      "bytes": 5332,
+      "sha256": "22750e41a06468f6ca42a538c8f093b09ded31ba206e894fb35b647d658fff48"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/clipboard/ClipboardHistory.kt",
@@ -1035,8 +1100,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/KeyboardView.kt",
-      "bytes": 42809,
-      "sha256": "2438d4d82377cca4de7428713cfc670bbd20f451b398cc84b86dd7b3540af324"
+      "bytes": 45898,
+      "sha256": "ea9199fdd1883fca4ba1db665e22b56d639455d6355d1b1547dd8339382867b5"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/LearningBackupActivity.kt",
@@ -1090,8 +1155,63 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/PrototypeIme.kt",
-      "bytes": 26285,
-      "sha256": "2c6ef143f539af3e38efa61798fea7e49cdae9c07ae54e716c987bf93e729716"
+      "bytes": 26482,
+      "sha256": "b1a740d52e0ecf1d18490f092f21c067aa86489db697c72c741a2dabe5cf8583"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferenceActivity.kt",
+      "bytes": 19392,
+      "sha256": "a3b16c717ab5848769fb412ee125474a6b9801321ba6dc83489ca200ef75b1a5"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferenceBooks.kt",
+      "bytes": 5197,
+      "sha256": "e3781f0b7b02b4e10999e950ebede6a1206d918f1e389c090b462e04dfa03c4a"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferenceCatalog.kt",
+      "bytes": 3358,
+      "sha256": "52b12b4f14316e0857d3163cc226051bf50d089bec15713035c3bba14844ac90"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferenceDatabase.kt",
+      "bytes": 7720,
+      "sha256": "224df0737d9f6c96e4996a2de09dc17cdaa4a9ea2a72141a0f181c4d5eb18d04"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferenceHit.kt",
+      "bytes": 218,
+      "sha256": "8418d3777e2545e152e9adadfd6ca11bc3ee49ed948d7014e7ea39aa22965281"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferenceInput.kt",
+      "bytes": 5176,
+      "sha256": "4cca98edb09a96dfa3c01750312b9047d7eb3da9c34f4d08de1366bb6a810bf1"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferenceInstalled.kt",
+      "bytes": 309,
+      "sha256": "bec6e3d861c17d3ba333d6a2d0147eb1b848ff1922a7389e58343d742ffff157"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferencePack.kt",
+      "bytes": 648,
+      "sha256": "13db934bf5d0260be0af0ef19466a83cd20be95407e9ae53f1cae2f67b74bc10"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferencePage.kt",
+      "bytes": 202,
+      "sha256": "4470124b1413c14143ab7f30d6f32015016493c87fc8ad76c75b23bd14ae9cc3"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferencePageState.kt",
+      "bytes": 6612,
+      "sha256": "75f76979d3f2b3e58e636fe574ef1d14f5de1c45af6ac4bcaacd4aeed09dc901"
+    },
+    {
+      "path": "apps/android/app/src/main/java/dev/qingstudy/ime/reference/ReferenceSources.kt",
+      "bytes": 3157,
+      "sha256": "723cbe14ed35fc52d026672625351b371b43cb2a3dac5f0b7e94e71d294ce339"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/settings/KeyboardSettingsLauncher.kt",
@@ -1100,8 +1220,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/settings/SettingsCatalog.kt",
-      "bytes": 3917,
-      "sha256": "a5e69d0a20415d073146f651d8e964c04403d2a4e3c496d57f6249d1ecfd8034"
+      "bytes": 4153,
+      "sha256": "5f914404c137b9f67aeccef73a9cfeffe74d62aa2090499d42a1e02b5cba52a6"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/settings/SettingsHome.kt",
@@ -1110,8 +1230,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/settings/SettingsNavigator.kt",
-      "bytes": 14235,
-      "sha256": "0275081805f913620041a8c36898d316878e5ee56918e0b94b010b446b06d95a"
+      "bytes": 14410,
+      "sha256": "9494dc3fb145efa2724dc02c30d9602d5eab1baa550b101d0728446291a33185"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/settings/SettingsUi.kt",
@@ -1440,8 +1560,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/updates/UpdateIndex.kt",
-      "bytes": 4063,
-      "sha256": "4b88abaaa37c8f9db3b97ba2b7c91d90f58ae90b9de48762aac0526ad4309a91"
+      "bytes": 4202,
+      "sha256": "76c37fdfb41a728f184035d0c258391296a5cc21f5a27979f496f2a919751917"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/updates/UpdateManager.kt",
@@ -1470,8 +1590,8 @@
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/updates/UpdateTransport.kt",
-      "bytes": 2633,
-      "sha256": "73539bdc7a4205eb17fdf5147bda7107446fff35da27aa6efed2b6f83d4f2429"
+      "bytes": 3062,
+      "sha256": "d3b29ba6812ce47bee02638d36b1fff1950c3d1d37b84bb367c6e84c52fb90b5"
     },
     {
       "path": "apps/android/app/src/main/java/dev/qingstudy/ime/VocabularyLevels.kt",
@@ -1975,8 +2095,8 @@
     },
     {
       "path": "apps/android/native/src/session/tests/touch.rs",
-      "bytes": 3590,
-      "sha256": "003c300a7b501b3475497be744e3cc215151d1e0ea62344569933c13b2c8b292"
+      "bytes": 4360,
+      "sha256": "5263d58a6e8a3076e19897d20a4641d04c56cdca7d1658335ceaa6abba22044f"
     },
     {
       "path": "apps/android/native/src/session/tests/zhuyin.rs",
@@ -1995,8 +2115,8 @@
     },
     {
       "path": "apps/android/native/src/session.rs",
-      "bytes": 18804,
-      "sha256": "3dcb264650fc7b6bda8115161a9e28b6ce465b5dd6b2ba8b62b8fd6fe38b61c4"
+      "bytes": 20507,
+      "sha256": "8aa64dcf78ba8a4df26dafeb231a521ab32f22ff564d1e1f3552ce71e8aeb2de"
     },
     {
       "path": "apps/android/release/android-ci.yml.template",
@@ -2020,33 +2140,33 @@
     },
     {
       "path": "apps/android/release/docs/PRIVACY.md",
-      "bytes": 2026,
-      "sha256": "8ca0c540c0f86e8ca4595f5035653321d0c9d653e59f41df7324f463136b07a5"
+      "bytes": 2309,
+      "sha256": "5214bf6cff5e88d8a28450abd8e81321d2455fada8f40f28783732dff423c214"
     },
     {
       "path": "apps/android/release/docs/README.md",
-      "bytes": 3223,
-      "sha256": "f198bc375971544ffb65b41167e0a6c6c87f335df06bdb1c36dd3fe357d8351a"
+      "bytes": 3489,
+      "sha256": "31943294c6d2748bc6b9f9bf62a7ac4fc63cf13a2e42de59e9a6ec1c79e68543"
     },
     {
       "path": "apps/android/release/docs/RELEASING.md",
-      "bytes": 3779,
-      "sha256": "d78101efbf8f4b3f649ef9f4a17be5eec0e00a8aba735022d8551ea858929aee"
+      "bytes": 4390,
+      "sha256": "85d6353420285b468dabf94b6cf4484cd1a31959b3b943995b43cde7e1412f52"
     },
     {
       "path": "apps/android/release/docs/THIRD-PARTY.md",
-      "bytes": 1908,
-      "sha256": "6257621a2521d210d68d6dfd421d3b416b56ec13084101a4baea60cd33ba1966"
+      "bytes": 2744,
+      "sha256": "e57959c74a19e529438179555afeef37ce92525fd566de7d2c99b8ed58d3cb13"
     },
     {
       "path": "apps/android/release/docs/UPDATES.md",
       "bytes": 2445,
-      "sha256": "1ea929ba1b7587a5bcd1640d355521b5f50536e62f14c6b12631091dba9a423b"
+      "sha256": "6c5dac858994df57d391386f1746828a11733ec5339da7dabb186aa2a54ddf47"
     },
     {
       "path": "apps/android/release/export.py",
-      "bytes": 5944,
-      "sha256": "e42eeeb036f6e23c2f0b143d05cdc80e195bf603aa29079263a2956b3cb3df41"
+      "bytes": 6870,
+      "sha256": "10bb74323ce57368c6fc7640db6aeb8d19064568efd434bfad64cc127de7e573"
     },
     {
       "path": "apps/android/release/prepare.py",
@@ -2080,8 +2200,8 @@
     },
     {
       "path": "apps/android/release/test_release.py",
-      "bytes": 5406,
-      "sha256": "e31bec5ca6d8f72b8361b9b7475eff9afda78330748078b60d9db9aa9158b130"
+      "bytes": 6339,
+      "sha256": "489209f86068e3778a043e06610b157b5f635d3d3a869d043c58b4eb1eddd9b4"
     },
     {
       "path": "apps/android/scripts/generate-feedback.py",
@@ -8039,24 +8159,44 @@
       "sha256": "cd40a9a2f5d9221bddcff866b3e4c489123db22122900913e61a27f5683ca049"
     },
     {
+      "path": "docs/design/previews/reference-dictionaries-v1/build_preview.py",
+      "bytes": 4600,
+      "sha256": "08f000469201683d0d3591e6fa099d4aee01bbbf0a6611dfbe7450f92598d1c6"
+    },
+    {
+      "path": "docs/design/previews/reference-dictionaries-v1/extra_books.py",
+      "bytes": 5314,
+      "sha256": "ad216e00452e8dc7beed523d387445903e78eba5815116d3cb3845218738a709"
+    },
+    {
+      "path": "docs/design/previews/reference-dictionaries-v1/sources.md",
+      "bytes": 3912,
+      "sha256": "c913cb3daafcd904f160c38f1b7d17070fd46926f559af491d98af5c1de8a240"
+    },
+    {
+      "path": "docs/user/android-reference-dictionaries.md",
+      "bytes": 1964,
+      "sha256": "8a44861124a5ace116eb975ea629f8f2da636ce1ca42fc0731edc9fcc0279436"
+    },
+    {
       "path": "LICENSE",
       "bytes": 35149,
       "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
     },
     {
       "path": "PRIVACY.md",
-      "bytes": 2026,
-      "sha256": "8ca0c540c0f86e8ca4595f5035653321d0c9d653e59f41df7324f463136b07a5"
+      "bytes": 2309,
+      "sha256": "5214bf6cff5e88d8a28450abd8e81321d2455fada8f40f28783732dff423c214"
     },
     {
       "path": "README.md",
-      "bytes": 3223,
-      "sha256": "f198bc375971544ffb65b41167e0a6c6c87f335df06bdb1c36dd3fe357d8351a"
+      "bytes": 3489,
+      "sha256": "31943294c6d2748bc6b9f9bf62a7ac4fc63cf13a2e42de59e9a6ec1c79e68543"
     },
     {
       "path": "RELEASING.md",
-      "bytes": 3779,
-      "sha256": "d78101efbf8f4b3f649ef9f4a17be5eec0e00a8aba735022d8551ea858929aee"
+      "bytes": 4390,
+      "sha256": "85d6353420285b468dabf94b6cf4484cd1a31959b3b943995b43cde7e1412f52"
     },
     {
       "path": "rust-toolchain.toml",
@@ -8065,8 +8205,8 @@
     },
     {
       "path": "THIRD-PARTY.md",
-      "bytes": 1908,
-      "sha256": "6257621a2521d210d68d6dfd421d3b416b56ec13084101a4baea60cd33ba1966"
+      "bytes": 2744,
+      "sha256": "e57959c74a19e529438179555afeef37ce92525fd566de7d2c99b8ed58d3cb13"
     },
     {
       "path": "tools/corpus/chinese_phrase_glosses.py",
@@ -8435,33 +8575,43 @@
     },
     {
       "path": "updates/ciya/index.json",
-      "bytes": 2426,
-      "sha256": "48bab3fcc0edb400d5a06fb584cdef976878b5276f2bf657a1aafc29ef1149b8"
+      "bytes": 2278,
+      "sha256": "5674b1ef33b885eaef057e3adf918e930536db9f22492ca59e88bc6cd29c7387"
     },
     {
       "path": "updates/ciya/payload.json",
-      "bytes": 1725,
-      "sha256": "fe04662d90386d77c14fa985736ed1a36f98e283daef6a232a22d539c4a6ce78"
+      "bytes": 1613,
+      "sha256": "809799d73cb33401ccc5084fa1cf186627328f2253257d26bd932dff81b1b637"
     },
     {
       "path": "updates/index.json",
-      "bytes": 2414,
-      "sha256": "40fc4ca7b1eee8c11e61575d8def6bb6c61e46c31605b60dffba1e9e92beda89"
+      "bytes": 2266,
+      "sha256": "a879e275ccfee94a4d49ec05ec28f050303cc1e00f064b2aec4cfe0f95442922"
     },
     {
       "path": "updates/payload.json",
-      "bytes": 1715,
-      "sha256": "be95580dbd3a88d08fb8ef90adc4008b7989537d4c5684e9360f1a4bbc0b5df9"
+      "bytes": 1603,
+      "sha256": "3bc5b0ceb7643e0eb379aae956eee4ee05dd6fa017d28a914838cdcf6c88a6a8"
     },
     {
       "path": "updates/README.md",
-      "bytes": 2239,
-      "sha256": "2a1b94110eee8570eddf104f09d683f8ec3a5c81c394c7adb74a2b4f31cadc60"
+      "bytes": 2637,
+      "sha256": "b5c6d990170858ca8ad4e3c48a720fadec6d21d9d2314918b057e48625e8a26a"
+    },
+    {
+      "path": "updates/reference/index.json",
+      "bytes": 2438,
+      "sha256": "62e5809de42f2bdca875d591ea444a8116d54e838450c63b593913c3bb8e6607"
+    },
+    {
+      "path": "updates/reference/payload.json",
+      "bytes": 1733,
+      "sha256": "fd684af976a3b3e66a92db86d909fb818fbff9b3897a4a8a7a86e1d90c9d2fbd"
     },
     {
       "path": "UPDATES.md",
       "bytes": 2445,
-      "sha256": "1ea929ba1b7587a5bcd1640d355521b5f50536e62f14c6b12631091dba9a423b"
+      "sha256": "6c5dac858994df57d391386f1746828a11733ec5339da7dabb186aa2a54ddf47"
     }
   ],
   "scope": "current source snapshot; no Git history or private artifacts"

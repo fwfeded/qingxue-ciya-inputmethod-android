@@ -14,6 +14,11 @@
 | 按键音效 | 独立合成，GPL-3.0-or-later | scripts/generate-feedback.py、main/assets/feedback |
 | 可选 SenseVoice 权重 | FunASR Model License 1.1；不是运行库的 MIT/Apache 许可 | speech-licenses/SenseVoice-FunASR-MODEL-LICENSE.txt |
 | 可选 Qwen2.5 权重 | Apache-2.0，以固定官方模型版本为准 | notices/text/models.txt、Qwen-APACHE-2.0.txt |
+| 可选 CC-CEDICT、WikDict | MDBG / CC-CEDICT；WikDict、DBnary 及 Wiktionary 贡献者；CC BY-SA 4.0 | app/src/main/assets/reference 中的 cedict-notice.txt 与 wikdict-notice.txt |
+| 可选 Open English WordNet、Chinese Open Wordnet | Open English Wordnet 团队、Princeton University 及 Chinese Open Wordnet 作者；OEWN CC BY 4.0、Princeton WordNet 许可与 COW 自有条款 | 同目录中的 LICENSE.md、WNDB_License.txt 与 cow-notice.txt |
+| 可选 CMUdict | Carnegie Mellon University，BSD 两条款及原项目声明 | 同目录中的 cmudict-notice.txt |
+
+各词包的发布附件保留独立数据许可。下载页的 `reference-notices.zip` 收录上述完整声明及数据来源。转换方法、版本和输入文件校验值见 [词典来源](docs/design/previews/reference-dictionaries-v1/sources.md)。
 
 上表路径相对 `apps/android`，assets 相对仓库根。下载构建依赖的 URL 与 SHA-256 见 `release/dependencies.json`。模型权重不放源码或 APK；若未来提供镜像，需再次核定模型分发条件。
 

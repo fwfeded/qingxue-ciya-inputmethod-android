@@ -14,7 +14,7 @@ object UpdateIndex {
     const val URL = "https://raw.githubusercontent.com/$REPOSITORY_PATH/main/updates/ciya/index.json"
     const val MAX_INDEX = 256 * 1024
     const val MAX_APK = 200L * 1024 * 1024
-    fun verified(bytes: ByteArray, publicKey: String, now: Long = System.currentTimeMillis() / 1000): List<UpdateRelease> {
+    internal fun verifiedPayload(bytes: ByteArray, publicKey: String): JSONObject {
         require(bytes.size <= MAX_INDEX) { "版本清单过大" }
         val envelope = JSONObject(String(bytes, Charsets.UTF_8))
         val payload = Base64.decode(envelope.getString("payload"), Base64.DEFAULT)
@@ -23,7 +23,10 @@ object UpdateIndex {
         require(Signature.getInstance("SHA256withECDSA").run {
             initVerify(key); update(payload); verify(signature)
         }) { "版本清单签名不匹配" }
-        val data = JSONObject(String(payload, Charsets.UTF_8))
+        return JSONObject(String(payload, Charsets.UTF_8))
+    }
+    fun verified(bytes: ByteArray, publicKey: String, now: Long = System.currentTimeMillis() / 1000): List<UpdateRelease> {
+        val data = verifiedPayload(bytes, publicKey)
         require(data.getInt("schema") == 1 && data.getString("packageName") == "dev.qingstudy.ime") { "不兼容的版本清单" }
         val issued = data.getLong("issuedAt")
         val expires = data.getLong("expiresAt")

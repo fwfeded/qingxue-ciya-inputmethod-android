@@ -163,6 +163,40 @@ impl Session {
                     self.engine.break_chain();
                 }
             }
+            "reference-translate" => {
+                let (index, input, word, text): (usize, String, String, String) =
+                    serde_json::from_str(argument).map_err(|_| "invalid reference selection")?;
+                // 本地查询异步返回，输入串、候选位置与词头须同时匹配。
+                if self.engine.composition().text() == input
+                    && let Some(candidate) = self.candidates.items.get(index)
+                    && candidate.text == word
+                    && !matches!(candidate.kind, qingjian_core::CandidateKind::Custom(_))
+                    && !text.trim().is_empty()
+                    && text.chars().count() <= 64
+                    && !text.chars().any(char::is_control)
+                {
+                    let mut candidate = candidate.clone();
+                    let lang = if candidate.kind == qingjian_core::CandidateKind::English {
+                        Language::Chinese
+                    } else {
+                        self.engine.learning_language()
+                    };
+                    candidate.translation = Some(qingjian_core::Translation::new(
+                        lang,
+                        vec![qingjian_core::Sense {
+                            part_of_speech: None,
+                            text,
+                            reading: None,
+                            fresh: false,
+                        }],
+                    ));
+                    committed = self
+                        .engine
+                        .commit_translation(&candidate, 0)
+                        .unwrap_or_default();
+                    self.engine.break_chain();
+                }
+            }
             "select" | "translate" | "forget" => {
                 let mut parts = argument.split(':');
                 let index: usize = parts

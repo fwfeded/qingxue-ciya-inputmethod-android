@@ -1,34 +1,34 @@
 {
   "schema": 1,
   "packageName": "dev.qingstudy.ime",
-  "issuedAt": 1796365998,
-  "expiresAt": 1804141998,
   "releases": [
     {
-      "versionCode": 55,
-      "versionName": "0.39.0-beta",
+      "versionCode": 56,
+      "versionName": "0.40.0-beta",
       "channel": "beta",
       "abi": "arm64-v8a",
       "minSdk": 26,
-      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.39.0-beta/qingxue-55-arm64-v8a.apk",
-      "bytes": 71563796,
-      "sha256": "298a1fff7fc0068e9e1ac0bd99a6dfe61e79c7f63b71393ac91bfcb17e3e1472",
+      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.40.0-beta/qingxue-56-arm64-v8a.apk",
+      "bytes": 71609472,
+      "sha256": "be40d9109d7d537ad94f6b42f85669b9909ceed019f3d5c5bab8522a1024c603",
       "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
       "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
-      "notes": "新增琉璃、天青、贝母、玄金、胭脂、青花六款键盘材质。设置、工具栏、释义卡同步换肤。新增六种机械键音，字母、空格、退格、回车可单独试听。"
+      "notes": "新增五部可下载的离线释义词典。可在设置试查、长按候选查释义，支持导入本地 TSV、启停及独立更新词包。"
     },
     {
-      "versionCode": 55,
-      "versionName": "0.39.0-beta",
+      "versionCode": 56,
+      "versionName": "0.40.0-beta",
       "channel": "beta",
       "abi": "x86_64",
       "minSdk": 26,
-      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.39.0-beta/qingxue-55-x86_64.apk",
-      "bytes": 77007362,
-      "sha256": "3276f744838ac3b1ee7901aeb5f7547147e6bec6f6fda4bc0e6341ecff01e7bc",
+      "url": "https://github.com/fwfeded/qingxue-inputmethod-android/releases/download/v0.40.0-beta/qingxue-56-x86_64.apk",
+      "bytes": 77053038,
+      "sha256": "8e325580a97c213bba3702697ad878f46d14b069d9b1c25040fc885c2695ca30",
       "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
       "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
-      "notes": "新增琉璃、天青、贝母、玄金、胭脂、青花六款键盘材质。设置、工具栏、释义卡同步换肤。新增六种机械键音，字母、空格、退格、回车可单独试听。"
+      "notes": "新增五部可下载的离线释义词典。可在设置试查、长按候选查释义，支持导入本地 TSV、启停及独立更新词包。"
     }
-  ]
+  ],
+  "issuedAt": 1796376469,
+  "expiresAt": 1804152469
 }

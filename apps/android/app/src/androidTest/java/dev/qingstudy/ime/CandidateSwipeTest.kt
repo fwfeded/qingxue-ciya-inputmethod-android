@@ -90,6 +90,31 @@ class CandidateSwipeTest {
         device.findObject(By.desc("收起候选")).click()
     }
 
+    @Test fun localReferenceLookupCanFillAndCommitAnEnglishCandidateAcrossProcesses() {
+        val file = "keyboard-regression-${System.nanoTime()}.tsv"
+        val installed = ReferenceBooks.importTsv(context, file, "addend\t加数".byteInputStream())
+        try {
+            open()
+            device.findObject(By.desc("工具 english").enabled(true)).click()
+            type("addend")
+            val translated = By.desc("候选 addend，加数")
+            val view = requireNotNull(device.wait(Until.findObject(translated), 12000)) { "离线词表未补充候选" }
+            view.longClick()
+            assertTrue(device.wait(Until.hasObject(By.text("完整释义")), 5000))
+            val panel = device.findObject(By.clazz(android.widget.ScrollView::class.java))
+            if (panel != null && !device.hasObject(By.text(file))) {
+                panel.scrollUntil(androidx.test.uiautomator.Direction.DOWN, Until.hasObject(By.text(file)))
+            }
+            assertTrue("完整释义含来源", device.hasObject(By.text(file)))
+            if (!device.hasObject(By.desc("工具 close"))) {
+                panel?.scrollUntil(androidx.test.uiautomator.Direction.UP, Until.hasObject(By.desc("工具 close")))
+            }
+            device.findObject(By.desc("工具 close")).click()
+            drag("addend", expectedHint = "松手输入「加数」")
+            expect("加数")
+        } finally { ReferenceBooks.remove(context, installed.id) }
+    }
+
     @Test fun irrigationShowsAndCommitsTheChineseCandidatesFirstSense() {
         open()
         type("shuiliguangai")

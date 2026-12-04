@@ -25,6 +25,7 @@
         <activity android:name=".TryInputActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AppearanceActivity" android:exported="false" />
         <activity android:name=".DictionaryActivity" android:exported="false" />
+        <activity android:name=".ReferenceActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateAlwaysHidden" />
         <activity android:name=".PhraseBackupActivity" android:exported="false" />
         <activity android:name=".PhraseActivity" android:exported="false" />
         <activity android:name=".ClipboardShortcutActivity" android:process=":ime" android:exported="false" android:windowSoftInputMode="adjustResize" />

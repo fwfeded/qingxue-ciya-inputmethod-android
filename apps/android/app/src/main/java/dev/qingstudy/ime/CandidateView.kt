@@ -12,7 +12,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 
-class CandidateView(context: Context, private val chinese: String, private val gloss: String,
+class CandidateView(context: Context, private val chinese: String, private var gloss: String,
     private val compact: Boolean = false, private val fresh: Boolean = false,
     private val appearance: KeyboardAppearance = KeyboardAppearance.read(context),
     private val first: Boolean = false, missingGloss: String = "暂无释义") : View(context) {
@@ -48,7 +48,24 @@ class CandidateView(context: Context, private val chinese: String, private val g
         background = palette.surface(if (first) palette.candidateColor else palette.background, true)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
     }
-    override fun onTouchEvent(event: MotionEvent): Boolean = swipe?.touch(event) ?: super.onTouchEvent(event)
+    private var deferredGloss: (() -> Unit)? = null
+    internal fun supplement(text: String, gesture: CandidateSwipe) {
+        fun applyGloss() {
+            gloss = text
+            swipe = gesture
+            contentDescription = "候选 $chinese，$text"
+            invalidate()
+        }
+        if (swipe?.tracking == true) deferredGloss = ::applyGloss else applyGloss()
+    }
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val handled = swipe?.touch(event) ?: super.onTouchEvent(event)
+        if (swipe?.tracking != true) {
+            deferredGloss?.invoke()
+            deferredGloss = null
+        }
+        return handled
+    }
 
     override fun onDetachedFromWindow() {
         swipe?.cancel()

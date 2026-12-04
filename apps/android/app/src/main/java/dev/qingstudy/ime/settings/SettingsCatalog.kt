@@ -26,6 +26,8 @@ internal class SettingsCatalog(voiceReady: Boolean, habitState: String) {
             Entry("appearanceSize", "尺寸与文字", "行高、字号与固定预览", R.drawable.settings_keyboard, "字体"),
             Entry("fuzzy", "模糊音", "发音组合", R.drawable.settings_input),
             Entry("transfer", "词库导入与导出", "文件管理", R.drawable.settings_download),
+            Entry("reference", "释义词典", "下载离线词典、导入词表与查词", R.drawable.settings_dictionary,
+                "词典下载 我的词典 出版社 发音 英汉 汉英 CC-CEDICT WordNet WikDict CMUdict"),
             Entry("phrases", "自定义短语", "编码和内容", R.drawable.settings_dictionary),
             Entry("domains", "内置领域词库", "11 类词库", R.drawable.settings_dictionary)
         )),

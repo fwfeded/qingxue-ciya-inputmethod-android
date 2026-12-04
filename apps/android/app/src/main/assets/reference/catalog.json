@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cedict",
+    "version": "2026-12-02T23:34:53Z",
+    "entries": 125500,
+    "bytes": 4113159,
+    "url": "packs/cedict.json.gz",
+    "sha256": "97723e61842dc56c86d2f1d766e0a22a336f0a0e8dea88206fa390168c9b598c"
+  },
+  {
+    "id": "wordnet",
+    "version": "2025",
+    "entries": 135969,
+    "bytes": 4390577,
+    "url": "packs/wordnet.json.gz",
+    "sha256": "086c78f277f72f20482ec4399f173dcbe016058c058547aeb106767f4ed26855"
+  },
+  {
+    "id": "wikdict",
+    "version": "2026.11.26",
+    "entries": 32081,
+    "bytes": 837331,
+    "url": "packs/wikdict.json.gz",
+    "sha256": "8c22e59d9a49d6a5dfb31aa5fc4d98235d9d30d3a239789853d4c8dc163e681b"
+  },
+  {
+    "id": "cow",
+    "version": "COW 1.1 / OEWN 2025",
+    "entries": 40462,
+    "bytes": 1810433,
+    "url": "packs/cow.json.gz",
+    "sha256": "fd41db2d812eae0bf133f08aded8dba1e9ff5389615520607058df36a6576d24"
+  },
+  {
+    "id": "cmudict",
+    "version": "7479086",
+    "entries": 126052,
+    "bytes": 1053364,
+    "url": "packs/cmudict.json.gz",
+    "sha256": "467fd708e89fe6618d6244340b0d40f5d281424321e1b66cedd777435813ddd1"
+  }
+]

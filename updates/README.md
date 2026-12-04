@@ -4,6 +4,8 @@
 
 现行客户端读取 `ciya/index.json`（对应 `ciya/payload.json`），53 及更早的客户端读取此目录的 `index.json`。旧清单沿用改名前的附件路径以通过旧版校验，现行清单使用新仓库名。两份清单分别签名。
 
+从 56 起，`reference/index.json` 专供释义词典检查更新，用 APK 内同一个公钥单独验签。明文 `reference/payload.json` 包含 `schema`、`packageName`、Unix 秒时间戳 `issuedAt` 与 `expiresAt`，以及 `packs` 数组。每条词包记录指定词典 ID、版本、词条数、压缩字节数、SHA-256 和 GitHub Release 附件 URL。本次目录有效期为 90 天。
+
 `index.json` 是 ECDSA P-256 / SHA-256 签名封装，`payload.json` 是供维护者核对的明文。
 客户端使用 APK 内固定公钥验证封装，再按版本、渠道与手机架构选择安装包。已发布版本见 [GitHub Releases](https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases)。
 

@@ -16,6 +16,10 @@ ANDROID_DIRS = ("apps/android/app/src/main/", "apps/android/app/src/androidTest/
 ANDROID_FILES = {"apps/android/" + name for name in (
     "build.gradle.kts", "app/build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",
     "scripts/generate-feedback.py")}
+REFERENCE_ASSETS = "apps/android/app/src/main/assets/reference/"
+REFERENCE_FILES = {"catalog.json", "example.tsv", "LICENSE.md", "WNDB_License.txt",
+                   "cedict-notice.txt", "wikdict-notice.txt", "cow-notice.txt", "cmudict-notice.txt"}
+REFERENCE_TOOLS = "docs/design/previews/reference-dictionaries-v1/"
 
 
 def safe_path(name):
@@ -30,6 +34,12 @@ def safe_path(name):
 def selected(name, tracked):
     if not safe_path(name):
         return False
+    if name.startswith(REFERENCE_ASSETS):
+        return name.removeprefix(REFERENCE_ASSETS) in REFERENCE_FILES
+    if name.startswith(REFERENCE_TOOLS):
+        return name.removeprefix(REFERENCE_TOOLS) in {"build_preview.py", "extra_books.py", "sources.md"}
+    if name in {"updates/reference/index.json", "updates/reference/payload.json", "docs/user/android-reference-dictionaries.md"}:
+        return True
     if name in {"assets/mobile/mobile-common.tsv", "assets/mobile/README.md",
                 "assets/glossary/chinese-phrases-en.tsv", "assets/glossary/english-terms.tsv",
                 "assets/glossary/chinese-extra-senses-en.tsv", "tools/corpus/test_chinese_phrase_glosses.py",
@@ -82,7 +92,8 @@ def export(destination):
     guide = ROOT / "docs/user/android-app-updates.md"
     if guide.exists():
         copy_source(guide, destination / "UPDATES.md")
-    (destination / ".gitattributes").write_text("* text=auto eol=lf\n", encoding="utf-8", newline="\n")
+    attributes = "* text=auto eol=lf\n" + REFERENCE_ASSETS + "* -text -whitespace\n"
+    (destination / ".gitattributes").write_text(attributes, encoding="utf-8", newline="\n")
     workflow = destination / ".github/workflows/android.yml"
     workflow.parent.mkdir(parents=True)
     copy_source(ROOT / "apps/android/release/android-ci.yml.template", workflow)
@@ -99,6 +110,9 @@ def export(destination):
 def copy_source(source, destination):
     # 公共快照统一 UTF-8 文本行尾，使 Linux checkout 与 SOURCE-MANIFEST 散列一致。
     data = source.read_bytes()
+    if source.parent.as_posix().endswith(REFERENCE_ASSETS.rstrip("/")):
+        destination.write_bytes(data)
+        return
     try:
         text = data.decode("utf-8")
         if "\0" not in text:

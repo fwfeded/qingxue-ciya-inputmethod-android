@@ -305,7 +305,7 @@ class PrototypeIme : InputMethodService() {
         when (key) {
             "displayed" -> Unit
             "letter", "touch-letter", "phonetic", "literal", "punctuate", "delete", "space",
-            "select", "translate", "panel-select", "panel-space", "panel-delete" -> selectedText.continueEditing()
+            "select", "translate", "reference-translate", "panel-select", "panel-space", "panel-delete" -> selectedText.continueEditing()
             else -> if (key.length == 1) selectedText.continueEditing() else selectedText.dismiss()
         }
         if(key in listOf("hide","switch","voice-settings"))voice.settlePendingInput()
@@ -339,6 +339,9 @@ class PrototypeIme : InputMethodService() {
         }
         if (key == "learning-settings") {
             KeyboardSettingsLauncher.open(this, Intent(this, SettingsActivity::class.java).putExtra("page", "learning")); return
+        }
+        if (key == "reference-books") {
+            KeyboardSettingsLauncher.open(this, Intent(this, ReferenceActivity::class.java)); return
         }
         if (key == "settings") {
             KeyboardSettingsLauncher.open(this, Intent(this, SettingsActivity::class.java))
@@ -378,7 +381,7 @@ class PrototypeIme : InputMethodService() {
         when (key) {
             "phonetic" -> submit("graphic", argument)
             "touch-letter" -> submit(key, argument)
-            "select", "cancel", "english", "panel", "translate", "forget", "punctuate", "block", "unblock" -> submit(key, argument)
+            "select", "cancel", "english", "panel", "translate", "reference-translate", "forget", "punctuate", "block", "unblock" -> submit(key, argument)
             "delete" -> submit(if (lastFrame.panel.isEmpty()) "delete" else "panel-delete")
             "space" -> if (lastFrame.panel.isNotEmpty()) submit("panel-space") else submit("space", if (pending == 0) keyboard?.candidateIndex(1)?.toString() ?: "" else "")
             "panel-group" -> submit(key, "1")

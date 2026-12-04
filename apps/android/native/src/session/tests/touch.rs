@@ -16,6 +16,25 @@ fn rank(frame: &Value, word: &str) -> Option<usize> {
 }
 
 #[test]
+fn reference_translation_validates_current_candidate_before_learning_and_commit() {
+    let mut s = session();
+    let f = s.step("input", "nihao").unwrap();
+    let i = rank(&f, "你好").unwrap();
+    for wrong in [
+        serde_json::json!([i, "ni", "你好", "greetings"]),
+        serde_json::json!([i, "nihao", "拟好", "greetings"]),
+    ] {
+        let result = s.step("reference-translate", &wrong.to_string()).unwrap();
+        assert_eq!(result["commit"], "");
+        assert_eq!(result["input"], "nihao");
+    }
+    let valid = serde_json::json!([i, "nihao", "你好", "greetings"]);
+    let result = s.step("reference-translate", &valid.to_string()).unwrap();
+    assert_eq!(result["commit"], "greetings");
+    assert_eq!(result["input"], "");
+}
+
+#[test]
 fn boundary_keeps_literal_first_and_supplies_the_neighbor_words_own_gloss() {
     let mut session = session();
     let literal = session.step("input", "nama").unwrap();
