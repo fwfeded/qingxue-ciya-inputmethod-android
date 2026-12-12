@@ -5,7 +5,9 @@ import android.app.Activity
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.view.Gravity
 import android.view.View
@@ -19,20 +21,57 @@ import android.widget.Switch
 import android.widget.TextView
 
 class SettingsUi(private val activity: Activity) {
-    val palette = KeyboardPalette(activity, KeyboardAppearance.read(activity))
-    private val paper = palette.key
-    private val mist = palette.themeId == "qing" || palette.themeId == "light"
-    internal val pageColor = if (mist) 0xFFF7F8F4.toInt() else palette.background
-    internal val cardColor = if (mist) Color.WHITE else palette.key
-    internal val fieldColor = if (mist) 0xFFE8EDE5.toInt() else palette.function
-    internal val edgeColor = if (mist) 0xFFE0E6DC.toInt() else palette.function
-    internal val dividerColor = if (mist) 0xFFEDF0E9.toInt() else palette.function
-    internal val textColor = if (mist) 0xFF223D32.toInt() else palette.ink
-    internal val secondaryColor = if (mist) 0xFF5E6B61.toInt() else palette.muted
-    internal val iconColor = if (mist) 0xFF50705E.toInt() else palette.highlight
+    var palette = KeyboardPalette(activity, KeyboardAppearance.read(activity))
+        private set
+    private var repaintHeader: (() -> Unit)? = null
+    private val controlColors = mutableListOf<() -> Unit>()
+    private lateinit var root: LinearLayout
+    private var pendingScroll: Int? = null
+    private val paper get() = palette.key
+    private val mist get() = palette.themeId == "qing" || palette.themeId == "light"
+    internal val pageColor get() = if (mist) 0xFFF7F8F4.toInt() else palette.background
+    internal val cardColor get() = if (mist) Color.WHITE else palette.key
+    internal val fieldColor get() = if (mist) 0xFFE8EDE5.toInt() else palette.function
+    internal val edgeColor get() = if (mist) 0xFFE0E6DC.toInt() else palette.function
+    internal val dividerColor get() = if (mist) 0xFFEDF0E9.toInt() else palette.function
+    internal val textColor get() = if (mist) 0xFF223D32.toInt() else palette.ink
+    internal val secondaryColor get() = if (mist) 0xFF5E6B61.toInt() else palette.muted
+    internal val iconColor get() = if (mist) 0xFF50705E.toInt() else palette.highlight
     var fixedPreview: View? = null
     val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(4), dp(18), dp(20)) }
-    val scroll = ScrollView(activity).apply { isFillViewport = true; addView(box) }
+    val scroll: ScrollView = object : ScrollView(activity) {
+        private var lastTop: Int? = null
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            // 只根据本次布局前的滚动位置补偿预览高度。没有改变高度的操作不留下旧坐标。
+            val position = scrollY
+            val previousTop = lastTop
+            lastTop = t
+            super.onLayout(changed, l, t, r, b)
+            val target = pendingScroll
+            pendingScroll = null
+            if (target != null) {
+                // 首帧就显示原位置，避免先显示列表顶部再异步滚动。
+                scrollTo(0, target)
+            } else if (fixedPreview != null && previousTop != null && previousTop != t) {
+                scrollTo(0, position + t - previousTop)
+            }
+        }
+    }.apply { isFillViewport = true; addView(box) }
+
+    internal fun restoreScroll(position: Int) {
+        pendingScroll = position
+        scroll.requestLayout()
+    }
+
+    // 多行共享同一张卡片，按压、键盘焦点都只着色本行。
+    internal fun rowFeedback() = StateListDrawable().apply {
+        fun tint(alpha: Int) = ColorDrawable((palette.pressed and 0xFFFFFF) or (alpha shl 24))
+        addState(intArrayOf(android.R.attr.state_pressed), tint(128))
+        addState(intArrayOf(android.R.attr.state_focused), tint(104))
+        addState(intArrayOf(android.R.attr.state_hovered), tint(72))
+        addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
+    }
     fun dp(value: Int) = (value * activity.resources.displayMetrics.density).toInt()
     internal fun rounded(color: Int, radius: Int, border: Int? = null) = GradientDrawable().apply {
         setColor(color)
@@ -46,15 +85,31 @@ class SettingsUi(private val activity: Activity) {
         clipToOutline = true
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
+    // 只有外观页会留在当前视图内换色；其他页面无需保留控件引用。
+    internal fun bindColors(style: () -> Unit) {
+        style()
+        if (fixedPreview != null) controlColors.add(style)
+    }
+
+    internal fun clearControls() {
+        controlColors.clear()
+        box.minimumHeight = 0
+        box.removeAllViews()
+    }
+
     fun label(value: String, size: Float = 14f, muted: Boolean = true): TextView = TextView(activity).apply {
-        text = value; textSize = size; setTextColor(if (muted) palette.muted else palette.ink)
+        text = value; textSize = size
+        bindColors { setTextColor(if (muted) palette.muted else palette.ink) }
         setPadding(0, dp(10), 0, dp(12)); box.addView(this)
     }
     fun section(title: String) { label(title, 13f, false).setTextColor(palette.highlight) }
     fun button(title: String, primary: Boolean = false, click: () -> Unit): Button = Button(activity).apply {
         text = title; textSize = 15f; isAllCaps = false; minHeight = dp(48)
         stateListAnimator = null; elevation = 0f
-        setTextColor(if (primary) palette.onAccent else palette.highlight); background = palette.surface(if (primary) palette.accent else paper, true)
+        bindColors {
+            setTextColor(if (primary) palette.onAccent else palette.highlight)
+            background = palette.surface(if (primary) palette.accent else paper, true)
+        }
         setOnClickListener { click() }; box.addView(this, LinearLayout.LayoutParams(-1, -2))
     }
     fun row(title: String, summary: String, icon: String = "", compact: Boolean = false, click: () -> Unit) {
@@ -78,8 +133,11 @@ class SettingsUi(private val activity: Activity) {
     fun toggle(title: String, summary: String, checked: Boolean, enabled: Boolean = true, change: (Boolean) -> Unit): Switch {
         val toggle = Switch(activity).apply {
             text = title; textSize = 16f; minHeight = dp(48); isChecked = checked; isEnabled = enabled
-            setPadding(0, dp(8), 0, dp(8)); setTextColor(palette.ink)
-            thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(palette.highlight, palette.muted))
+            setPadding(0, dp(8), 0, dp(8))
+            bindColors {
+                setTextColor(palette.ink)
+                thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(palette.highlight, palette.muted))
+            }
             setOnCheckedChangeListener { _, value -> change(value) }
         }
         box.addView(toggle, LinearLayout.LayoutParams(-1, -2))
@@ -108,19 +166,27 @@ class SettingsUi(private val activity: Activity) {
             minimumHeight = dp(58)
             setPadding(dp(14), dp(4), dp(18), dp(4))
         }
-        palette.panelSurface(14)?.let { header.background = it }
-        if (back != null) header.addView(ImageButton(activity).apply {
+        val backButton = if (back == null) null else ImageButton(activity).apply {
             contentDescription = "返回上一级"
             setImageResource(R.drawable.settings_back)
-            imageTintList = ColorStateList.valueOf(textColor)
             setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(palette.pressed), rounded(fieldColor, 24), null)
             setOnClickListener { back() }
-        }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        header.addView(TextView(activity).apply {
-            text = title; textSize = if (back == null) 23f else 22f; setTextColor(textColor)
+        }
+        backButton?.let { header.addView(it, LinearLayout.LayoutParams(dp(48), dp(48))) }
+        val heading = TextView(activity).apply {
+            text = title; textSize = if (back == null) 23f else 22f
             setPadding(dp(8), 0, 0, 0); setTypeface(null, Typeface.BOLD)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        repaintHeader = {
+            header.background = palette.panelSurface(14)
+            heading.setTextColor(textColor)
+            backButton?.apply {
+                imageTintList = ColorStateList.valueOf(textColor)
+                background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(palette.pressed), rounded(fieldColor, 24), null)
+            }
+        }
+        repaintHeader?.invoke()
         if (back == null) header.addView(brandImage(9), LinearLayout.LayoutParams(dp(34), dp(34)))
         if (back != null && fixedPreview == null) {
             scroll.setPadding(dp(12), dp(4), dp(12), dp(12))
@@ -133,7 +199,7 @@ class SettingsUi(private val activity: Activity) {
     internal fun showSettingsHome() = present(null, pageColor)
 
     private fun present(header: View?, backgroundColor: Int) {
-        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(backgroundColor) }
+        root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         header?.let { root.addView(it, LinearLayout.LayoutParams(-1, -2)) }
         val fixed = fixedPreview
         if (fixed != null && activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
@@ -152,9 +218,21 @@ class SettingsUi(private val activity: Activity) {
             } else view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
             insets
         }
+        colorWindow(backgroundColor)
+        activity.setContentView(root)
+    }
+
+    internal fun recolorAppearance(appearance: KeyboardAppearance) {
+        palette = KeyboardPalette(activity, appearance)
+        repaintHeader?.invoke()
+        controlColors.forEach { it() }
+        colorWindow(pageColor)
+    }
+
+    private fun colorWindow(backgroundColor: Int) {
+        root.setBackgroundColor(backgroundColor)
         activity.window.decorView.systemUiVisibility = if (palette.dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         activity.window.statusBarColor = backgroundColor
         activity.window.navigationBarColor = backgroundColor
-        activity.setContentView(root)
     }
 }

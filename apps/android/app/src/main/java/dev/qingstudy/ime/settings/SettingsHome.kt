@@ -4,7 +4,6 @@ package dev.qingstudy.ime
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.text.Editable
 import android.text.TextWatcher
@@ -124,9 +123,9 @@ internal class SettingsHome(private val activity: Activity, private val ui: Sett
                 gravity = Gravity.CENTER_VERTICAL
                 minimumHeight = dp(56)
                 setPadding(dp(14), dp(10), dp(14), dp(10))
-                background = RippleDrawable(ColorStateList.valueOf(ui.palette.pressed), null, null)
+                background = ui.rowFeedback()
                 isFocusable = true
-                setOnClickListener { open(entry.route) }
+                setOnClickListener { if (isAttachedToWindow) open(entry.route) }
             }
             row.addView(icon(entry.icon, ui.iconColor), LinearLayout.LayoutParams(dp(24), dp(24)))
             val copy = column()
@@ -137,7 +136,7 @@ internal class SettingsHome(private val activity: Activity, private val ui: Sett
                 marginEnd = dp(8)
             })
             row.addView(icon(R.drawable.settings_next, ui.secondaryColor), LinearLayout.LayoutParams(dp(16), dp(16)))
-            card.addView(row)
+            card.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
     }
 }

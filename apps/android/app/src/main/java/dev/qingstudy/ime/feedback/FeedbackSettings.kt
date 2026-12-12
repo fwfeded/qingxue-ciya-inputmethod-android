@@ -26,7 +26,7 @@ data class FeedbackSettings(
                 json.optString("tone", "system").takeIf { it in tones } ?: "system")
         }
         fun save(context: Context, value: FeedbackSettings) {
-            Preferences.save(context, Preferences.read(context).put("feedback", value.toJson()))
+            Preferences.put(context, "feedback", value.toJson())
         }
     }
 }

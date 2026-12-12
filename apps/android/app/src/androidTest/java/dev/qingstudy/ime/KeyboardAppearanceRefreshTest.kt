@@ -104,9 +104,20 @@ class KeyboardAppearanceRefreshTest {
                 assertEquals(34, idleBounds.size)
                 val height = keyboard.height
                 val tools = (button("工具 menu").parent as ViewGroup)
-                assertEquals(5, tools.childCount)
+                fun visibleTools() = (0 until tools.childCount).map { tools.getChildAt(it) }
+                    .filter { it.visibility == View.VISIBLE }.map { it.contentDescription.toString() }
+                val standard = listOf("工具 menu", "工具 details", "工具 emoji", "工具 voice", "收起键盘")
+                assertEquals(standard, visibleTools())
+                keyboard.allowClipboard(true)
+                assertEquals(standard.toMutableList().apply { add(2, "工具 clipboard") }, visibleTools())
+                assertEquals(idleBounds, bounds())
+                button("工具 clipboard").performClick()
+                assertEquals("clipboard" to "", actions.last())
+                keyboard.allowClipboard(false)
+                assertEquals(standard, visibleTools())
                 button("工具 details").performClick()
-                assertTrue(controls().filterIsInstance<TextView>().any { it.text == "英文释义" })
+                assertTrue(controls().filterIsInstance<TextView>().any { it.text == "候选释义" })
+                button("工具 reference-books")
                 button("工具 learning-settings").performClick()
                 assertEquals("learning-settings", actions.last().first)
                 button("工具 close").performClick()

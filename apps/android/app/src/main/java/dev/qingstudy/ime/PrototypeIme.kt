@@ -434,7 +434,7 @@ class PrototypeIme : InputMethodService() {
             pending--
             result.onSuccess { frame ->
                 frame.blockedWords?.let { words ->
-                    Preferences.save(this, Preferences.read(this).put("blockedWords", org.json.JSONArray(words)))
+                    Preferences.put(this, "blockedWords", org.json.JSONArray(words))
                 }
                 val connection = currentInputConnection ?: return@onSuccess
                 if (frame.commit.isNotEmpty() && selectionStart >= 0) {

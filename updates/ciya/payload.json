@@ -3,32 +3,32 @@
   "packageName": "dev.qingstudy.ime",
   "releases": [
     {
-      "versionCode": 61,
-      "versionName": "0.42.1-beta",
+      "versionCode": 62,
+      "versionName": "0.42.2-beta",
       "channel": "beta",
       "abi": "arm64-v8a",
       "minSdk": 26,
-      "url": "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v0.42.1-beta/qingxue-61-arm64-v8a.apk",
+      "url": "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v0.42.2-beta/qingxue-62-arm64-v8a.apk",
       "bytes": 71806158,
-      "sha256": "76b295fa5632fc0250243e2d63efc8d4e5b9be78598bc6c2ee6e95a9c73cea23",
+      "sha256": "d33ede7a58dcca30f66d06b9d932b25e156334c44f8b55715e0e05ccd65a8499",
       "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
       "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
-      "notes": "改进长拼音连按、颠倒、漏键和邻键纠错，优化简拼整句排序与常用短语学习。已安装的释义词典支持更多英文词形，保留下滑译词和原有设置。"
+      "notes": "设置只高亮按下的一行，避免快速点击时其他页面盖住语音包、文字包或互传入口。切换主题、深浅色和外观分页时保留位置，调整字号时滑块跟手，修复并发读写偶尔丢失设置。"
     },
     {
-      "versionCode": 61,
-      "versionName": "0.42.1-beta",
+      "versionCode": 62,
+      "versionName": "0.42.2-beta",
       "channel": "beta",
       "abi": "x86_64",
       "minSdk": 26,
-      "url": "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v0.42.1-beta/qingxue-61-x86_64.apk",
+      "url": "https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v0.42.2-beta/qingxue-62-x86_64.apk",
       "bytes": 77266108,
-      "sha256": "96dbdcb2979dc1ad53fc9196c930f36b09b15a455c6bbad660e77288bf8558bb",
+      "sha256": "dfd61336bc3df26b2d36c0591b44df28efe3f00d81132593e166a67b3720cdec",
       "certificateSha256": "c21c6c49908cb93319ff611fe968380dd55912171b668b9c2193452a0e6e8f80",
       "legacyCertificateSha256": "b5c8d9d5636fa2a5dc18ce91708e3dc1d4d8e25087e1aac69b39ca005c7c220e",
-      "notes": "改进长拼音连按、颠倒、漏键和邻键纠错，优化简拼整句排序与常用短语学习。已安装的释义词典支持更多英文词形，保留下滑译词和原有设置。"
+      "notes": "设置只高亮按下的一行，避免快速点击时其他页面盖住语音包、文字包或互传入口。切换主题、深浅色和外观分页时保留位置，调整字号时滑块跟手，修复并发读写偶尔丢失设置。"
     }
   ],
-  "issuedAt": 1797069617,
-  "expiresAt": 1804845617
+  "issuedAt": 1797079006,
+  "expiresAt": 1804855006
 }

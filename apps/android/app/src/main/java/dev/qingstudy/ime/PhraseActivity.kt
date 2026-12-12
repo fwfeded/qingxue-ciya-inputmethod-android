@@ -42,7 +42,7 @@ class PhraseActivity : Activity() {
             setOnClickListener {
                 AlertDialog.Builder(this@PhraseActivity).setTitle("清空全部短语？").setMessage("此操作删除自定义短语规则，不能撤销。")
                     .setNegativeButton("取消", null).setPositiveButton("清空") { _, _ ->
-                        Preferences.save(this@PhraseActivity, Preferences.read(this@PhraseActivity).put("customPhrases", JSONArray())); refresh()
+                        Preferences.put(this@PhraseActivity, "customPhrases", JSONArray()); refresh()
                     }.show()
             }
         })
@@ -69,7 +69,10 @@ class PhraseActivity : Activity() {
         }
         if (index == -1 && rule != null) updated.put(rule)
         val validated = JSONObject(NativeBridge.phrases(updated.toString())).getJSONArray("phrases")
-        Preferences.save(this, fresh.put("customPhrases", validated))
+        Preferences.edit(this) { current ->
+            check((current.optJSONArray("customPhrases")?.toString() ?: "[]") == rows.toString()) { "规则已变化，请返回后重新编辑" }
+            current.put("customPhrases", validated)
+        }
     }
     private fun refresh() {
         list.removeAllViews()

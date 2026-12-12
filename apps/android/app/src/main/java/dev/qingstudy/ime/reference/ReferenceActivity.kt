@@ -148,7 +148,7 @@ class ReferenceActivity : Activity() {
                 isSelected = selected
                 setPadding(0, dp(4), 0, dp(4))
                 setTextColor(if (selected) ui.iconColor else ui.secondaryColor)
-                background = RippleDrawable(ColorStateList.valueOf(ui.palette.pressed), null, null)
+                background = ui.rowFeedback()
             }
             section.addView(button, LinearLayout.LayoutParams(-1, -2))
             section.addView(View(this).apply { setBackgroundColor(if (selected) ui.iconColor else ui.dividerColor) },

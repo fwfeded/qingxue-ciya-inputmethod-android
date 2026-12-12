@@ -14,7 +14,12 @@ internal class ThemeCard(context: Context, id: String, selected: Boolean) : View
     private val rect = RectF()
     private val density = resources.displayMetrics.density
     init {
-        contentDescription = "主题 $name"; isSelected = selected; isFocusable = true
+        contentDescription = "主题 $name"; isFocusable = true
+        markSelected(selected)
+    }
+    fun markSelected(selected: Boolean) {
+        isSelected = selected
+        invalidate()
         if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = if (selected) "已选中" else "未选中"
     }
     override fun onDraw(canvas: Canvas) {

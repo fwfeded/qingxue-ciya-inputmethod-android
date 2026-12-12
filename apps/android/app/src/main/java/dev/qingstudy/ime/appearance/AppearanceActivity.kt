@@ -18,9 +18,11 @@ class AppearanceActivity : Activity() {
     private lateinit var feedback: KeyboardFeedback
     private lateinit var preview: AppearancePreview
     private lateinit var ui: SettingsUi
+    private lateinit var trial: Button
+    private val tabButtons = mutableMapOf<String, Button>()
     private var tab = "themes"
     private val positions = mutableMapOf<String, Int>()
-    private var previewLayoutListener: View.OnLayoutChangeListener? = null
+    private var keepThemeBottom = false
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,67 +44,105 @@ class AppearanceActivity : Activity() {
         super.onResume()
         feedback.settings = FeedbackSettings.read(this)
         val next = KeyboardAppearance.read(this)
-        if (next != appearance) { appearance = next; showPage(ui.scroll.scrollY) }
+        if (next != appearance) { appearance = next; refreshPage() }
     }
     override fun onPause() { feedback.close(); super.onPause() }
     override fun onDestroy() { feedback.close(); super.onDestroy() }
     private fun saveAppearance(rebuild: Boolean = false) {
         KeyboardAppearance.save(this, appearance)
-        if (rebuild) showPage(ui.scroll.scrollY) else {
-            val scroll = ui.scroll
-            val oldY = scroll.scrollY
-            previewLayoutListener?.let { scroll.removeOnLayoutChangeListener(it) }
-            previewLayoutListener = object : View.OnLayoutChangeListener {
-                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
-                    scroll.removeOnLayoutChangeListener(this)
-                    previewLayoutListener = null
-                    scroll.scrollTo(0, oldY + t - ot)
-                }
-            }
-            scroll.addOnLayoutChangeListener(previewLayoutListener)
-            preview.update(appearance)
+        if (rebuild) {
+            refreshPage()
+            return
         }
+        preview.update(appearance)
     }
+
     private fun saveFeedback(rebuild: Boolean = false) {
         FeedbackSettings.save(this, feedback.settings)
-        if (rebuild) showPage(ui.scroll.scrollY)
+        if (rebuild) renderTab(ui.scroll.scrollY)
     }
-    private fun showPage(y: Int = 0) {
+
+    private fun refreshPage() {
+        val y = ui.scroll.scrollY
+        ui.recolorAppearance(appearance)
+        refreshFixed()
+        renderTab(y)
+    }
+
+    private fun showPage(y: Int) {
         ui = SettingsUi(this)
         val fixed = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(12), 0) }
         preview = AppearancePreview(this, feedback)
-        preview.update(appearance)
         fixed.addView(preview)
-        fixed.addView(Button(this).apply {
+        trial = Button(this).apply {
             text = "轻点预览试触感 · 完整试打 ›"; textSize = 12f; isAllCaps = false
             minHeight = 0; minimumHeight = 0; setPadding(0, 0, 0, 0); stateListAnimator = null
-            setTextColor(ui.palette.highlight); background = ui.palette.surface(ui.palette.key)
             contentDescription = "完整试打"
             setOnClickListener { startActivity(Intent(this@AppearanceActivity, TryInputActivity::class.java)) }
-        }, LinearLayout.LayoutParams(-1, dp(34)))
+        }
+        fixed.addView(trial, LinearLayout.LayoutParams(-1, dp(34)))
         val tabs = LinearLayout(this).apply { isBaselineAligned = false }
         for ((id, title) in listOf("themes" to "主题", "feedback" to "按键反馈", "size" to "尺寸与文字")) {
-            tabs.addView(Button(this).apply {
+            val button = Button(this).apply {
                 text = title; textSize = 14f; isAllCaps = false; minWidth = 0; minimumWidth = 0; setPadding(0, 0, 0, 0)
                 isSingleLine = true
                 setHorizontallyScrolling(false)
                 setAutoSizeTextTypeUniformWithConfiguration(9, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-                stateListAnimator = null; isSelected = id == tab
-                setTextColor(if (isSelected) ui.palette.onAccent else ui.palette.ink)
-                background = ui.palette.surface(if (isSelected) ui.palette.accent else ui.palette.key, true)
+                stateListAnimator = null
                 setOnClickListener {
-                    if (tab != id) { positions[tab] = ui.scroll.scrollY; tab = id; showPage(positions[id] ?: 0) }
+                    if (tab != id) {
+                        positions[tab] = ui.scroll.scrollY
+                        if (tab == "themes") keepThemeBottom = ui.box.minimumHeight > 0
+                        tab = id
+                        renderTab(positions[id] ?: 0)
+                    }
                 }
-            }, LinearLayout.LayoutParams(0, dp(44), 1f))
+            }
+            tabButtons[id] = button
+            tabs.addView(button, LinearLayout.LayoutParams(0, dp(44), 1f))
         }
         fixed.addView(tabs)
         ui.fixedPreview = fixed
-        when (tab) { "feedback" -> feedbackPage(); "size" -> sizePage(); else -> themesPage() }
+        ui.scroll.setOnScrollChangeListener { view, _, position, _, previous ->
+            // 内容重新填满视口后一次性释放补偿，避免每滚动一像素都重新测量整页。
+            val box = ui.box
+            if (box.minimumHeight > 0 && position < previous && box.childCount > 0) {
+                val end = box.getChildAt(box.childCount - 1).bottom + box.paddingBottom
+                if (position == 0 || position + view.height <= end) box.minimumHeight = 0
+            }
+        }
+        refreshFixed()
+        renderTab(y)
         ui.show("键盘与外观") { finish() }
-        ui.scroll.post { ui.scroll.scrollTo(0, y) }
     }
+
+    private fun refreshFixed() {
+        preview.update(appearance)
+        trial.setTextColor(ui.palette.highlight)
+        trial.background = ui.palette.surface(ui.palette.key)
+    }
+
+    private fun paintTabs() {
+        for ((id, button) in tabButtons) {
+            button.isSelected = id == tab
+            button.setTextColor(if (button.isSelected) ui.palette.onAccent else ui.palette.ink)
+            button.background = ui.palette.surface(if (button.isSelected) ui.palette.accent else ui.palette.key, true)
+        }
+    }
+
+    private fun renderTab(y: Int) {
+        ui.clearControls()
+        paintTabs()
+        when (tab) { "feedback" -> feedbackPage(); "size" -> sizePage(); else -> themesPage() }
+        if (tab == "themes" && keepThemeBottom && appearance.theme != "system" && y > 0) {
+            ui.box.minimumHeight = y + ui.scroll.height
+        }
+        ui.restoreScroll(y)
+    }
+
     private fun slider(title: String, unit: String, min: Int, max: Int, value: Int, enabled: Boolean = true, change: (Int) -> Unit) {
-        val caption = ui.label("$title：$value $unit", 16f, false)
+        fun formatted(number: Int) = getString(R.string.appearance_value, title, number, unit)
+        val caption = ui.label(formatted(value), 16f, false)
         ui.box.addView(SeekBar(this).apply {
             this.max = max - min; progress = value - min; contentDescription = title; isEnabled = enabled
             minimumHeight = dp(44)
@@ -112,7 +152,7 @@ class AppearanceActivity : Activity() {
                 override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
                 override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                    if (fromUser) { change(progress + min); caption.text = "$title：${progress + min} $unit" }
+                    if (fromUser) { change(progress + min); caption.text = formatted(progress + min) }
                 }
             })
         }, LinearLayout.LayoutParams(-1, dp(44)))
@@ -128,6 +168,7 @@ class AppearanceActivity : Activity() {
                 override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = super.getDropDownView(position, convertView, parent).apply { (this as TextView).setTextColor(ui.palette.ink); setBackgroundColor(ui.palette.key) }
             }
             setSelection(keys.indexOf(selected).coerceAtLeast(0))
+            ui.bindColors { (selectedView as? TextView)?.setTextColor(ui.palette.ink) }
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -138,28 +179,61 @@ class AppearanceActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, dp(48)))
     }
     private fun themesPage() {
-        val resolved = ui.palette.themeId
-        ui.label("当前：${KeyboardThemes.name(resolved)}", 16f, false)
+        val caption = ui.label("", 16f, false)
+        val cards = mutableMapOf<String, ThemeCard>()
+        lateinit var followSystem: android.widget.Switch
+        val pickers = mutableListOf<View>()
+
+        fun syncTheme() {
+            val resolved = ui.palette.themeId
+            val automatic = appearance.theme == "system"
+            caption.text = getString(R.string.appearance_current_theme, KeyboardThemes.name(resolved))
+            for ((id, card) in cards) if (card.isSelected != (resolved == id)) card.markSelected(resolved == id)
+            followSystem.isChecked = automatic
+            if (automatic) ui.box.minimumHeight = 0
+            for (control in pickers) control.visibility = if (automatic) View.VISIBLE else View.GONE
+        }
+
+        fun select(next: KeyboardAppearance) {
+            if (appearance == next || tab != "themes" || !caption.isAttachedToWindow) return
+            if (appearance.theme == "system" && next.theme != "system") {
+                val viewportEnd = ui.scroll.scrollY + ui.scroll.height
+                val remaining = ui.box.height - pickers.sumOf { it.height }
+                if (viewportEnd > remaining) ui.box.minimumHeight = viewportEnd
+            }
+            appearance = next
+            KeyboardAppearance.save(this, next)
+            // 复用同一棵视图树，预览、标题、选中态和颜色在同一帧生效。
+            ui.recolorAppearance(next)
+            refreshFixed()
+            paintTabs()
+            syncTheme()
+        }
+
         for (pair in KeyboardThemes.names.keys.chunked(2)) {
             val row = LinearLayout(this)
-            for (id in pair) row.addView(ThemeCard(this, id, resolved == id).apply {
-                setOnClickListener { appearance = appearance.copy(theme = id); saveAppearance(true) }
-            }, LinearLayout.LayoutParams(0, dp(108), 1f))
+            for (id in pair) {
+                val card = ThemeCard(this, id, ui.palette.themeId == id)
+                card.setOnClickListener { select(appearance.copy(theme = id)) }
+                cards[id] = card
+                row.addView(card, LinearLayout.LayoutParams(0, dp(108), 1f))
+            }
             ui.box.addView(row)
         }
         ui.toggle("显示键帽边界", "关闭后普通键与背景融为一体，功能键仍保留区分。", appearance.keyBorders) {
             appearance = appearance.copy(keyBorders = it); saveAppearance()
         }
-        ui.toggle("跟随系统深浅色", "按手机的深浅色模式自动切换日间与夜间主题。", appearance.theme == "system") {
-            appearance = appearance.copy(theme = if (it) "system" else resolved); saveAppearance(true)
+        followSystem = ui.toggle("跟随系统深浅色", "按手机的深浅色模式自动切换日间与夜间主题。", appearance.theme == "system") {
+            select(appearance.copy(theme = if (it) "system" else ui.palette.themeId))
         }
-        if (appearance.theme == "system") {
-            fun choices(selected: String) = LinkedHashMap(KeyboardThemes.names).apply {
-                if (selected == "dark") put("dark", KeyboardThemes.name("dark"))
-            }
-            picker("日间主题", choices(appearance.dayTheme), appearance.dayTheme) { appearance = appearance.copy(dayTheme = it); saveAppearance(true) }
-            picker("夜间主题", choices(appearance.nightTheme), appearance.nightTheme) { appearance = appearance.copy(nightTheme = it); saveAppearance(true) }
+        fun choices(selected: String) = LinkedHashMap(KeyboardThemes.names).apply {
+            if (selected == "dark") put("dark", KeyboardThemes.name("dark"))
         }
+        val firstPicker = ui.box.childCount
+        picker("日间主题", choices(appearance.dayTheme), appearance.dayTheme) { select(appearance.copy(dayTheme = it)) }
+        picker("夜间主题", choices(appearance.nightTheme), appearance.nightTheme) { select(appearance.copy(nightTheme = it)) }
+        for (index in firstPicker until ui.box.childCount) pickers.add(ui.box.getChildAt(index))
+        syncTheme()
         ui.label("六款材质主题使用原创纹理；Catppuccin 与 Nord 配色采用 MIT 许可。", 12f)
         ui.button("来源与许可") {
             val text = assets.open("licenses/themes.txt").bufferedReader().use { it.readText() }
@@ -192,7 +266,7 @@ class AppearanceActivity : Activity() {
         ui.label(if (settings.sound) "此处调整应用键音；最终响度仍受手机系统音量控制。系统键音因手机而异。" else "开启按键音效后可调整音量并试听。", 12f)
         val samples = LinearLayout(this)
         for ((label, kind) in listOf("字母" to "letter", "退格" to "delete", "空格" to "space", "回车" to "enter")) samples.addView(KeyboardKey(this).apply {
-            text = "试按$label"; textSize = 14f; contentDescription = "反馈试按 $kind"; feedbackKind = kind
+            text = getString(R.string.feedback_sample, label); textSize = 14f; contentDescription = "反馈试按 $kind"; feedbackKind = kind
             minWidth = 0; minimumWidth = 0; setPadding(0, 0, 0, 0); setTextColor(ui.palette.ink)
             background = ui.palette.surface(ui.palette.function, true); setOnClickListener { }
         }, LinearLayout.LayoutParams(0, dp(48), 1f))

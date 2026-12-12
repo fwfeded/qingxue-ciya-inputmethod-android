@@ -21,7 +21,11 @@ class SettingsBackStackTest {
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private fun start(activity: Class<*>) {
         device.setOrientationNatural()
-        context.startActivity(Intent(context, activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        InstrumentationRegistry.getInstrumentation().startActivitySync(
+            Intent(context, activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        // 首次显示可能超过一秒，整屏放得下时也不会有可滚动的容器。
+        val ready = if (activity == MainActivity::class.java) By.text("打中文，也认识一个英文词。") else By.desc("搜索设置")
+        assertTrue("等待目标页显示", device.wait(Until.hasObject(ready), 10000))
         device.waitForIdle()
     }
     private fun tap(text: String) {

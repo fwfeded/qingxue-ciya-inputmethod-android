@@ -2,7 +2,6 @@
 package dev.qingstudy.ime
 
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.content.ComponentName
 import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -29,7 +28,7 @@ class AppearanceFlowTest {
     private lateinit var saved: JSONObject
     @Before fun prepare() {
         saved = Preferences.read(context)
-        Preferences.save(context, JSONObject().put("mixed", false))
+        Preferences.save(context, JSONObject().put("mixed", false).put("editorMode", "chinese").put("learningLanguage", "en"))
         device = UiDevice.getInstance(instrumentation)
         instrumentation.uiAutomation.serviceInfo = instrumentation.uiAutomation.serviceInfo.apply {
             flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
@@ -42,15 +41,17 @@ class AppearanceFlowTest {
         Preferences.save(context, saved); device.setOrientationNatural(); device.unfreezeRotation()
     }
     private fun openEditor() {
-        device.pressHome(); device.waitForIdle()
-        context.startActivity(Intent().setComponent(ComponentName("dev.qingstudy.ime.test", "dev.qingstudy.ime.PhoneFixtureActivity"))
-            .putExtra("mode", "text").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        device.pressHome()
+        assertTrue(device.wait(Until.gone(By.desc("手机测试输入框")), 10000))
+        device.executeShellCommand("am start -W -f 0x10008000 -n dev.qingstudy.ime.test/dev.qingstudy.ime.PhoneFixtureActivity --es mode text")
+        device.waitForIdle()
         assertTrue(device.wait(Until.hasObject(By.text("手机输入验证 text")), 10000))
         device.wait(Until.findObject(By.desc("手机测试输入框")), 10000)!!.click()
         assertTrue(device.wait(Until.hasObject(By.desc("按键 回车").enabled(true)), 30000))
+        device.waitForKeyboardGeometry()
     }
     private fun click(desc: String) { device.wait(Until.findObject(By.desc(desc).enabled(true)), 10000)!!.click() }
-    private fun type(value: String) { value.forEach { click("按键 $it") } }
+    private fun type(value: String) { value.forEach { click("按键 $it"); device.waitForIdle() } }
     private fun shot(name: String) { device.waitForIdle(); device.takeScreenshot(File(context.getExternalFilesDir(null), "$name.png")) }
     private fun openAppearance() {
         instrumentation.startActivitySync(Intent(context, AppearanceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
@@ -101,6 +102,8 @@ class AppearanceFlowTest {
             UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text(title))
             device.waitForIdle()
             device.findObject(By.text(title)).click()
+            assertTrue("单击关闭$title", device.wait(Until.hasObject(By.text(title).checked(false)), 4000))
+            instrumentation.waitForIdleSync()
         }
         assertEquals(36, KeyboardAppearance.read(context).bottomSpace)
         assertEquals(7, KeyboardAppearance.read(context).keyGap)

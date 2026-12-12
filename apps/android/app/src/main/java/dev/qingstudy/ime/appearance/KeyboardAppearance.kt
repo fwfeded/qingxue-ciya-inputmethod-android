@@ -73,7 +73,7 @@ data class KeyboardAppearance(
             json.optString("nightTheme", if (json.has("theme")) "dark" else "mocha").takeIf { KeyboardThemes.valid(it) } ?: "mocha"
         )
         fun save(context: Context, value: KeyboardAppearance) {
-            Preferences.save(context, Preferences.read(context).put("appearance", value.toJson()))
+            Preferences.put(context, "appearance", value.toJson())
         }
     }
 }

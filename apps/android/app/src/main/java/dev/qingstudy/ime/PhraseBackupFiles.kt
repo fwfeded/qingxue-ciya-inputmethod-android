@@ -42,9 +42,10 @@ object PhraseBackupFiles {
     }
     // 在主线程确认时调用，保留预览后变更的其他设置，但不覆盖新短语。
     fun replace(context: Context, expected: String, preview: JSONObject) {
-        val fresh = Preferences.read(context)
-        check((fresh.opt("customPhrases")?.toString() ?: "[]") == expected) { "短语已变化，请重新选择备份并预览" }
         val rows = JSONObject(NativeBridge.phrases(preview.getJSONArray("phrases").toString())).getJSONArray("phrases")
-        Preferences.save(context, fresh.put("customPhrases", rows))
+        Preferences.edit(context) { fresh ->
+            check((fresh.opt("customPhrases")?.toString() ?: "[]") == expected) { "短语已变化，请重新选择备份并预览" }
+            fresh.put("customPhrases", rows)
+        }
     }
 }

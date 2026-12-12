@@ -51,12 +51,12 @@ class DomainActivity : Activity() {
                             isEnabled = row.getBoolean("available")
                             isChecked = settings.optJSONArray("domains")?.let { enabled -> (0 until enabled.length()).any { enabled.optString(it) == id } } ?: row.getBoolean("defaultEnabled")
                             setOnCheckedChangeListener { _, checked ->
-                                val fresh = Preferences.read(this@DomainActivity)
-                                val current = fresh.optJSONArray("domains") ?: JSONArray().put("idioms")
-                                val selected = (0 until current.length()).map { current.getString(it) }.toMutableSet()
-                                if (checked) selected.add(id) else selected.remove(id)
-                                fresh.put("domains", JSONArray(selected.toList()))
-                                Preferences.save(this@DomainActivity, fresh)
+                                Preferences.edit(this@DomainActivity) { fresh ->
+                                    val current = fresh.optJSONArray("domains") ?: JSONArray().put("idioms")
+                                    val selected = (0 until current.length()).map { current.getString(it) }.toMutableSet()
+                                    if (checked) selected.add(id) else selected.remove(id)
+                                    fresh.put("domains", JSONArray(selected.toList()))
+                                }
                                 status.text = getString(R.string.domain_saved)
                             }
                         })

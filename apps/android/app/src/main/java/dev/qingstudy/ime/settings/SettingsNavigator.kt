@@ -20,7 +20,18 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
     private val history = saved?.getParcelableArrayList<Bundle>("settings_history") ?: arrayListOf()
     private lateinit var ui: SettingsUi
     private val titles = mapOf("home" to "设置", "input" to "输入与候选", "dictionary" to "词库与短语", "learning" to "学习与隐私", "blocked" to "不再推荐的词", "fuzzy" to "模糊音", "about" to "关于青学词芽")
-    fun resume() { showRestored() }
+    private data class HomeState(val appearance: KeyboardAppearance, val voiceReady: Boolean, val habits: String)
+    private var displayedHome: HomeState? = null
+    private var openingActivity = false
+
+    private fun homeState() = HomeState(KeyboardAppearance.read(activity), VoiceModels.isReady(activity), habitState())
+
+    fun resume() {
+        openingActivity = false
+        // 从管理页返回时保留原列表和触摸位置。主题或摘要变更才需要重新绑定。
+        if (page == "home" && displayedHome != null && displayedHome == homeState()) return
+        showRestored()
+    }
     fun pause() { scroll = ui.scroll.scrollY }
     private fun snapshot() = Bundle().apply {
         putString("page", page); putString("query", query); putInt("scroll", ui.scroll.scrollY)
@@ -36,12 +47,11 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
     }
     private fun showRestored() {
         show()
-        val viewport = ui.scroll
-        val position = scroll
-        viewport.post { viewport.scrollTo(0, position) }
+        ui.restoreScroll(scroll)
     }
-    private fun store(key: String, value: Any) { Preferences.save(activity, Preferences.read(activity).put(key, value)) }
+    private fun store(key: String, value: Any) { Preferences.put(activity, key, value) }
     private fun navigate(next: String) {
+        if (openingActivity) return
         activity.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(activity.currentFocus?.windowToken, 0)
         val target = when (next) {
             "devices" -> TransferActivity::class.java
@@ -57,11 +67,15 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
             "backup" -> LearningBackupActivity::class.java
             else -> null
         }
-        if (target != null) activity.startActivity(Intent(activity, target).apply {
-            if (next == "voiceModels") putExtra("open_voice_models", true)
-            if (next == "feedback") putExtra("appearance_tab", "feedback")
-            if (next == "appearanceSize") putExtra("appearance_tab", "size")
-        }) else {
+        if (target != null) {
+            // 忽略已排队的第二次点击，防止新页面盖在刚打开的入口上。
+            openingActivity = true
+            activity.startActivity(Intent(activity, target).apply {
+                if (next == "voiceModels") putExtra("open_voice_models", true)
+                if (next == "feedback") putExtra("appearance_tab", "feedback")
+                if (next == "appearanceSize") putExtra("appearance_tab", "size")
+            })
+        } else {
             history.add(snapshot())
             page = next; query = ""; scroll = 0
             showRestored()
@@ -75,16 +89,23 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
                 override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = super.getView(position, convertView, parent).apply { (this as TextView).setTextColor(ui.palette.ink) }
                 override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = super.getDropDownView(position, convertView, parent).apply { (this as TextView).setTextColor(ui.palette.ink); setBackgroundColor(ui.palette.background) }
             }
-            setSelection(values.indexOf(Preferences.read(activity).optString(key, values[0])).coerceAtLeast(0))
+            var selected = values.indexOf(Preferences.read(activity).optString(key, values[0])).coerceAtLeast(0)
+            setSelection(selected)
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { store(key, values[position]) }
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    if (position != selected && isAttachedToWindow) {
+                        selected = position
+                        store(key, values[position])
+                    }
+                }
             }
             minimumHeight = ui.dp(48)
         }, LinearLayout.LayoutParams(-1, -2))
     }
     private fun toggle(title: String, key: String, default: Boolean) { ui.toggle(title, "", Preferences.read(activity).optBoolean(key, default)) { store(key, it) } }
     private fun show() {
+        displayedHome = null
         ui = SettingsUi(activity)
         when (page) {
             "home" -> return home()
@@ -109,7 +130,9 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
         ui.show(titles[page] ?: "设置", ::back)
     }
     private fun home() {
-        val catalog = SettingsCatalog(VoiceModels.isReady(activity), habitState())
+        val state = homeState()
+        displayedHome = state
+        val catalog = SettingsCatalog(state.voiceReady, state.habits)
         SettingsHome(activity, ui, ::navigate).show(query, catalog) { query = it }
     }
     private fun input() {
@@ -169,11 +192,13 @@ class SettingsNavigator(private val activity: Activity, saved: Bundle?, private 
         for (i in 0 until words.length()) {
             val word = words.optString(i)
             ui.row(word, "点击恢复推荐", "↶") {
-                val latest = Preferences.read(activity)
-                val list = latest.optJSONArray("blockedWords")
-                val keep = org.json.JSONArray()
-                if (list != null) for (j in 0 until list.length()) if (list.optString(j) != word) keep.put(list.optString(j))
-                Preferences.save(activity, latest.put("blockedWords", keep)); show()
+                Preferences.edit(activity) { latest ->
+                    val list = latest.optJSONArray("blockedWords")
+                    val keep = org.json.JSONArray()
+                    if (list != null) for (j in 0 until list.length()) if (list.optString(j) != word) keep.put(list.optString(j))
+                    latest.put("blockedWords", keep)
+                }
+                show()
             }
         }
     }
