@@ -269,7 +269,7 @@ impl BigramModel {
         self.metadata.as_ref()
     }
 
-    fn word_id(&self, word: &str) -> Option<u32> {
+    pub(crate) fn word_id(&self, word: &str) -> Option<u32> {
         hash::find(&self.index, word, |id| {
             word_text(&self.words, &self.entries[id as usize])
         })
@@ -318,6 +318,21 @@ impl LanguageModel for BigramModel {
     }
 
     fn log_prob(&self, previous: Option<&str>, word: &str) -> Option<f64> {
+        self.probabilities(previous, word)
+            .map(|p| p.probability.ln())
+    }
+}
+
+pub(crate) struct Transition {
+    pub previous: Option<u32>,
+    pub word: u32,
+    pub probability: f64,
+    pub prior: f64,
+}
+
+impl BigramModel {
+    /// 一次索引取得插值概率和词自身的频率，仅在需要时再计算对数。
+    pub(crate) fn probabilities(&self, previous: Option<&str>, word: &str) -> Option<Transition> {
         let id = self.word_id(word)?;
         let unigram = f64::from(self.entries[id as usize].count) / self.total;
         let previous = match previous {
@@ -333,16 +348,137 @@ impl LanguageModel for BigramModel {
             // 前词不在模型里：只剩一元概率
             _ => unigram,
         };
-        Some(probability.max(f64::MIN_POSITIVE).ln())
+        Some(Transition {
+            previous,
+            word: id,
+            probability: probability.max(f64::MIN_POSITIVE),
+            prior: unigram.max(f64::MIN_POSITIVE),
+        })
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use qingjian_core::sentence::Context;
 
     const UNIGRAM: &str = "<s>\t100\n我\t50\n想\t30\n去\t20\n翔\t1\n";
     const BIGRAM: &str = "<s>\t我\t40\n我\t想\t25\n想\t去\t15\n我\t翔\t1\n";
+
+    #[test]
+    fn abbreviations_distinguish_measure_words_without_changing_full_spelling() {
+        let model = BigramModel::parse(
+            "<s>\t500\n一杯\t50\n一张\t50\n咖啡\t15\n车票\t15\n",
+            "<s>\t一杯\t20\n<s>\t一张\t20\n",
+        )
+        .unwrap()
+        .conversational();
+        for (prefix, preferred, other) in [("一杯", "咖啡", "车票"), ("一张", "车票", "咖啡")]
+        {
+            assert_eq!(
+                model.log_prob(Some(prefix), preferred),
+                model.log_prob(Some(prefix), other)
+            );
+            assert!(
+                model.abbreviated_log_prob(Context::after(prefix), preferred)
+                    > model.abbreviated_log_prob(Context::after(prefix), other)
+            );
+        }
+        assert_eq!(
+            model.abbreviated_log_prob(Context::after("换个"), "咖啡"),
+            model.abbreviated_log_prob(Context::after("换个"), "车票")
+        );
+    }
+
+    #[test]
+    fn bridged_links_need_a_matching_context_and_stay_out_of_full_spelling() {
+        let model = BigramModel::parse(
+            "<s>\t500\n已经\t30\n文件\t15\n上传\t10\n上车\t10\n发\t15\n我\t10\n完\t10\n",
+            "<s>\t文件\t12\n<s>\t我\t8\n",
+        )
+        .unwrap()
+        .conversational();
+        let score = |a, b, w| {
+            model
+                .abbreviated_log_prob(Context::after_two(a, b), w)
+                .unwrap()
+        };
+        assert!(score("文件", "已经", "上传") > score("文件", "已经", "上车"));
+        assert!(score("文件", "发", "我") > score("文件", "发", "完"));
+        assert_eq!(score("我", "已经", "上传"), score("我", "已经", "上车"));
+        assert_eq!(score("文件", "我", "上传"), score("文件", "我", "上车"));
+        assert_eq!(score("我", "发", "我"), score("我", "发", "完"));
+        assert_eq!(
+            model.log_prob(Some("已经"), "上传"),
+            model.log_prob(Some("已经"), "上车")
+        );
+    }
+
+    #[test]
+    fn conversational_evidence_is_bounded_and_opt_in() {
+        let model = BigramModel::parse(
+            "<s>\t20000\n你\t100\n女\t100\n就\t100\n吗\t100\n分钟\t100\n小时\t100\n半小时\t100\n身份证\t100\n十\t100\n",
+            "<s>\t女\t5\n<s>\t你\t5\n十\t分钟\t10\n十\t小时\t1\n",
+        ).unwrap();
+        let base = model.log_prob(None, "你");
+        let chat = model.conversational();
+        assert_eq!(base, chat.log_prob(None, "你"));
+        assert_eq!(base, chat.log_prob(None, "女"));
+        assert!(
+            chat.abbreviated_log_prob(Context::START, "你")
+                > chat.abbreviated_log_prob(Context::START, "女")
+        );
+        assert!(
+            chat.abbreviated_log_prob(Context::after("等"), "半小时")
+                > chat.abbreviated_log_prob(Context::after("等"), "身份证")
+        );
+        assert!(
+            chat.abbreviated_log_prob(Context::after("十"), "分钟")
+                > chat.abbreviated_log_prob(Context::after("十"), "小时")
+        );
+        assert!(chat.abbreviated_ending_score("就") < chat.abbreviated_ending_score("吗"));
+        assert_eq!(chat.abbreviated_log_prob(Context::START, "未收录"), None);
+    }
+
+    #[test]
+    fn short_time_adverbs_use_subject_context_only_in_chat_abbreviations() {
+        let chat = BigramModel::parse(
+            "<s>\t1000\n他\t20\n采购\t20\n刚\t10\n钢\t10\n再\t10\n在\t10\n",
+            "<s>\t他\t10\n<s>\t采购\t10\n",
+        )
+        .unwrap()
+        .conversational();
+        let word = |text: &str| qingjian_core::sentence::SentenceWord {
+            text: text.to_owned(),
+            syllables: vec![],
+            placeholder: false,
+        };
+        for (time, other) in [("刚", "钢"), ("再", "在")] {
+            assert_eq!(
+                chat.log_prob(Some("他"), time),
+                chat.log_prob(Some("他"), other)
+            );
+            assert_eq!(
+                chat.abbreviated_log_prob(Context::after("采购"), time),
+                chat.abbreviated_log_prob(Context::after("采购"), other)
+            );
+            assert_eq!(
+                chat.abbreviated_log_prob(Context::after("他"), time),
+                chat.abbreviated_log_prob(Context::after("他"), other)
+            );
+            let bonus = chat.abbreviated_path_bonus(&[word("他"), word(time)]);
+            assert!(bonus > 0.0);
+            assert_eq!(chat.abbreviated_path_bonus(&[word("他"), word(other)]), 0.0);
+            assert_eq!(
+                chat.abbreviated_path_bonus(&[word("采购"), word(time)]),
+                0.0
+            );
+            assert_eq!(
+                chat.abbreviated_path_bonus(&[word("他"), word(time), word("我"), word(time)]),
+                bonus
+            );
+        }
+    }
 
     #[test]
     fn bigram_beats_unigram_and_unknown_words_are_none() {

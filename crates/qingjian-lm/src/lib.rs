@@ -11,6 +11,7 @@
 //! 概率是插值平滑：P(w|v) = λ·c(v,w)/c(v) + (1-λ)·c(w)/N。模型里没有的词交回 Core 用词库词频兜底。
 
 mod bigram_model;
+mod conversation;
 mod error;
 mod successor;
 mod word_entry;

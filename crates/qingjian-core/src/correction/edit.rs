@@ -58,9 +58,15 @@ impl Edit {
 
 /// `input` 的全部一处编辑变体：先换位，再替换、删除、插入。`input` 必须是纯小写字母。
 pub fn variants(input: &str) -> Vec<(Edit, String)> {
+    let mut out = Vec::with_capacity(input.len() * 55);
+    append_transpositions(input, &mut out);
+    append_other_edits(input, &mut out);
+    out
+}
+
+pub(super) fn append_transpositions(input: &str, out: &mut Vec<(Edit, String)>) {
     let bytes = input.as_bytes();
     let n = bytes.len();
-    let mut out = Vec::with_capacity(n * 55);
     for i in 0..n.saturating_sub(1) {
         if bytes[i] != bytes[i + 1] {
             let mut v = bytes.to_vec();
@@ -75,6 +81,11 @@ pub fn variants(input: &str) -> Vec<(Edit, String)> {
             ));
         }
     }
+}
+
+fn append_other_edits(input: &str, out: &mut Vec<(Edit, String)>) {
+    let bytes = input.as_bytes();
+    let n = bytes.len();
     for i in 0..n {
         for letter in b'a'..=b'z' {
             if letter == bytes[i] {
@@ -112,7 +123,6 @@ pub fn variants(input: &str) -> Vec<(Edit, String)> {
             ));
         }
     }
-    out
 }
 
 #[cfg(test)]

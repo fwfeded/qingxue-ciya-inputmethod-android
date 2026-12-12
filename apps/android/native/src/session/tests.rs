@@ -101,6 +101,7 @@ mod parity;
 mod personalization;
 mod phone_feedback;
 mod phrases;
+mod repair;
 mod restore;
 mod sentence;
 mod touch;

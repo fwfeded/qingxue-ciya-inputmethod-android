@@ -5,11 +5,11 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Intent
+import android.widget.ScrollView
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiScrollable
-import androidx.test.uiautomator.UiSelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -48,33 +48,37 @@ class KeyboardSettingsReturnTest {
         tasks.first { it.taskInfo.taskId == retainedTaskId }.moveToFront()
         assertTrue("原应用任务及分类页必须保留", device.wait(Until.hasObject(By.desc("输入方案")), 10000))
     }
-    private fun menu(label: String) {
+    private fun menu(key: String, label: String) {
         device.findObject(By.desc("工具 menu")).click()
-        if (!device.wait(Until.hasObject(By.text(label)), 2000))
-            UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text(label))
+        // 工具菜单在输入法窗口。旧版 UiScrollable 只搜索前台编辑器，找不到键盘里的滚动区域。
+        val panel = requireNotNull(device.wait(Until.findObject(
+            By.clazz(ScrollView::class.java).hasDescendant(By.desc("工具 settings"))
+        ), 5000)) { "未找到键盘工具菜单" }
+        val target = By.desc("工具 $key").text(label).enabled(true)
+        if (!device.hasObject(target)) panel.scrollUntil(Direction.DOWN, Until.hasObject(target))
         device.waitForIdle()
-        device.wait(Until.findObject(By.text(label)), 10000)!!.click()
+        requireNotNull(device.wait(Until.findObject(target), 5000)) { "工具菜单缺少 $label" }.click()
     }
     @Test fun settingsBackReturnsToEditorWithExistingAppTask() {
-        menu("全部设置")
+        menu("settings", "全部设置")
         assertTrue(device.wait(Until.hasObject(By.desc("搜索设置")), 10000))
         device.pressBack()
         checkReturned()
     }
     @Test fun keyboardShortcutHeaderBackReturnsToEditor() {
-        menu("输入方案")
+        menu("input-settings", "输入方案")
         assertTrue(device.wait(Until.hasObject(By.desc("输入方案")), 10000))
         device.findObject(By.desc("返回上一级")).click()
         checkReturned()
     }
     @Test fun appearanceHeaderBackReturnsToEditor() {
-        menu("大小与字体")
+        menu("appearance", "大小与字体")
         assertTrue(device.wait(Until.hasObject(By.text("键盘与外观")), 10000))
         device.findObject(By.desc("返回上一级")).click()
         checkReturned()
     }
     @Test fun voiceSettingsBackReturnsToEditor() {
-        menu("语音设置")
+        menu("voice-settings", "语音设置")
         assertTrue(device.wait(Until.hasObject(By.text("识别来源")), 10000))
         device.pressBack()
         checkReturned()

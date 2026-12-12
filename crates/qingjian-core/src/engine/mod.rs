@@ -562,6 +562,14 @@ fn marked_rest(rest: &str) -> String {
 fn segment_longest_prefix(text: &str) -> Result<(Vec<Segmentation>, &str), ParseError> {
     match parser::segment(text) {
         Ok(segmentations) => Ok((segmentations, "")),
+        Err(ParseError::NoSegmentation) if text.bytes().all(|b| b.is_ascii_lowercase()) => {
+            let end = parser::longest_readable_prefix(text);
+            if end == 0 {
+                Err(ParseError::NoSegmentation)
+            } else {
+                parser::segment(&text[..end]).map(|s| (s, &text[end..]))
+            }
+        }
         Err(ParseError::NoSegmentation) => (1..text.len())
             .rev()
             .find_map(|end| {

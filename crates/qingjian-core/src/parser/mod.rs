@@ -4,7 +4,9 @@
 //! 末尾允许一个未打完的音节前缀（`zho` → `zho…`）。每种切分里每个音节标记是否完整，
 //! 查词时完整音节精确匹配、不完整音节按前缀匹配。双拼、模糊音后续在这里扩展，接口保持不变。
 
+mod chunk;
 mod error;
+mod recovery;
 mod segmentation;
 mod syllable;
 mod trie;
@@ -12,9 +14,13 @@ mod trie;
 use std::cmp::Reverse;
 
 pub use error::ParseError;
+pub(crate) use recovery::{
+    complete_readings, edit_window, longest_readable_prefix, may_have_partial_end,
+};
 pub use segmentation::{Segmentation, Syllable};
 pub use syllable::{INITIALS, MAX_SYLLABLE_LEN, RARE_SYLLABLES, SYLLABLES};
 
+use chunk::segment_chunk;
 use syllable::initial_lengths;
 use trie::SYLLABLE_TRIE;
 
@@ -34,7 +40,14 @@ pub fn is_fully_segmentable(text: &str) -> bool {
     if n == 0 {
         return false;
     }
-    let mut reachable = vec![false; n + 1];
+    let mut short = [false; 129];
+    let mut long;
+    let reachable = if n < short.len() {
+        &mut short[..=n]
+    } else {
+        long = vec![false; n + 1];
+        long.as_mut_slice()
+    };
     reachable[0] = true;
     for start in 0..n {
         if !reachable[start] {
@@ -74,10 +87,15 @@ pub fn segment(input: &str) -> Result<Vec<Segmentation>, ParseError> {
         syllables: Vec::new(),
     }];
     for (index, chunk) in chunks.iter().enumerate() {
+        debug_assert!(results.len() <= MAX_SEGMENTATIONS, "分隔符前的切分超出束宽");
         let is_last = index + 1 == chunks.len();
         let options = segment_chunk(chunk, is_last);
         if options.is_empty() {
             return Err(ParseError::NoSegmentation);
+        }
+        if index == 0 {
+            results = options;
+            continue;
         }
         let mut next = Vec::with_capacity(results.len() * options.len());
         for base in &results {
@@ -87,9 +105,13 @@ pub fn segment(input: &str) -> Result<Vec<Segmentation>, ParseError> {
                 next.push(Segmentation { syllables });
             }
         }
+        // 排序的前三项是累加量，最后一项是前缀优先的字典序。对任一相同后缀，
+        // 前段排在第九名以后的切分都无法进入前八，无需保留到所有分段合并结束。
+        if results.len() > 1 && options.len() > 1 {
+            prune(&mut next);
+        }
         results = next;
     }
-    prune(&mut results);
     Ok(results)
 }
 
@@ -119,9 +141,9 @@ fn sort_key(segmentation: &Segmentation) -> (usize, usize, usize, Vec<Reverse<us
     )
 }
 
-/// 切分不含 `'` 的一段：按位置做动态规划，每个位置只保留最优的几种前缀切分。
-/// `allow_partial` 为真时末尾允许留一个残缺音节。
-fn segment_chunk(chunk: &str, allow_partial: bool) -> Vec<Segmentation> {
+/// 测试专用对照，按前缀真实复制每个音节，检查后缀索引的全部排序结果。
+#[cfg(test)]
+fn prefix_oracle(chunk: &str, allow_partial: bool) -> Vec<Segmentation> {
     let n = chunk.len();
     let mut best: Vec<Vec<Segmentation>> = vec![Vec::new(); n + 1];
     best[0].push(Segmentation {
@@ -175,6 +197,28 @@ fn segment_chunk(chunk: &str, allow_partial: bool) -> Vec<Segmentation> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn separators_bound_the_frontier_without_changing_order() {
+        // 对照短串的穷举排序，尤其是同音节数时优先保留前段的长音节。
+        let mut all = vec![Segmentation {
+            syllables: Vec::new(),
+        }];
+        for chunk in ["xian", "fang", "zhan", "yin"] {
+            let mut next = Vec::new();
+            for base in &all {
+                for part in segment_chunk(chunk, chunk == "yin") {
+                    let mut joined = base.clone();
+                    joined.syllables.extend(part.syllables);
+                    next.push(joined);
+                }
+            }
+            all = next;
+        }
+        assert!(all.len() > MAX_SEGMENTATIONS);
+        prune(&mut all);
+        assert_eq!(segment("xian'fang'zhan'yin").unwrap(), all);
+    }
 
     fn joined(input: &str) -> Vec<String> {
         segment(input)

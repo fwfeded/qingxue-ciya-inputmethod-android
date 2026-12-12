@@ -53,6 +53,42 @@ class InputQualityBenchmarkTest {
         File(external, "quality-results.json").writeText(JSONObject().put("startupMs", startup).put("cases", results).toString())
         assertEquals(cases.length(), results.length())
     }
+    @Test fun sentenceSelectionLeavesNoUnconsumedInitials() {
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("quality_bench") == "true")
+        val external = requireNotNull(context.getExternalFilesDir(null))
+        val cases = JSONArray(File(external, "quality-cases.json").readText())
+        startWorker()
+        val directory = File(context.createDeviceProtectedStorageContext().filesDir, "engine-v1")
+        val handle = NativeBridge.create(directory.absolutePath)
+        assertNotEquals(0L, handle)
+        val selected = JSONArray()
+        val residues = mutableListOf<String>()
+        val categories = setOf("full", "mixed", "initials", "sentence", "abbreviation", "new-sentence",
+            "new-abbreviation", "swap", "repeat", "near", "miss")
+        try {
+            fun step(action: String, value: String = "") = JSONObject(NativeBridge.step(handle, action, value))
+                .also { assertFalse(it.toString(), it.has("error")) }
+            step("configure", JSONObject().put("mixed", true).put("learning", false).toString())
+            for (i in 0 until cases.length()) {
+                val row = cases.getJSONObject(i)
+                if (row.getString("category") !in categories) continue
+                val expected = row.getJSONArray("expected").getString(0)
+                step("reset")
+                val keys = row.getString("keys")
+                val list = step("input", keys).getJSONArray("candidates")
+                val index = (0 until list.length()).firstOrNull { list.getJSONObject(it).getString("text") == expected } ?: continue
+                val result = step("select", index.toString())
+                assertEquals(keys, expected, result.getString("commit"))
+                val left = result.getString("input")
+                selected.put(JSONObject().put("id", row.getString("id")).put("left", left))
+                if (left.isNotEmpty()) residues.add("$keys → $left")
+            }
+        } finally { NativeBridge.close(handle) }
+        File(external, "quality-selections.json").writeText(selected.toString())
+        assertTrue("至少选中一条完整语料", selected.length() > 0)
+        assertTrue("整句上屏后仍有拼音 $residues", residues.isEmpty())
+    }
+
     @Test fun workerReloadKeepsValidatedAssetFiles() {
         startWorker()
         val root = File(context.createDeviceProtectedStorageContext().filesDir, "engine-v1")

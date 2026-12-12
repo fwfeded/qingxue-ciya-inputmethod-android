@@ -17,8 +17,9 @@
 | 可选 CC-CEDICT、WikDict | MDBG / CC-CEDICT；WikDict、DBnary 及 Wiktionary 贡献者；CC BY-SA 4.0 | app/src/main/assets/reference 中的 cedict-notice.txt 与 wikdict-notice.txt |
 | 可选 Open English WordNet、Chinese Open Wordnet | Open English Wordnet 团队、Princeton University 及 Chinese Open Wordnet 作者；OEWN CC BY 4.0、Princeton WordNet 许可与 COW 自有条款 | 同目录中的 LICENSE.md、WNDB_License.txt 与 cow-notice.txt |
 | 可选 CMUdict | Carnegie Mellon University，BSD 两条款及原项目声明 | 同目录中的 cmudict-notice.txt |
+| 英文复数与动词原形索引 | 来自随库 ESDB 数据，按词干与词性分析筛选，构建脚本为 `tools/corpus/reference_forms.py` | `assets/lexicon/05_english` 中的 ESDB 来源与许可，APK 同附 `ESDB_Copyright.txt` |
 
-各词包的发布附件保留独立数据许可。下载页的 `reference-notices.zip` 收录上述完整声明及数据来源。转换方法、版本和输入文件校验值见 [词典来源](docs/design/previews/reference-dictionaries-v1/sources.md)。
+各词包的发布附件保留独立数据许可。[词典许可附件](https://github.com/fwfeded/qingxue-ciya-inputmethod-android/releases/download/v0.40.0-beta/reference-notices.zip) 收录上述完整声明及数据来源。转换方法、版本和输入文件校验值见 [词典来源](docs/design/previews/reference-dictionaries-v1/sources.md)。
 
 上表路径相对 `apps/android`，assets 相对仓库根。下载构建依赖的 URL 与 SHA-256 见 `release/dependencies.json`。模型权重不放源码或 APK；若未来提供镜像，需再次核定模型分发条件。
 

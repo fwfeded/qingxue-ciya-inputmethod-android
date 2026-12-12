@@ -505,6 +505,9 @@ impl Engine {
     /// 先找能把**每个音节都对上**的对齐（带回溯：`pingyin` 对 拼音 时 `pin` 原样只吃三个字母会剩下 `gyin`，
     /// 退回来按敲错变体 `ping` → `pin` 吃四个），找不到才退回逐个贪心对、对不上的地方停下。
     pub(super) fn align(&self, input: &str, syllables: &[String]) -> Alignment {
+        if let Some(alignment) = Alignment::abbreviated(input, syllables) {
+            return alignment;
+        }
         let mut typos = Vec::new();
         self.align_full(input, 0, syllables, &mut typos)
             .unwrap_or_else(|| self.align_greedy(input, syllables))

@@ -32,6 +32,41 @@ fn split(engine: &mut Engine, input: &str, words: &[&str]) {
 }
 
 #[test]
+fn a_learned_long_phrase_stays_ahead_of_a_competing_automatic_sentence() {
+    struct OtherReading;
+    impl crate::sentence::LanguageModel for OtherReading {
+        fn log_prob(&self, _: Option<&str>, word: &str) -> Option<f64> {
+            Some(if matches!(word, "清雪" | "输入法" | "工具" | "体验") {
+                -0.1
+            } else {
+                -15.0
+            })
+        }
+    }
+    let dict = format!("{WORDS}清雪\tqing xue\t900000\n");
+    let mut engine = Engine::new(Dictionary::parse(&dict).unwrap())
+        .with_language_model(Box::new(OtherReading))
+        .with_learner(Box::new(WordLearner::default()));
+    let phrase = "青学输入法工具体验";
+    for _ in 0..2 {
+        split(
+            &mut engine,
+            "qingxueshurufagongjutiyan",
+            &["青学", "输入法", "工具", "体验"],
+        );
+    }
+    for keys in ["qingxueshurufagongjutiyan", "qxsrfgjty", "qingxsrfgjty"] {
+        engine.set_input(keys);
+        let first = engine.query().unwrap().candidates.items.remove(0);
+        assert_eq!(first.text, phrase, "{keys}");
+        assert_eq!(first.kind, CandidateKind::Chinese);
+        assert_eq!(engine.commit(&first), phrase);
+        assert!(engine.composition().is_empty());
+        engine.note_passthrough('\n');
+    }
+}
+
+#[test]
 fn repeated_same_buffer_long_phrase_becomes_a_queryable_user_word() {
     let mut engine = learner();
     let input = "qingxueshurufa";

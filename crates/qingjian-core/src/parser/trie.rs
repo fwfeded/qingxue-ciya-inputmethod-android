@@ -31,6 +31,9 @@ pub struct Matches {
     /// `lengths` 里有效的个数。
     count: u8,
 
+    /// 从当前位置沿 trie 能走到的最远字节数，含尚未输完的合法音节。
+    pub matched: u8,
+
     /// 剩余整段是某个更长音节的真前缀（用于末尾残缺音节）。
     pub whole_is_prefix: bool,
 }
@@ -84,6 +87,7 @@ impl SyllableTrie {
         let mut result = Matches {
             lengths: [0; MAX_SYLLABLE_LEN],
             count: 0,
+            matched: 0,
             whole_is_prefix: false,
         };
         let mut current = 0usize;
@@ -96,6 +100,7 @@ impl SyllableTrie {
                 return result;
             }
             current = usize::from(next);
+            result.matched += 1;
             if self.nodes[current].terminal {
                 result.lengths[usize::from(result.count)] =
                     u8::try_from(index + 1).expect("音节长度不超过 6");

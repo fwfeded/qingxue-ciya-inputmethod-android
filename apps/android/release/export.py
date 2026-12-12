@@ -17,7 +17,7 @@ ANDROID_FILES = {"apps/android/" + name for name in (
     "build.gradle.kts", "app/build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",
     "scripts/generate-feedback.py")}
 REFERENCE_ASSETS = "apps/android/app/src/main/assets/reference/"
-REFERENCE_FILES = {"catalog.json", "example.tsv", "LICENSE.md", "WNDB_License.txt",
+REFERENCE_FILES = {"catalog.json", "example.tsv", "inflections.tsv", "LICENSE.md", "WNDB_License.txt",
                    "cedict-notice.txt", "wikdict-notice.txt", "cow-notice.txt", "cmudict-notice.txt"}
 REFERENCE_TOOLS = "docs/design/previews/reference-dictionaries-v1/"
 
@@ -38,13 +38,15 @@ def selected(name, tracked):
         return name.removeprefix(REFERENCE_ASSETS) in REFERENCE_FILES
     if name.startswith(REFERENCE_TOOLS):
         return name.removeprefix(REFERENCE_TOOLS) in {"build_preview.py", "extra_books.py", "sources.md"}
-    if name in {"updates/reference/index.json", "updates/reference/payload.json", "docs/user/android-reference-dictionaries.md"}:
+    if name in {"updates/reference/index.json", "updates/reference/payload.json",
+                "docs/user/android-reference-dictionaries.md", "docs/user/android-personal-learning.md"}:
         return True
     if name in {"assets/mobile/mobile-common.tsv", "assets/mobile/README.md",
                 "assets/glossary/chinese-phrases-en.tsv", "assets/glossary/english-terms.tsv",
                 "assets/glossary/chinese-extra-senses-en.tsv", "tools/corpus/test_chinese_phrase_glosses.py",
                 "tools/corpus/chinese_phrase_glosses.py", "tools/corpus/english_glosses.py",
-                "tools/corpus/test_english_glosses.py"}:
+                "tools/corpus/test_english_glosses.py", "tools/corpus/reference_forms.py",
+                "tools/corpus/test_reference_forms.py"}:
         return True
     if name in ROOT_FILES or name in ANDROID_FILES or name.startswith(ANDROID_DIRS):
         return True

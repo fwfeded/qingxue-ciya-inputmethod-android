@@ -39,6 +39,13 @@ class ReleaseBoundaryTests(unittest.TestCase):
             export.copy_source(source, target)
             self.assertEqual(target.read_bytes(), source.read_bytes())
 
+    def test_offline_inflections_ship_with_their_builder_only(self):
+        self.assertTrue(export.selected("docs/user/android-personal-learning.md", set()))
+        for name in (export.REFERENCE_ASSETS + "inflections.tsv",
+                     "tools/corpus/reference_forms.py", "tools/corpus/test_reference_forms.py"):
+            self.assertTrue(export.selected(name, set()), name)
+        self.assertFalse(export.selected(export.REFERENCE_ASSETS + "inflections.db", set()))
+
     def test_build_entry_files_are_kept_without_git_tracking(self):
         for name in ("app/build.gradle.kts", "build.gradle.kts", "settings.gradle.kts", "gradlew", "gradle/wrapper/gradle-wrapper.jar", "native/Cargo.toml", "native/Cargo.lock"):
             with self.subTest(name=name):

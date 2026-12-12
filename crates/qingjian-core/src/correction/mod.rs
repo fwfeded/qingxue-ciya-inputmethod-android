@@ -12,11 +12,13 @@
 
 mod costs;
 mod edit;
+mod long;
 mod result;
 pub mod typo;
 
 pub use costs::TypoCosts;
 pub use edit::{Edit, variants};
+pub(crate) use long::{long_candidates, long_eligible, repeated_inside};
 pub use result::Correction;
 pub use typo::TypoKind;
 
@@ -25,7 +27,7 @@ use crate::parser::{self, Segmentation};
 /// 少于这么多字母不纠：短串的一处编辑几乎总能凑出别的合法拼音，误纠比不纠更烦。
 pub const MIN_LETTERS: usize = 4;
 
-/// 多于这么多字母不纠：变体数量随长度线性涨，而且这么长多半是整句简拼。
+/// 仅短串枚举所有一处编辑，长全拼使用有界的局部检索。
 pub const MAX_LETTERS: usize = 24;
 
 /// 这段输入是否值得试纠错：纯小写字母、长度在范围内。
@@ -79,10 +81,8 @@ pub fn candidates(input: &str) -> Vec<Correction> {
 
 /// 只试相邻换位的候选纠正（末尾单字母那种「像话但可疑」的输入用，变体只有 n−1 个，每键都试得起）。
 pub fn transposition_candidates(input: &str) -> Vec<Correction> {
-    let transpositions = variants(input)
-        .into_iter()
-        .filter(|(edit, _)| matches!(edit, Edit::Transpose { .. }))
-        .collect();
+    let mut transpositions = Vec::with_capacity(input.len());
+    edit::append_transpositions(input, &mut transpositions);
     candidates_from(input, transpositions)
 }
 
@@ -121,6 +121,9 @@ fn candidates_from(input: &str, variants: Vec<(Edit, String)>) -> Vec<Correction
         .filter_map(|(edit, corrected)| {
             // 相邻换位的变体允许末尾音节没敲完；其余先用无分配的「能否完整切分」挡掉绝大多数
             let segmentation = if matches!(edit, Edit::Transpose { .. }) {
+                if !parser::may_have_partial_end(&corrected) {
+                    return None;
+                }
                 loose_segmentation(&corrected)?
             } else if parser::is_fully_segmentable(&corrected) {
                 complete_segmentation(&corrected)?

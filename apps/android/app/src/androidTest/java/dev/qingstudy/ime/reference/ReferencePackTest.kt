@@ -65,6 +65,37 @@ class ReferencePackTest {
         assertTrue(db.lookup("學").isEmpty())
     }
 
+    @Test fun inflectedEnglishUsesOnlyMatchingPartsOfSpeechAndKeepsExactEntries() = isolated { db, _ ->
+        fun add(id: String, vararg rows: Triple<String, String, String>) {
+            val book = ReferenceInstalled(id, id, "test", rows.size, 0, "", true, id.startsWith("local/"))
+            db.replace(book, false) { writer ->
+                for ((word, label, gloss) in rows) writer.add(listOf(word), label, listOf(gloss))
+                book
+            }
+        }
+        add("cow", Triple("microscope", "n · instrument", "显微镜"), Triple("microscope", "v · wrong", "错误词性"),
+            Triple("axis", "n", "轴"), Triple("news", "n", "新闻"))
+        add("wordnet", Triple("microscope", "n", "a scientific instrument"))
+        add("cmudict", Triple("microscope", "美式发音", "SINGULAR ONLY"))
+        add("wikdict", Triple("abbreviate", "verb · shorten", "缩写"),
+            Triple("microscope", "noun", "不应覆盖"), Triple("microscopes", "noun", "精确复数"))
+        add("local/test", Triple("microscope", "", "本地只查原词"))
+        val hits = db.lookup(" MICROSCOPES ")
+        assertEquals(listOf("精确复数", "显微镜", "a scientific instrument"), hits.flatMap { it.senses })
+        assertTrue(hits.first().label == "noun")
+        assertTrue(hits.last().label.contains("microscope"))
+        assertEquals("精确复数", CandidateReferences.shortTranslation(hits, true))
+        assertEquals(hits, (0..2).flatMap { db.lookupPage("microscopes", it, 1).hits })
+        assertEquals(listOf("缩写"), db.lookup("abbreviates").flatMap { it.senses })
+        assertTrue(db.lookup("axes").isEmpty())
+        assertEquals(listOf("新闻"), db.lookup("news").flatMap { it.senses })
+        db.setEnabled("wikdict", false)
+        assertEquals("显微镜", CandidateReferences.shortTranslation(db.lookup("microscopes"), true))
+        db.setEnabled("cow", false)
+        assertEquals(listOf("wordnet"), db.lookup("microscopes").map { it.bookId })
+        assertEquals(null, CandidateReferences.shortTranslation(db.lookup("microscopes"), true))
+    }
+
     @Test fun allFiveDistributionPacksCanBeIndexedAndLookedUpOffline() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("referencePacks") == "true")
         val source = File(requireNotNull(context.getExternalFilesDir(null)), "reference-fixtures")
@@ -84,9 +115,49 @@ class ReferencePackTest {
             assertEquals(senses("cedict", "學習"), senses("cedict", "学习"))
             assertTrue(senses("wordnet", "Study").size >= 10)
             assertTrue("灌溉" in senses("wikdict", "irrigation"))
+            assertTrue("加数" in senses("wikdict", "addends"))
+            assertTrue(db.lookup("addends").any { it.bookId == "wikdict" && it.label.contains("原形 addend") })
+            assertTrue(senses("wordnet", "abdomens").isNotEmpty())
             assertTrue(senses("cow", "water").isNotEmpty())
             assertEquals(listOf("R EH1 D", "R IY1 D"), senses("cmudict", "read"))
+            if (InstrumentationRegistry.getArguments().getString("measureForms") == "true") {
+                measureFormCoverage(db)
+            }
         }
+    }
+
+    // 只回放随包公开词表。记录命中数和单次数据库查询耗时，不记录词条或输入历史。
+    private fun measureFormCoverage(db: ReferenceDatabase) {
+        val app = context
+        val existing = app.assets.open("engine/glossary-zh.tsv").bufferedReader().useLines { lines ->
+            lines.filterNot { it.startsWith("#") }.map { it.substringBefore('\t') }.toHashSet()
+        }
+        val forms = ReferenceForms(app)
+        val durations = mutableListOf<Long>()
+        var fromLemma = 0
+        var previous = 0
+        var added = 0
+        app.assets.open("reference/inflections.tsv").bufferedReader().useLines { lines ->
+            for (line in lines) {
+                val (word, lemma, pos) = line.split('\t')
+                assertEquals(word, ReferenceForm(lemma, pos), forms.find(word))
+                val start = System.nanoTime()
+                val hits = db.lookup(word)
+                durations += System.nanoTime() - start
+                if (hits.any { it.fromLemma }) fromLemma++
+                val exact = hits.filterNot { it.fromLemma }
+                if (word in existing || CandidateReferences.shortTranslation(exact, true) != null) {
+                    previous++
+                } else if (CandidateReferences.shortTranslation(hits, true) != null) added++
+            }
+        }
+        durations.sort()
+        assertTrue(durations.isNotEmpty() && fromLemma >= added && added > 0)
+        val stats = org.json.JSONObject().put("forms", durations.size).put("withLemma", fromLemma)
+            .put("existingShortOrBuiltin", previous).put("addedShort", added)
+            .put("p50Us", durations[durations.size / 2] / 1000)
+            .put("p95Us", durations[durations.size * 95 / 100] / 1000)
+        File(app.getExternalFilesDir(null), "form-coverage.json").writeText(stats.toString())
     }
 
     @Test fun publishedSignedCatalogAndWikDictDownload() {

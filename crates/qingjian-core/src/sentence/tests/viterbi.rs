@@ -3,6 +3,40 @@ use super::*;
 use crate::sentence::{NoLanguageModel, UserNgram};
 
 #[test]
+fn each_transition_only_queries_the_static_model_once() {
+    struct Count(std::cell::Cell<usize>);
+    impl LanguageModel for Count {
+        fn log_prob(&self, _: Option<&str>, _: &str) -> Option<f64> {
+            self.0.set(self.0.get() + 1);
+            Some(-1.0)
+        }
+    }
+    let model = Count(std::cell::Cell::new(0));
+    let dictionary =
+        Dictionary::parse("我\two\t100\n想\txiang\t100\n翔\txiang\t90\n去\tqu\t100\n").unwrap();
+    let paths = convert_paths(
+        &[&dictionary],
+        &complete(&["wo", "xiang", "qu"]),
+        false,
+        3,
+        &model,
+        Personal::NONE,
+        |_| 0,
+        |_, _| 0.0,
+        &mut SpanCache::default(),
+    );
+    assert_eq!(model.0.get(), 1 + 2 + 2);
+    assert_eq!(paths.len(), 2);
+    assert_eq!(paths[0].text, "我想去");
+    assert_eq!(paths[1].text, "我翔去");
+    assert!(
+        paths
+            .iter()
+            .all(|p| p.static_score == -3.0 && p.score == -3.0)
+    );
+}
+
+#[test]
 fn alternative_paths_keep_middle_word_choices_with_the_same_final_word() {
     let dictionary =
         Dictionary::parse("我\two\t100\n想\txiang\t100\n翔\txiang\t90\n去\tqu\t100\n").unwrap();

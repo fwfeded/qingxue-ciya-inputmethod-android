@@ -29,7 +29,22 @@ class InputQualityUiTest {
             device.executeShellCommand("ime set dev.qingstudy.ime/.PrototypeIme")
             for ((keys, expected) in listOf(
                 "qingbazhesangewenjianyiqifaguolai" to "请把这三个文件一起发过来",
+                "qingbazhesangewenjianyiqiffaguolai" to "请把这三个文件一起发过来",
+                "mingtianzaoshangijudianjian" to "明天早上九点见",
+                "buyaoshanchuyuanlaidewenian" to "不要删除原来的文件",
+                "mingtianzaosgangjiudianjian" to "明天早上九点见",
+                "wojtxqbj" to "我今天想去北京",
+                "woxhybkf" to "我想喝一杯咖啡",
+                "wjianyjshangcl" to "文件已经上传了",
+                "wmenyjshangcl" to "我们已经上车了",
+                "mfanbzpianfw" to "麻烦把照片发我",
+                "zwwsykm" to "周五晚上有空吗",
+                "nikyxianjqdengw" to "你可以先进去等我",
                 "zhegewentixuyaojiejuee" to "这个问题需要解决",
+                "wommtj" to "我们明天见",
+                "nxzfbm" to "你现在方便吗",
+                "wgxdt" to "我刚下地铁",
+                "womzklyx" to "我们再考虑一下",
                 "yuandaima" to "源代码",
                 "shouhuodizhi" to "收货地址"
             )) {
@@ -43,7 +58,7 @@ class InputQualityUiTest {
                 if (keys == "yuandaima") assertTrue(device.wait(Until.hasObject(By.desc(Pattern.compile("候选 源代码，.*source code.*"))), 5000))
                 device.takeScreenshot(File(context.getExternalFilesDir(null), "quality-$keys.png"))
                 device.executeShellCommand("input keyevent 62")
-                assertTrue(device.wait(Until.hasObject(By.desc("手机测试输入框").text(expected)), 10000))
+                assertTrue("$keys 空格后应提交 $expected", device.wait(Until.hasObject(By.desc("手机测试输入框").text(expected)), 10000))
                 // 连续紧接下一段，不能残留被纠正的尾字母或旧候选。
                 device.executeShellCommand("input text nihao")
                 assertTrue(device.wait(Until.hasObject(By.desc(Pattern.compile("候选 你好，.*hello.*"))), 10000))
@@ -54,14 +69,21 @@ class InputQualityUiTest {
     }
 
     @Test fun chosenSentenceAlternativeSurvivesRestartAndPrivacyKeepsLearningUnchanged() {
+        verifyPreference("ninengbangwonayixiama", "你能帮我拿一下吗")
+    }
+
+    @Test fun abbreviationCanLearnTheAlternativeInsteadOfTheChatDefault() {
+        verifyPreference("wgxdt", "我更新动态")
+    }
+
+    private fun verifyPreference(keys: String, wanted: String) {
         val root = File(context.cacheDir, "quality-learning-${UUID.randomUUID()}")
         check(root.mkdir())
         val engine = EngineAssets.prepare(context)
         var handle = NativeBridge.create(engine.absolutePath)
         fun step(action: String, value: String = "") = JSONObject(NativeBridge.step(handle, action, value))
-        fun query(): JSONObject { step("reset"); return step("input", "ninengbangwonayixiama") }
+        fun query(): JSONObject { step("reset"); return step("input", keys) }
         val settings = JSONObject().put("directory", root.absolutePath).put("learning", true).put("habitLearning", true)
-        val wanted = "你能帮我拿一下吗"
         fun select() {
             val candidates = query().getJSONArray("candidates")
             val index = (0 until candidates.length()).first { candidates.getJSONObject(it).getString("text") == wanted }

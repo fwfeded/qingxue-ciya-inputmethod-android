@@ -17,7 +17,23 @@ class UpdateUiTest {
     @Test fun publishedCatalogOverHttps() {
         val key = context.assets.open("updates/public-key.txt").bufferedReader().use { it.readText().trim() }
         val releases = UpdateIndex.verified(UpdateTransport().index(java.util.concurrent.atomic.AtomicBoolean(false)), key)
-        assertTrue(releases.isEmpty())
+        // 首次上线时索引为空。已有发行包后，验证手机和模拟器都能从旧版选到
+        // 同一个新版本，不把测试版返回给稳定版用户，也不重复提示安装。
+        val args = InstrumentationRegistry.getArguments()
+        val expected = args.getString("published_beta_code")?.toLong()
+        val current = expected ?: releases.maxOf { it.code }
+        val from = args.getString("previous_beta_code")?.toLong() ?: current - 1
+        assertTrue(from < current)
+        for (abi in listOf("arm64-v8a", "x86_64")) {
+            val supported = listOf(abi)
+            val update = requireNotNull(UpdateIndex.choose(releases, "beta", from, supported, android.os.Build.VERSION.SDK_INT))
+            assertEquals(current, update.code)
+            assertEquals(abi, update.abi)
+            if (expected != null) assertEquals("beta", update.channel)
+            val stable = UpdateIndex.choose(releases, "stable", from, supported, android.os.Build.VERSION.SDK_INT)
+            assertTrue(stable == null || stable.channel == "stable")
+            assertNull(UpdateIndex.choose(releases, "beta", current, supported, android.os.Build.VERSION.SDK_INT))
+        }
     }
     @Test fun settingsPreferencesAndRealSignedCatalog() {
         val prefs = UpdatePreferences.store(context)
@@ -42,8 +58,10 @@ class UpdateUiTest {
             device.findObject(By.text("自动检查更新")).click()
             assertTrue(device.wait(Until.hasObject(By.text("自动检查更新").checked(false)), 5000))
             device.findObject(By.text("检查更新")).click()
-            val connected = device.wait(Until.hasObject(By.text("发布源已连接，尚无可供下载的正式版本")), 45000)
+            val result = java.util.regex.Pattern.compile("当前渠道暂无适合此设备的新版本|发现 .+")
+            val connected = device.wait(Until.hasObject(By.text(result)), 45000)
             assertTrue("真实 GitHub HTTPS 索引状态：${UpdateManager.state}", connected)
+            assertTrue(UpdateManager.state.phase in setOf("current", "new"))
             device.takeScreenshot(java.io.File(context.getExternalFilesDir(null), "update-connected.png"))
             device.findObject(By.clazz("android.widget.ScrollView")).scroll(Direction.DOWN, .8f)
             device.waitForIdle()

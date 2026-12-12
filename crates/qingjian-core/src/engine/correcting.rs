@@ -1,6 +1,7 @@
 //! 整段拼写纠错：找一处编辑的纠正并按个人敲错表打折。
 
-use super::*;
+use super::{Engine, Learner, MAX_CODE_LENGTH, segment_longest_prefix};
+use crate::correction::{self, Correction};
 
 impl Engine {
     /// 这段作用域生效的拼写纠正（带缓存）：拼音不像话、用户没对它回车原样上屏过、
@@ -26,7 +27,8 @@ impl Engine {
 
     pub(super) fn find_correction(&self, scope: &str) -> Option<Correction> {
         let duplicate = correction::duplicate_tail(scope);
-        if (!correction::eligible(scope) && duplicate.is_none())
+        let long = correction::long_eligible(scope);
+        if (!correction::eligible(scope) && !long && duplicate.is_none())
             || self.learner.raw_count(scope) > 0
         {
             return None;
@@ -39,9 +41,20 @@ impl Engine {
         {
             return None;
         }
-        let (segmentations, tail) = segment_longest_prefix(scope).ok()?;
+        let (segmentations, tail) = match segment_longest_prefix(scope) {
+            Ok(parsed) => parsed,
+            Err(_) if long => (Vec::new(), scope),
+            Err(_) => return None,
+        };
         // 不像话的拼音试全部一处编辑；末尾单字母的只试相邻换位（`mingtain` → `mingtian`），其余合法拼音不碰
-        let mut candidates = if correction::unlikely_pinyin(segmentations.first(), tail) {
+        let unlikely = correction::unlikely_pinyin(segmentations.first(), tail);
+        let mut candidates = if long {
+            if unlikely || correction::repeated_inside(scope) {
+                correction::long_candidates(scope, |c| self.repair_support(c))
+            } else {
+                Vec::new()
+            }
+        } else if unlikely {
             correction::candidates(scope)
         } else if correction::trailing_single_letter(segmentations.first()) {
             correction::transposition_candidates(scope)
@@ -49,11 +62,26 @@ impl Engine {
             Vec::new()
         };
         candidates.extend(duplicate);
+        if candidates.is_empty() {
+            return None;
+        }
         // 噪声信道：原串按原样能转出的整句得分 vs 纠正后的整句得分扣掉一次编辑的代价，后者高才纠。
         // 原串切不干净（有尾巴）就没有原样得分，任何能转出整句的纠正都胜出
+        let full = long
+            && tail.is_empty()
+            && segmentations
+                .first()
+                .is_some_and(|s| s.incomplete_count() == 0);
         let raw_score = if tail.is_empty() {
             segmentations
                 .first()
+                .map(|best| {
+                    if full {
+                        self.scored_segmentation(&segmentations, best)
+                    } else {
+                        best
+                    }
+                })
                 .and_then(|best| self.convert_sentence(&best.patterns(), true))
                 .filter(|conversion| !conversion.has_placeholder())
                 .map(|conversion| conversion.score)
@@ -84,8 +112,19 @@ impl Engine {
                     self.learner.typo_count(&typed, &intended)
                 });
             let transpose = matches!(candidate.edit, correction::Edit::Transpose { .. });
-            let score = conversion.score - self.typo_costs.correction_cost(transpose, accepted);
-            let undiscounted = conversion.score - self.typo_costs.correction_cost(false, accepted);
+            // 长全拼只有一处重复声母导致整串切不通时，原样读法往往是多插入一个
+            // “你 / 不 / 是”。降低该连击的代价，但不鼓励删除原本也可完整拼读的字母。
+            let bounce = long
+                && !full
+                && matches!(candidate.edit,
+                correction::Edit::Delete { index, .. } if index > 0 && index + 1 < scope.len()
+                && scope.as_bytes()[index - 1] == scope.as_bytes()[index]);
+            let cost = |swapped| {
+                let cost = self.typo_costs.correction_cost(swapped, accepted);
+                if bounce { cost.min(1.0) } else { cost }
+            };
+            let score = conversion.score - cost(transpose);
+            let undiscounted = conversion.score - cost(false);
             if best.as_ref().is_none_or(|(best, _, _)| score > *best) {
                 best = Some((score, undiscounted, candidate));
             }
@@ -103,5 +142,31 @@ impl Engine {
         }
         tracing::debug!(original = %found.original, corrected = %found.corrected, score, raw = raw_score, "拼写纠正");
         Some(found)
+    }
+
+    /// 仅用于长全拼的初筛，不改变词频和用户学习。只检查覆盖错键的两音节词。
+    fn repair_support(&self, candidate: &Correction) -> u32 {
+        let target = match candidate.edit {
+            correction::Edit::Delete { index, .. } => index.saturating_sub(1),
+            correction::Edit::Insert { index }
+            | correction::Edit::Substitute { index, .. }
+            | correction::Edit::Transpose { index, .. } => index,
+        };
+        let mut start = 0;
+        let mut best = 0;
+        for pair in candidate.segmentation.syllables.windows(2) {
+            let middle = start + pair[0].text.len();
+            if target < start {
+                break;
+            }
+            if target < middle + pair[1].text.len() {
+                let pattern = [pair[0].pattern(), pair[1].pattern()];
+                for hit in self.dictionary.lookup_exact(&pattern) {
+                    best = best.max(hit.frequency);
+                }
+            }
+            start = middle;
+        }
+        best
     }
 }

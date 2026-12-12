@@ -174,13 +174,17 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         visibility = GONE
     }
     private var visibleIndexes = emptyList<Int>()
+    private var refreshReferenceViews = false
     private val reportVisible = Runnable {
         val rect = Rect()
         val indexes = candidateViews(if (expanded) keys else candidates).filter { it.isShown && it.getLocalVisibleRect(rect) }
             .mapNotNull { it.tag as? Int }.distinct()
-        if (indexes != visibleIndexes && !pending && !panelMode) {
-            visibleIndexes = indexes
-            action("displayed", JSONArray(indexes).toString())
+        if ((indexes != visibleIndexes || refreshReferenceViews) && !pending && !panelMode) {
+            if (indexes != visibleIndexes) {
+                visibleIndexes = indexes
+                action("displayed", JSONArray(indexes).toString())
+            }
+            refreshReferenceViews = false
             current?.let { supplementCandidates(it, indexes) }
         }
     }
@@ -580,6 +584,8 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     private fun buildExpanded() {
         keys.removeAllViews()
         val frame = current ?: return
+        // 少量候选展开后索引可能完全相同，但网格是新建的，需补画释义且不能重复记曝光。
+        refreshReferenceViews = true
         val grid = LinearLayout(context).apply { orientation = VERTICAL }
         frame.candidates.chunked(3).forEachIndexed { line, items ->
             val row = LinearLayout(context)
@@ -657,11 +663,11 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
     }
     private fun overlay(title: String): LinearLayout {
         val content = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(8), 0, dp(8), 0) }
-        val header = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        val header = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(8), 0) }
         header.addView(TextView(context).apply { text = title; textSize = 13f; setTextColor(palette.muted) }, LayoutParams(0, -2, 1f))
         header.addView(toolButton("返回键盘", "close") { closeOverlays() }, LayoutParams(dp(90), dp(36)))
-        content.addView(header)
-        keys.addView(ScrollView(context).apply { addView(content) }, LayoutParams(-1, dp(keyAreaHeight)))
+        keys.addView(header, LayoutParams(-1, -2))
+        keys.addView(ScrollView(context).apply { addView(content) }, LayoutParams(-1, 0, 1f))
         return content
     }
     private fun buildTools() {
@@ -713,7 +719,12 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         content.addView(word)
         word.addView(TextView(context).apply { text = candidate.first; textSize = 22f; setTextColor(palette.ink); setPadding(0, dp(6), 0, dp(6)) })
         val senses = frame.senses.getOrElse(index) { emptyList() }
-        word.addView(TextView(context).apply { text = senses.joinToString("; ").ifEmpty { candidate.second.ifEmpty { frame.missingGloss(index) } }; textSize = 15f; setTextColor(palette.muted) })
+        val primary = senses.joinToString("; ").ifEmpty { candidate.second }
+        val summary = TextView(context).apply {
+            text = primary.ifEmpty { frame.missingGloss(index) }
+            textSize = 15f; setTextColor(palette.muted)
+        }
+        word.addView(summary)
         fun command(label: String, key: String, value: String) {
             content.addView(toolButton(label, key) {
                 if (!pending && current === frame) action(key, value)
@@ -742,7 +753,12 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
         if (!direct && !frame.custom.getOrElse(index) { false }) {
             references.lookup(listOf(candidate.first), false) { results ->
                 if (!content.isAttachedToWindow || current !== frame) return@lookup
-                results[candidate.first].orEmpty().groupBy { it.bookName }.forEach { (name, hits) ->
+                val referencesForWord = results[candidate.first].orEmpty()
+                if (primary.isBlank() && (frame.isEnglishCandidate(index) || frame.englishGlossEnabled)) {
+                    CandidateReferences.shortTranslation(referencesForWord, frame.isEnglishCandidate(index))
+                        ?.let { summary.text = it }
+                }
+                referencesForWord.groupBy { it.bookName }.forEach { (name, hits) ->
                     content.addView(TextView(context).apply {
                         text = name; textSize = 15f; setTextColor(palette.ink); setPadding(dp(6),dp(12),dp(6),0)
                     })
@@ -762,18 +778,12 @@ class KeyboardView(context: Context, private val action: (String, String) -> Uni
 
     private fun supplementCandidates(frame: Frame, indexes: List<Int>) {
         if (direct || frame.expression || frame.panel.isNotEmpty()) return
-        val missing = indexes.filter { index ->
-            frame.candidates.getOrNull(index)?.second?.isBlank() == true &&
-                frame.senses.getOrNull(index).isNullOrEmpty() && !frame.custom.getOrElse(index) { false } &&
-                (frame.isEnglishCandidate(index) || frame.englishGlossEnabled)
-        }
-        references.lookup(missing.map { frame.candidates[it].first }, true) { result ->
-            if (current !== frame || !isAttachedToWindow || pending) return@lookup
-            for (view in candidateViews(if (expanded) keys else candidates)) {
+        references.supplement(frame, indexes) { result ->
+            if (current !== frame || !isAttachedToWindow || pending) return@supplement
+            val views = if (expanded) candidateViews(keys) + candidateViews(candidates) else candidateViews(candidates)
+            for (view in views) {
                 val index = view.tag as? Int ?: continue
-                if (index !in missing) continue
-                val text = CandidateReferences.shortTranslation(result[frame.candidates[index].first].orEmpty(),
-                    frame.isEnglishCandidate(index)) ?: continue
+                val text = result[index] ?: continue
                 view.supplement(text, CandidateSwipe(view, text, ::showSwipeHint) {
                     if (current === frame && view.isShown && view.isAttachedToWindow && !pending) {
                         action("reference-translate", CandidateReferences.selection(frame, index, text))

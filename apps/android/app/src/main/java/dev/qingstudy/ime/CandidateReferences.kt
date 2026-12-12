@@ -15,6 +15,22 @@ internal class CandidateReferences(context: Context) {
 
     fun invalidate() { stripTicket++ }
 
+    fun supplement(frame: Frame, indexes: List<Int>, receive: (Map<Int, String>) -> Unit) {
+        val missing = indexes.filter { index ->
+            frame.candidates.getOrNull(index)?.second?.isBlank() == true &&
+                frame.senses.getOrNull(index).isNullOrEmpty() && !frame.custom.getOrElse(index) { false } &&
+                (frame.isEnglishCandidate(index) || frame.englishGlossEnabled)
+        }
+        lookup(missing.map { frame.candidates[it].first }, true) { result ->
+            receive(buildMap {
+                for (index in missing) {
+                    val hits = result[frame.candidates[index].first].orEmpty()
+                    shortTranslation(hits, frame.isEnglishCandidate(index))?.let { put(index, it) }
+                }
+            })
+        }
+    }
+
     fun lookup(words: List<String>, strip: Boolean, receive: (Map<String, List<ReferenceHit>>) -> Unit) {
         val ticket = if (strip) ++stripTicket else stripTicket
         if (words.isEmpty()) return
@@ -44,7 +60,8 @@ internal class CandidateReferences(context: Context) {
             val pattern = if (englishCandidate) chinese else english
             val sources = if (englishCandidate) listOf("wikdict", "cow") else listOf("cedict")
             return hits.asSequence().filter { it.bookId.startsWith("local/") || it.bookId in sources }
-                .sortedBy { if (it.bookId.startsWith("local/")) -1 else sources.indexOf(it.bookId) }
+                .sortedWith(compareBy<ReferenceHit> { it.fromLemma }
+                    .thenBy { if (it.bookId.startsWith("local/")) -1 else sources.indexOf(it.bookId) })
                 .flatMap { it.senses.asSequence() }
                 .firstOrNull { it.length <= 64 && pattern.matches(it) }
         }

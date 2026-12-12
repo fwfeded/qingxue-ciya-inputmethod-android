@@ -60,25 +60,10 @@ impl Engine {
         {
             return None;
         }
-        let full = parser::segment(scope).ok();
-        let unlikely = correction::unlikely_pinyin(full.as_ref().and_then(|s| s.first()), "")
-            || correction::trailing_single_letter(full.as_ref().and_then(|s| s.first()));
-        if full.is_none() || unlikely {
-            // 拼写纠错能把整段纠成通顺的拼音（`shiide` → 是的，`yingagi` → 应该）：那是敲错，不是英文
-            if self.active_correction(scope).is_some() {
-                return None;
-            }
-            if scope.len() >= MIN_COMPLETION_LETTERS
-                && lists
-                    .iter()
-                    .any(|words| !words.complete(scope, 1).is_empty())
-            {
-                return None;
-            }
-        }
+        // 存在可用的英文尾词时才需要第二次做全拼切分和纠错，其余输入直接走原查询。
         let personal = self.learner.user_english();
         let longest = scope.len() - MIN_ENGLISH_TAIL_HEAD_LETTERS;
-        (MIN_ENGLISH_TAIL_LETTERS..=longest).rev().find_map(|len| {
+        let mut reading = (MIN_ENGLISH_TAIL_LETTERS..=longest).rev().find_map(|len| {
             let head_len = scope.len() - len;
             let tail = &scope[head_len..];
             let words = lists.iter().find(|words| words.get(tail).is_some())?;
@@ -97,7 +82,7 @@ impl Engine {
             Some(EnglishTail {
                 head_len,
                 word: word.to_owned(),
-                competes: full.is_some(),
+                competes: false,
                 // 词频只问随包表：个人表存的是使用次数，当 Zipf×1000 读会一律塌到兜底值
                 //（`English` 用过 2 次 → Zipf 0.002 → 兜底 3.0，真实 5.19，白丢 5 nat），
                 // 等于一个英文词用过一次就更难打出来。个人表里独有的词（`kubectl`）本来就走兜底
@@ -107,7 +92,25 @@ impl Engine {
                         .and_then(|words| words.frequency(tail)),
                 ),
             })
-        })
+        })?;
+        let full = parser::segment(scope).ok();
+        let unlikely = correction::unlikely_pinyin(full.as_ref().and_then(|s| s.first()), "")
+            || correction::trailing_single_letter(full.as_ref().and_then(|s| s.first()));
+        if full.is_none() || unlikely {
+            // 拼写纠错能把整段纠成通顺的拼音（`shiide` → 是的，`yingagi` → 应该）：那是敲错，不是英文
+            if self.active_correction(scope).is_some() {
+                return None;
+            }
+            if scope.len() >= MIN_COMPLETION_LETTERS
+                && lists
+                    .iter()
+                    .any(|words| !words.complete(scope, 1).is_empty())
+            {
+                return None;
+            }
+        }
+        reading.competes = full.is_some();
+        Some(reading)
     }
 
     /// 整段也能读成拼音时两种读法比分：头段整句的得分加英文词的 log 概率、扣掉切到英文的代价，高过整段按拼音读的整句就按英文读。

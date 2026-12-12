@@ -257,6 +257,29 @@ fn transposition_is_corrected_while_the_last_syllable_is_still_unfinished() {
 }
 
 #[test]
+fn initials_can_split_zh_ch_sh_without_spurious_typos_or_leftovers() {
+    let engine = engine();
+    for (keys, reading, rest) in [
+        ("slgzshys", "song lin gong zuo shi hui yi shi", ""),
+        ("songlgzshys", "song lin gong zuo shi hui yi shi", ""),
+        ("zh", "zuo hao", ""),
+        ("z'h", "zuo hao", ""),
+        ("ch", "cai hua", ""),
+        ("sh", "shou huo", ""),
+        ("shdz", "shou huo", "dz"),
+        ("shuohhl", "shuo hua hui lai", ""),
+        ("shijian", "shi jian", ""),
+        ("kaifa", "kai fang", ""),
+        ("nihaoma", "ni hao", "ma"),
+    ] {
+        let syllables: Vec<_> = reading.split_whitespace().map(str::to_owned).collect();
+        let aligned = engine.align(keys, &syllables);
+        assert_eq!(&keys[aligned.consumed..], rest, "{keys}");
+        assert!(aligned.typos.is_empty(), "{keys}: {:?}", aligned.typos);
+    }
+}
+
+#[test]
 fn commit_alignment_backtracks_over_typo_variants() {
     let engine = engine();
     let syllables =

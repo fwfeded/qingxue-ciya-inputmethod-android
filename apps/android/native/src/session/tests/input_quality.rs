@@ -35,6 +35,35 @@ fn alternative_full_syllable_boundaries_reach_sentence_candidates() {
 }
 
 #[test]
+fn abbreviation_reranking_preserves_alternative_intents() {
+    let mut session = session();
+    let frame = session.step("input", "wgxdt").unwrap();
+    let items = frame["candidates"].as_array().unwrap();
+    assert_eq!(items[0]["text"], "我刚下地铁");
+    let other = items
+        .iter()
+        .take(5)
+        .position(|c| c["text"] == "我更新动态")
+        .expect("另一种完整意思仍应可直接选择");
+    let commit = session.step("select", &other.to_string()).unwrap();
+    assert_eq!(commit["commit"], "我更新动态");
+    assert_eq!(commit["input"], "");
+    for keys in ["nicgfanlm", "ncgflm"] {
+        session.step("reset", "").unwrap();
+        let frame = session.step("input", keys).unwrap();
+        assert!(
+            frame["candidates"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .take(5)
+                .any(|c| c["text"] == "你吃过饭了吗"),
+            "{keys}"
+        );
+    }
+}
+
+#[test]
 fn duplicated_tail_key_offers_complete_sentence_without_consuming_next_input() {
     let mut session = session();
     let frame = session.step("input", "zhegewentixuyaojiejuee").unwrap();

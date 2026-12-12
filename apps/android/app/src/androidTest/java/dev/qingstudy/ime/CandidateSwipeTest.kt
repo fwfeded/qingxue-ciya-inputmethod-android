@@ -65,7 +65,7 @@ class CandidateSwipeTest {
         item.longClick()
         assertTrue(device.wait(Until.hasObject(By.text("完整释义")), 5000))
         assertTrue(device.hasObject(By.text(word)))
-        assertTrue(device.hasObject(By.text(Pattern.compile(Pattern.quote(sense) + "(; .*)?"))))
+        assertTrue(device.wait(Until.hasObject(By.text(Pattern.compile(Pattern.quote(sense) + "(; .*)?"))), 4000))
         assertTrue(device.hasObject(By.desc(originalButton)))
         capture("$image-panel")
         device.findObject(By.desc("工具 close")).click()
@@ -101,18 +101,53 @@ class CandidateSwipeTest {
             val view = requireNotNull(device.wait(Until.findObject(translated), 12000)) { "离线词表未补充候选" }
             view.longClick()
             assertTrue(device.wait(Until.hasObject(By.text("完整释义")), 5000))
+            assertTrue("已补充译词，面板不应继续提示暂无中文释义",
+                device.wait(Until.gone(By.text("暂无中文释义")), 4000))
             val panel = device.findObject(By.clazz(android.widget.ScrollView::class.java))
             if (panel != null && !device.hasObject(By.text(file))) {
                 panel.scrollUntil(androidx.test.uiautomator.Direction.DOWN, Until.hasObject(By.text(file)))
             }
             assertTrue("完整释义含来源", device.hasObject(By.text(file)))
-            if (!device.hasObject(By.desc("工具 close"))) {
-                panel?.scrollUntil(androidx.test.uiautomator.Direction.UP, Until.hasObject(By.desc("工具 close")))
-            }
-            device.findObject(By.desc("工具 close")).click()
+            capture("addend-source")
+            val back = device.wait(Until.findObject(By.desc("工具 close").enabled(true)), 2000)
+            assertNotNull("滚动查看词典来源时应能直接返回键盘", back)
+            back!!.click()
             drag("addend", expectedHint = "松手输入「加数」")
             expect("加数")
         } finally { ReferenceBooks.remove(context, installed.id) }
+    }
+
+    @Test fun installedDictionaryFillsAnInflectionInStripGridAndDetails() {
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("referencePacks") == "true")
+        val pack = context.assets.open("reference/catalog.json").bufferedReader().use {
+            ReferenceCatalog.parse(org.json.JSONArray(it.readText()), bundled = true).single { row -> row.id == "wikdict" }
+        }
+        val old = ReferenceBooks.installed(context).firstOrNull { it.id == pack.id }
+        val staged = File.createTempFile("test-wikdict-", ".json.gz", context.cacheDir)
+        try {
+            if (old == null) {
+                File(context.getExternalFilesDir(null), "reference-fixtures/wikdict.json.gz").inputStream().use {
+                    ReferenceBooks.stage(pack, it, staged)
+                }
+                ReferenceDatabase(context).use { ReferenceBooks.importPacked(it, pack, staged) }
+            } else if (!old.enabled) ReferenceBooks.setEnabled(context, pack.id, true)
+            open()
+            device.findObject(By.desc("工具 english").enabled(true)).click()
+            type("addends")
+            val translated = By.desc("候选 addends，加数")
+            assertTrue("词形应补出原形的短译", device.wait(Until.hasObject(translated), 12000))
+            device.findObject(By.desc("展开候选")).click()
+            val until = SystemClock.uptimeMillis() + 5000
+            while (device.findObjects(translated).size < 2 && SystemClock.uptimeMillis() < until) SystemClock.sleep(80)
+            assertTrue("网格和候选条应同时补画", device.findObjects(translated).size >= 2)
+            device.findObject(By.desc("收起候选")).click()
+            assertTrue(device.wait(Until.hasObject(translated), 5000))
+            panelAndSwipe("addends", "加数", "输入英文", "addends")
+        } finally {
+            staged.delete()
+            if (old == null) ReferenceBooks.remove(context, pack.id)
+            else if (!old.enabled) ReferenceBooks.setEnabled(context, pack.id, false)
+        }
     }
 
     @Test fun irrigationShowsAndCommitsTheChineseCandidatesFirstSense() {

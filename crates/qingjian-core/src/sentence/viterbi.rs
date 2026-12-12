@@ -4,11 +4,12 @@
 //! 不扩状态，代价是三元上下文是近似的，个人数据量下够用。
 
 use qingjian_dictionary::{Dictionary, Match, SyllablePattern};
+use std::sync::Arc;
 
 use super::{
     ABBREVIATED_SPAN_CANDIDATES, ABBREVIATED_WORD_SPAN_CANDIDATES, BEAM_WIDTH, Context, Conversion,
     FULL_WORD_SPAN_CANDIDATES, LanguageModel, MAX_WORD_SYLLABLES, MIN_PARTIAL_LETTERS, Personal,
-    SPAN_CANDIDATES, SentenceWord, SpanCache, SpanWord, fallback_log_prob, transition_log_prob,
+    SPAN_CANDIDATES, SentenceWord, SpanCache, SpanWord, fallback_log_prob,
 };
 use crate::ranking::weight_bonus;
 
@@ -20,11 +21,9 @@ struct Node {
     /// 这个词从第几个音节开始。
     start: usize,
 
-    /// 词。
-    text: String,
-
-    /// 词的音节。
-    syllables: Vec<String>,
+    /// 格子引用与词下标。只有最终回溯时才复制文字和音节，缓存途中清空也不影响搜索。
+    hits: Arc<[SpanWord]>,
+    index: usize,
 
     /// 到此为止的累计得分。
     score: f64,
@@ -40,6 +39,12 @@ struct Node {
 
     /// 到此为止路径上模糊音 / 敲错变体的代价之和（已从 `score` 里扣掉，另记一份给调用方判断路径是不是原样）。
     penalty: f64,
+}
+
+impl Node {
+    fn word(&self) -> &SpanWord {
+        &self.hits[self.index]
+    }
 }
 
 /// 把音节序列转成最可能的词序列。`positions` 每个位置是若干写法（第一种是敲的，其余是模糊音 / 敲错变体），
@@ -197,8 +202,8 @@ pub fn convert_paths_in_context(
     let mut nodes: Vec<Vec<Node>> = (0..=n).map(|_| Vec::new()).collect();
     nodes[0].push(Node {
         start: 0,
-        text: String::new(),
-        syllables: Vec::new(),
+        hits: Arc::default(),
+        index: 0,
         score: 0.0,
         static_score: 0.0,
         back: 0,
@@ -206,7 +211,6 @@ pub fn convert_paths_in_context(
         penalty: 0.0,
     });
     for start in 0..n {
-        prune(&mut nodes[start]);
         if nodes[start].is_empty() {
             continue;
         }
@@ -220,7 +224,7 @@ pub fn convert_paths_in_context(
                 continue;
             }
             any = true;
-            for hit in hits.iter() {
+            for (index, hit) in hits.iter().enumerate() {
                 let ending = if long_abbreviation && end == n && start > 0 {
                     model.abbreviated_ending_score(&hit.text)
                 } else {
@@ -228,7 +232,7 @@ pub fn convert_paths_in_context(
                 };
                 let bonus = weight_bonus(weight(&hit.text));
                 let fallback = fallback_log_prob(hit.frequency, log_total);
-                for (score, back) in predecessors(
+                for (score, back, static_step) in predecessors(
                     &nodes,
                     start,
                     &hit.text,
@@ -237,25 +241,17 @@ pub fn convert_paths_in_context(
                     fallback,
                     k.min(3),
                     initial,
+                    long_abbreviation,
                 ) {
                     let previous = &nodes[start][back];
                     let penalty = previous.penalty + hit.penalty;
-                    let static_step = model
-                        .log_prob(
-                            if start > 0 {
-                                Some(previous.text.as_str())
-                            } else {
-                                initial.previous
-                            },
-                            &hit.text,
-                        )
-                        .unwrap_or(fallback);
                     let static_score = previous.static_score + static_step + ending;
-                    nodes[end].push(Node {
+                    let score = score + bonus - hit.penalty + ending;
+                    insert(&mut nodes[end], score, || Node {
                         start,
-                        text: hit.text.clone(),
-                        syllables: hit.syllables.clone(),
-                        score: score + bonus - hit.penalty + ending,
+                        hits: Arc::clone(&hits),
+                        index,
+                        score,
                         static_score,
                         back,
                         placeholder: false,
@@ -267,21 +263,20 @@ pub fn convert_paths_in_context(
         // 这个音节连单字都查不到：用音节本身占位，别让整句断掉
         if !any {
             let text = positions[start][0].text;
-            let (score, back) = best_predecessor(
-                &nodes,
-                start,
-                text,
-                &NoModel,
-                Personal::NONE,
-                UNKNOWN_LOG_PROB,
-                initial,
-            );
+            // 占位分数固定，与上文无关，直接接到已降序排列的第一条路径上。
+            let back = 0;
+            let score = nodes[start][back].score + UNKNOWN_LOG_PROB;
             let penalty = nodes[start][back].penalty;
             let static_score = nodes[start][back].static_score + UNKNOWN_LOG_PROB;
-            nodes[start + 1].push(Node {
+            insert(&mut nodes[start + 1], score, || Node {
                 start,
-                text: text.to_owned(),
-                syllables: vec![text.to_owned()],
+                hits: Arc::from([SpanWord {
+                    text: text.to_owned(),
+                    syllables: vec![text.to_owned()],
+                    frequency: 0,
+                    penalty: 0.0,
+                }]),
+                index: 0,
                 score,
                 static_score,
                 back,
@@ -290,7 +285,6 @@ pub fn convert_paths_in_context(
             });
         }
     }
-    prune(&mut nodes[n]);
     let mut paths: Vec<Conversion> = Vec::with_capacity(k.min(nodes[n].len()));
     for index in 0..nodes[n].len() {
         if paths.len() >= k {
@@ -313,8 +307,8 @@ fn backtrack(nodes: &[Vec<Node>], mut position: usize, mut index: usize) -> Conv
     while position > 0 {
         let node = &nodes[position][index];
         words.push(SentenceWord {
-            text: node.text.clone(),
-            syllables: node.syllables.clone(),
+            text: node.word().text.clone(),
+            syllables: node.word().syllables.clone(),
             placeholder: node.placeholder,
         });
         position = node.start;
@@ -334,15 +328,6 @@ fn backtrack(nodes: &[Vec<Node>], mut position: usize, mut index: usize) -> Conv
         score,
         static_score,
         penalty,
-    }
-}
-
-/// 占位音节不问语言模型。
-struct NoModel;
-
-impl LanguageModel for NoModel {
-    fn log_prob(&self, _previous: Option<&str>, _word: &str) -> Option<f64> {
-        None
     }
 }
 
@@ -406,22 +391,8 @@ fn span_candidates(
         .collect()
 }
 
-/// 在 `nodes[start]` 的前驱里挑让 `word` 得分最高的那条，返回 (累计得分, 前驱下标)。
-/// 转移概率先问静态模型（不认识就用词库兜底值），再与个人 n-gram 插值；前二词是前驱自己的前驱（回指）。
-fn best_predecessor(
-    nodes: &[Vec<Node>],
-    start: usize,
-    word: &str,
-    model: &dyn LanguageModel,
-    personal: Personal<'_>,
-    fallback: f64,
-    initial: Context<'_>,
-) -> (f64, usize) {
-    predecessors(nodes, start, word, model, personal, fallback, 1, initial)[0]
-}
-
 /// 多候选不能在同一个尾词处合并所有前文，否则句中的同音字永远没有备选。
-/// 每条边至多保留三条前驱，仍受全局束宽约束；单候选评分不扩大搜索。
+/// 同一个转移只查一次静态模型，保留静态分供回溯及个人插值使用。
 #[allow(clippy::too_many_arguments)]
 fn predecessors(
     nodes: &[Vec<Node>],
@@ -432,37 +403,58 @@ fn predecessors(
     fallback: f64,
     limit: usize,
     initial: Context<'_>,
-) -> Vec<(f64, usize)> {
-    let mut found = Vec::with_capacity(nodes[start].len());
+    abbreviated: bool,
+) -> impl Iterator<Item = (f64, usize, f64)> + use<> {
+    let mut found = [(f64::NEG_INFINITY, 0, 0.0); 3];
+    let limit = limit.min(found.len()).min(nodes[start].len());
     for (index, previous) in nodes[start].iter().enumerate() {
         let context = if start == 0 {
             initial
         } else {
             Context {
-                previous: Some(previous.text.as_str()),
+                previous: Some(&previous.word().text),
                 earlier: if previous.start > 0 {
-                    Some(nodes[previous.start][previous.back].text.as_str())
+                    Some(&nodes[previous.start][previous.back].word().text)
                 } else {
                     initial.previous
                 },
             }
         };
-        let score = previous.score + transition_log_prob(model, personal, context, word, fallback);
-        found.push((score, index));
+        let base = if abbreviated {
+            // 不将上一次上屏或外部编辑器的词当作本句中的间隔搭配。
+            let local = Context {
+                previous: context.previous,
+                earlier: if start > 0 && previous.start > 0 {
+                    context.earlier
+                } else {
+                    None
+                },
+            };
+            model.abbreviated_log_prob(local, word)
+        } else {
+            model.log_prob(context.previous, word)
+        }
+        .unwrap_or(fallback);
+        let score = previous.score + personal.blend(context, word, base);
+        let filled = index.min(limit);
+        let at = found[..filled].partition_point(|entry| !entry.0.total_cmp(&score).is_lt());
+        if at < limit {
+            found[at..limit].rotate_right(1);
+            found[at] = (score, index, base);
+        }
     }
-    found.sort_by(|a, b| b.0.total_cmp(&a.0));
-    found.truncate(limit);
-    found
+    found.into_iter().take(limit)
 }
 
-/// 按得分降序只留束宽条。
-fn prune(nodes: &mut Vec<Node>) {
-    nodes.sort_by(|a, b| {
-        b.score
-            .partial_cmp(&a.score)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
-    nodes.truncate(BEAM_WIDTH);
+/// 目标位置尚未作为前驱使用，插入时即可截断。同分按到达顺序保留，与稳定排序一致。
+fn insert(nodes: &mut Vec<Node>, score: f64, make: impl FnOnce() -> Node) {
+    let at = nodes.partition_point(|node| node.score >= score);
+    if at < BEAM_WIDTH {
+        if nodes.len() == BEAM_WIDTH {
+            nodes.pop();
+        }
+        nodes.insert(at, make());
+    }
 }
 
 #[cfg(test)]

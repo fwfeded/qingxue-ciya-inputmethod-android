@@ -79,7 +79,7 @@ impl Engine {
 
     /// 全拼的多种完整音节边界由词图评分决定，避免只因贪长切分把 san ge 固定成 sang e。
     /// 简拼的 zh / z h 等边界也交给词图；不把原本完整的全拼拆成简拼，不枚举新的拼音变体。
-    fn scored_segmentation<'a>(
+    pub(in crate::engine) fn scored_segmentation<'a>(
         &self,
         alternatives: &'a [Segmentation],
         original: &'a Segmentation,
@@ -157,6 +157,13 @@ impl Engine {
                 paths = self.sentence_paths(&best.patterns(), false, false, wanted);
             }
         }
+        // 只在已有的完整简拼备选中移动首选，保留其他读法及原来的先后次序。
+        // 独立打分器和纠错路径已有自己的排序，不能用静态分覆盖。
+        let rerank = wanted == ABBREVIATED_SENTENCE_CANDIDATES
+            && paths.len() > 1
+            && !paths[0].altered()
+            && !self.has_sentence_scorer();
+        let mut preferred = (0, f64::NEG_INFINITY);
         let mut out: Vec<Candidate> = Vec::new();
         for (rank, conversion) in paths.into_iter().enumerate() {
             if out.len() >= wanted {
@@ -202,6 +209,15 @@ impl Engine {
                 }
                 items.remove(index);
             }
+            if rerank && !conversion.altered() {
+                let score = conversion.score
+                    + self
+                        .language_model
+                        .abbreviated_path_bonus(&conversion.words);
+                if score > preferred.1 {
+                    preferred = (out.len(), score);
+                }
+            }
             out.push(Candidate {
                 text: conversion.text,
                 kind,
@@ -210,6 +226,9 @@ impl Engine {
                 translation: None,
                 aux_code: None,
             });
+        }
+        if preferred.0 > 0 {
+            out[..=preferred.0].rotate_right(1);
         }
         out
     }

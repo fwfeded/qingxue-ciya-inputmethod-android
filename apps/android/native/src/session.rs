@@ -38,7 +38,8 @@ impl Session {
         if sentence_model {
             engine = engine.with_language_model(Box::new(
                 qingjian_lm::BigramModel::from_path(&directory.join("lm.qj"))
-                    .map_err(|e| e.to_string())?,
+                    .map_err(|e| e.to_string())?
+                    .conversational(),
             ));
         }
         if directory.join("english.tsv").exists() {

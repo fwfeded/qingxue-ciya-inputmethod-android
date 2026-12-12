@@ -15,6 +15,8 @@ internal class ReferenceDatabase(context: Context, name: String = "reference-boo
     SQLiteOpenHelper(context, name, null, 1) {
     init { setWriteAheadLoggingEnabled(true) }
 
+    private val forms by lazy { ReferenceForms(context.applicationContext) }
+
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }
@@ -53,16 +55,32 @@ internal class ReferenceDatabase(context: Context, name: String = "reference-boo
         require(offset >= 0 && limit in 1..100)
         val key = referenceKey(word)
         if (key.isEmpty()) return ReferencePage(emptyList(), null)
-        // 从仅有数行的书目起查，每部书按 (book,word) 精确定位，再按主键取释义。
-        return readableDatabase.rawQuery("""SELECT b.id,b.name,e.label,e.senses FROM books b
+        val form = if (key.length in 2..64 && key.all { it in 'a'..'z' }) forms.find(key) else null
+        // 仍以 (book,word) 定位。每部书优先查原词，无精确命中时才补回同词性的原形。
+        // 发音和本地词表只认原词。精确命中排在所有回查结果之前，一起分页。
+        val exact = """SELECT b.id,b.name,e.label,e.senses,0 AS derived,b.rowid AS source,e.ordinal AS seq FROM books b
             CROSS JOIN aliases a ON a.book=b.id AND a.word=?
-            CROSS JOIN entries e ON e.book=a.book AND e.ordinal=a.ordinal
-            WHERE b.enabled=1 ORDER BY b.rowid,a.ordinal LIMIT ? OFFSET ?""",
-            arrayOf(key, (limit + 1).toString(), offset.toString())).use { c ->
+            CROSS JOIN entries e ON e.book=a.book AND e.ordinal=a.ordinal WHERE b.enabled=1"""
+        val args = mutableListOf(key)
+        val fallback = if (form == null) "" else {
+            args.addAll(listOf(form.lemma, key, form.part, if (form.part == "n") "noun" else "verb"))
+            """ UNION ALL SELECT b.id,b.name,e.label,e.senses,1,b.rowid,e.ordinal FROM books b
+                CROSS JOIN aliases a ON a.book=b.id AND a.word=?
+                CROSS JOIN entries e ON e.book=a.book AND e.ordinal=a.ordinal
+                WHERE b.enabled=1 AND b.local=0 AND b.id IN ('wikdict','cow','wordnet')
+                AND NOT EXISTS (SELECT 1 FROM aliases own WHERE own.book=b.id AND own.word=?)
+                AND substr(e.label,1,instr(e.label||' ',' ')-1) IN (?,?)"""
+        }
+        args.addAll(listOf((limit + 1).toString(), offset.toString()))
+        return readableDatabase.rawQuery(exact + fallback + " ORDER BY derived,source,seq LIMIT ? OFFSET ?",
+            args.toTypedArray()).use { c ->
             val hits = buildList {
                 while (size < limit && c.moveToNext()) {
                     val senses = JSONArray(c.getString(3))
-                    add(ReferenceHit(c.getString(0), c.getString(1), c.getString(2), List(senses.length()) { senses.getString(it) }))
+                    val derived = c.getInt(4) != 0
+                    val label = if (derived) "原形 ${requireNotNull(form).lemma} · ${c.getString(2)}" else c.getString(2)
+                    add(ReferenceHit(c.getString(0), c.getString(1), label,
+                        List(senses.length()) { senses.getString(it) }, derived))
                 }
             }
             ReferencePage(hits, if (c.moveToNext()) Math.addExact(offset, limit) else null)

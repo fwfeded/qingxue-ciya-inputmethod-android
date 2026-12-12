@@ -1,6 +1,16 @@
 //! 拼音侧的候选生成：切分、拼写纠错、词级查找与排序，再补上整句、英文、快捷与 emoji 候选。
 
-use super::*;
+use super::{Query, chinese_candidate, join_marked_typed, leading_english};
+use crate::engine::{
+    AUTO_PHRASE_MAX_CHARS, AUTO_WORD_THRESHOLD_SAME_BUFFER, Engine, Learner, MAX_CANDIDATES,
+    Timings, abbreviated_count, choice_key, pattern_key, segment_longest_prefix,
+};
+use crate::parser::{self, ParseError, Segmentation};
+use crate::ranking::{self, Scored};
+use crate::{Candidate, CandidateKind, CandidateList, correction, sentence};
+use qingjian_dictionary::Match;
+use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 impl Engine {
     /// 拼音侧（全拼 / 双拼 / 注音）的候选生成：整段作用域是一串读音。
@@ -37,6 +47,15 @@ impl Engine {
         // 连第一个字母都切不动（`impor`）：拼音这边没戏，但英文词 / 补全、快捷候选还可以有
         let (segmentations, tail) = match parsed {
             Ok(parsed) => parsed,
+            // 首两键颠倒时可能连第一个音节都无法起步。仅当完整纠正已经可用时
+            // 才进入下方统一的纠正流程，英文、显式分隔符和原样上屏仍按原路径处理。
+            Err(_)
+                if decoded.is_none()
+                    && correction::long_eligible(scope)
+                    && self.active_correction(scope).is_some() =>
+            {
+                (Vec::new(), scope)
+            }
             Err(error) => {
                 let mut items = Vec::new();
                 self.insert_english(&mut items, true);
@@ -67,7 +86,10 @@ impl Engine {
         // 拼音「不像话」时试拼写纠错；纠正生效则按纠正后的切分查词，原串只用来记学习与显示
         let unlikely = correction::unlikely_pinyin(segmentations.first(), tail)
             || correction::trailing_single_letter(segmentations.first());
-        let correction = if unlikely || correction::duplicate_tail(scope).is_some() {
+        let correction = if unlikely
+            || correction::duplicate_tail(scope).is_some()
+            || correction::repeated_inside(scope)
+        {
             self.active_correction(scope)
         } else {
             None
@@ -219,6 +241,9 @@ impl Engine {
                     head_wins,
                 );
             }
+            if decoded.is_none() && correction.is_none() && tail.is_empty() && !head_wins {
+                self.prefer_confirmed_phrase(&mut items, &segmentations, &letters);
+            }
             // 快捷候选按敲的键认（`rq` 日期），双拼下也是
             self.insert_shortcuts(&mut items, keys);
             self.insert_emoji(&mut items);
@@ -253,5 +278,51 @@ impl Engine {
                 rank,
             },
         })
+    }
+
+    /// 分段反复确认的个人短语有时长于词图的一条边。词级排序之后插入的整句
+    /// 不应再次盖住它。只提升已经出现在候选中且逐音节覆盖整串的用户词。
+    fn prefer_confirmed_phrase(
+        &self,
+        items: &mut [Candidate],
+        segmentations: &[Segmentation],
+        letters: &str,
+    ) {
+        let Some(words) = self.learner.user_words() else {
+            return;
+        };
+        let first = leading_english(items);
+        let Some(head) = items.get(first) else { return };
+        if head.kind != CandidateKind::Sentence {
+            return;
+        }
+        let mut preferred = None;
+        let mut evidence = (0, 0);
+        for segment in segmentations {
+            if !(4..=AUTO_PHRASE_MAX_CHARS).contains(&segment.syllables.len()) {
+                continue;
+            }
+            for hit in words.lookup_exact(&segment.patterns()) {
+                let exact = self.learner.choice_weight(letters, hit.text);
+                let spelled: String = hit.syllables().collect();
+                let confirmed = self.learner.choice_weight(&spelled, hit.text);
+                if exact.max(confirmed) < AUTO_WORD_THRESHOLD_SAME_BUFFER
+                    || (exact, confirmed) <= evidence
+                {
+                    continue;
+                }
+                if let Some(index) = items.iter().position(|c| {
+                    c.kind == CandidateKind::Chinese
+                        && c.text == hit.text
+                        && c.syllables.iter().map(String::as_str).eq(hit.syllables())
+                }) {
+                    preferred = Some(index);
+                    evidence = (exact, confirmed);
+                }
+            }
+        }
+        if let Some(index) = preferred {
+            items[first..=index].rotate_right(1);
+        }
     }
 }
