@@ -67,6 +67,16 @@ fn abbreviated_weekdays_and_directions_leave_room_for_other_readings() {
         ("zwuwydianm", "中午我有点忙", 5),
         ("nikyxianjqdengw", "你可以先进去等我", 1),
         ("nxiansqdengw", "你先上去等我", 1),
+        ("jtwsnykm", "今天晚上你有空吗", 1),
+        ("nxianjqba", "你先进去吧", 1),
+        ("nxianjqba", "你先借钱吧", 5),
+        ("wshangwqzhaon", "晚上我去找你", 1),
+        ("wshangwqzhaon", "我上午去找你", 5),
+        ("jtxianbqgongsl", "今天先不去公司了", 1),
+        ("nhyoudjnengd", "你还有多久能到", 1),
+        ("wslznd", "我是来找你的", 1),
+        ("mtzstxw", "明天早上提醒我", 1),
+        ("xyujddais", "下雨记得带伞", 1),
         ("zpqbfwl", "照片全部发完了", 1),
     ] {
         session.step("reset", "").unwrap();

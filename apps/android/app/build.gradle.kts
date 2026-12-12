@@ -17,8 +17,8 @@ android {
         applicationId = "dev.qingstudy.ime"
         minSdk = 26
         targetSdk = 35
-        versionCode = 60
-        versionName = "0.42.0-beta"
+        versionCode = 61
+        versionName = "0.42.1-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
